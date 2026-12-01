@@ -11,6 +11,7 @@ import EmotionTag from '@/components/mypage/EmotionTag';
 import MoodRecordSheet from '@/components/mypage/MoodRecordSheet';
 import WeatherPicker from '@/components/mypage/WeatherPicker';
 import {
+  careDateKey,
   careDateLabel,
   careDateShortLabel,
   doneCares,
@@ -62,10 +63,11 @@ export default function Mission() {
     setSheetInitial(null);
   };
 
-  // TODO: 각 돌봄 시작 화면 연결
+  // 탭 밖 화면으로 바로 연결해야 뒤로가기가 이 화면으로 돌아온다 (탭 안 화면으로 가면 이 화면이 닫힘)
+  // TODO: 건강 챙기기·햇살 등 나머지 돌봄 시작 화면
   const onPressCare = (item: CareItem) => {
-    if (item.id === 'diary') router.push('/record/diary');
-    else if (item.id === 'talk') router.push('/counsel');
+    if (item.id === 'diary') router.push({ pathname: '/record/diary/[date]', params: { date: careDateKey } });
+    else if (item.id === 'talk') router.push('/counsel/today');
   };
 
   const done: CareItem[] = record

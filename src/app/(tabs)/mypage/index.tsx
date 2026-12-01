@@ -12,10 +12,11 @@ import { colors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
+// 캘린더·일기는 마이페이지 스택 안에서 열어 뒤로가기가 마이페이지로 돌아오게 한다 (기록 탭에서는 /record/...)
 const SHORTCUTS: { label: string; icon: IconName; href: Href; hasDot?: boolean }[] = [
   // TODO: 점은 새 소식 여부(API) — 지금은 PNG 대로 캘린더에만 표시
-  { label: '캘린더', icon: 'calendar', href: '/record/calendar', hasDot: true },
-  { label: '마음 일기', icon: 'book', href: '/record/diary' },
+  { label: '캘린더', icon: 'calendar', href: '/mypage/calendar', hasDot: true },
+  { label: '마음 일기', icon: 'book', href: '/mypage/diary' },
   { label: '마음 돌아보기', icon: 'partly-sunny', href: '/mypage/review' },
 ];
 

@@ -13,6 +13,8 @@ export interface CareItem {
   icon: CareIcon;
 }
 
+/** 05·06 기준 '오늘' */
+export const careDateKey = '2026-11-22';
 export const careDateLabel = '11월 22일 일요일';
 export const careDateShortLabel = '11월 22일 (일)';
 export const todayPoints = 50;

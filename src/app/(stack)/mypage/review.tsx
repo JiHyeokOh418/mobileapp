@@ -138,7 +138,8 @@ function WeekView() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="기록 전체 보기"
-          onPress={() => router.push('/record/calendar')}
+          // 이번 달 보기를 새 화면으로 열어 뒤로가기 시 이번 주로 돌아오게 한다
+          onPress={() => router.push({ pathname: '/mypage/review', params: { tab: 'month' } })}
           className="flex-row items-center gap-0.5"
           hitSlop={8}
         >

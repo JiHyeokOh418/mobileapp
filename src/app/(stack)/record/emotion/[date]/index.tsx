@@ -103,7 +103,7 @@ export default function EmotionDetail() {
             <Text className="font-noto text-12 text-ink-sub">이야기하고 싶으면 언제든 불러 주세요</Text>
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push('/counsel')}
+              onPress={() => router.push('/counsel/today')}
               className="mt-[5px] h-[30px] flex-row items-center gap-[5px] self-start rounded-full border-[1.5px] border-primary bg-surface px-[13px] active:opacity-70"
             >
               <Ionicons name="chatbubble-outline" size={14} color={colors.primary} />
