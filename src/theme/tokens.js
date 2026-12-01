@@ -90,9 +90,14 @@ const colors = {
   'tag-calm-bg': '#E3F6EC',
   'tag-normal': '#8A6116',
   'tag-normal-bg': '#FCF1DB',
-  /** 캘린더 병원 가는 날 */
+  /** 캘린더 병원 가는 날 (테두리·아이콘 / 배경 / 날짜 글자) */
   hospital: '#E8803F',
   'hospital-bg': '#FCD9C0',
+  'hospital-text': '#C2561E',
+  /** 캘린더 기분 기록이 있는 날 칸 배경 */
+  'cell-recorded': '#FFF7EC',
+  /** 일요일 글자 */
+  sunday: '#D04A3B',
 };
 
 /** Noto Sans KR (src/app/_layout.tsx 에서 로드) */
