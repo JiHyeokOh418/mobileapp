@@ -69,10 +69,12 @@ export default function EmotionDetail() {
             <EmotionTag label={record.emotion} />
           </View>
         )}
-        <View className="mt-2 flex-row items-center gap-0.5">
-          <Ionicons name="checkmark" size={14} color={colors['ink-sub']} />
-          <Text className="font-noto text-12 text-ink-sub">{record.time}</Text>
-        </View>
+        {record.time !== '' && (
+          <View className="mt-2 flex-row items-center gap-0.5">
+            <Ionicons name="checkmark" size={14} color={colors['ink-sub']} />
+            <Text className="font-noto text-12 text-ink-sub">{record.time}</Text>
+          </View>
+        )}
       </View>
 
       {record.note !== '' && (

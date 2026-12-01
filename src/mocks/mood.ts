@@ -66,7 +66,7 @@ export interface MoodRecord {
   weather: WeatherId;
   emotion: Emotion | null;
   note: string;
-  /** 기록 시각 표시용 (예: '오후 9:10') */
+  /** 기록 시각 표시용 (예: '오후 9:10'). 모르면 빈 문자열 */
   time: string;
 }
 
@@ -89,8 +89,27 @@ export interface MoodRecordDetail extends MoodRecord {
   shareWithDoctor: boolean;
 }
 
-/** 08 기분 기록 상세 (08 PNG 값). 없는 날짜는 '기록 없음' 으로 표시 */
+/**
+ * 08 기분 기록 상세. 11/20 은 08 PNG 값, 11/21·22 는 09 이번 주 기록 PNG 값으로 채움(시각·돌봄은 PNG 에 없어 비움).
+ * 없는 날짜는 '기록 없음' 으로 표시
+ */
 export const moodRecordDetails: Record<string, MoodRecordDetail> = {
+  '2026-11-22': {
+    weather: 'clear',
+    emotion: '평온',
+    note: '산책하고 나니 마음이 가벼워졌어요',
+    time: '오후 9:10',
+    cares: [],
+    shareWithDoctor: false,
+  },
+  '2026-11-21': {
+    weather: 'clear',
+    emotion: '감사',
+    note: '마음이랑 오래 이야기했어요',
+    time: '',
+    cares: [],
+    shareWithDoctor: false,
+  },
   '2026-11-20': {
     weather: 'cloudy',
     emotion: '피곤',
