@@ -26,6 +26,7 @@ export interface MyPageUser {
   daysTogether: number;
   name: string;
   email: string;
+  birth: string;
   joinedAt: string;
   clinic: { hospital: string; doctor: string; nextVisit: string };
 }
@@ -37,6 +38,7 @@ export const myPageUser: MyPageUser = {
   daysTogether: 23,
   name: '[이름]',
   email: 'example@email.com',
+  birth: '[YYYY.MM.DD]',
   joinedAt: '2026.10.27',
   clinic: { hospital: '[병원 이름] 정신건강의학과', doctor: '[담당 선생님]', nextVisit: '11월 21일' },
 };
@@ -46,6 +48,19 @@ export const shareSettings = {
   moodReport: true,
   diaryContent: false,
 };
+
+export type Gender = 'female' | 'male';
+
+/** 03 내 정보 수정 초기값 (03 PNG 값 그대로 — 02 와 다름) */
+export const editProfileDefaults = {
+  nickname: '숨표',
+  name: '조수민',
+  email: 'sumin@example.com',
+  birth: '2001.05.22',
+  gender: 'female' as Gender,
+};
+
+export const NICKNAME_MAX = 10;
 
 /* ── 마음 날씨 5단계 ── */
 

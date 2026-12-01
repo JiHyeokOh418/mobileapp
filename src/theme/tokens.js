@@ -72,6 +72,13 @@ const colors = {
   'accent-mint': '#29A782',
 
   /* 마이페이지 */
+  /** 보조 글자(날짜·라벨·설명) — ink-sub 보다 옅음 */
+  'ink-muted': '#8A93A3',
+  /** 비활성 글자(수정 불가 입력값, 글자 수, 회원 탈퇴) */
+  'ink-faint': '#A3ABB8',
+  'toggle-off': '#D5DBE5',
+  /** '새싹 마음이' 새싹 아이콘 */
+  sprout: '#7CC160',
   /** 마음 날씨 5단계 (달력 원·범례·막대). 비 와요는 primary 와 같은 계열 */
   'weather-sunny': '#2ED3A0',
   'weather-clear': '#98E6CF',
