@@ -70,6 +70,22 @@ const colors = {
   'soft-mint': '#E9FBF4',
   /** 캘린더 아이콘 */
   'accent-mint': '#29A782',
+
+  /* 마이페이지 */
+  /** 마음 날씨 5단계 (달력 원·범례·막대). 비 와요는 primary 와 같은 계열 */
+  'weather-sunny': '#2ED3A0',
+  'weather-clear': '#98E6CF',
+  'weather-partly': '#CDD3DE',
+  'weather-cloudy': '#A9BDF8',
+  'weather-rain': '#3B6EF5',
+  /** 감정 태그 배지 (평온 = 민트, 보통 = 노랑) */
+  'tag-calm': '#1E8F55',
+  'tag-calm-bg': '#E3F6EC',
+  'tag-normal': '#8A6116',
+  'tag-normal-bg': '#FCF1DB',
+  /** 캘린더 병원 가는 날 */
+  hospital: '#E8803F',
+  'hospital-bg': '#FCD9C0',
 };
 
 /** Noto Sans KR (src/app/_layout.tsx 에서 로드) */

@@ -15,6 +15,12 @@ export default function TabsLayout() {
       <Tabs.Screen name="my" options={{ title: '마이룸' }} />
       {/* 화면-16 캐릭터: 탭바에서는 숨기고 라우트만 유지 */}
       <Tabs.Screen name="character" options={{ href: null }} />
+      {/*
+        마이페이지(01·02): 탭바는 보이되 버튼은 없음.
+        SDK 58 에서 href: null 은 hidden 처리되어 진입 시 리다이렉트되므로 쓰지 않는다.
+        BottomTabBar 의 TABS 에 없어서 버튼이 안 그려지고, 활성 표시는 ACTIVE_TAB_ALIAS 로 마이룸.
+      */}
+      <Tabs.Screen name="mypage" options={{ title: '마이페이지' }} />
     </Tabs>
   );
 }
