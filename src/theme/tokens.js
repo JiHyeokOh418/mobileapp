@@ -1,0 +1,105 @@
+/**
+ * 디자인 토큰 단일 소스.
+ * - tailwind.config.js 가 require 해서 className 유틸리티(bg-*, text-*, font-*, rounded-* ...)를 만든다.
+ * - src/theme/index.ts 가 re-export 해서 아이콘 color prop 등 JS 값이 필요한 곳에서 쓴다.
+ * CommonJS 인 이유: tailwind.config.js 가 Node 에서 바로 require 하기 때문.
+ */
+
+const colors = {
+  /** 모든 화면 공통 단색 배경 */
+  app: '#F7F8FA',
+  surface: '#FFFFFF',
+  ink: '#1B1F2A',
+  'ink-sub': '#5F6675',
+  line: '#ECEEF3',
+  divider: '#E5E8EE',
+
+  primary: '#3B6EF5',
+  'on-primary': '#FFFFFF',
+  'accent-blue': '#2F5BD9',
+  'accent-green': '#178A66',
+
+  mint: '#97E9D0',
+  'mint-check': '#1FA37C',
+  done: '#34D3A0',
+  'noti-dot': '#22C58B',
+  'ongoing-dot': '#2FD3A2',
+
+  selected: '#EBF1FE',
+  today: '#F1F2F4',
+  unchecked: '#B9C0CC',
+  chevron: '#8A91A0',
+
+  'tab-active': '#2F5BD9',
+  'tab-inactive': '#6B7280',
+  /** 활성 탭 알약, 아이콘 원 배경 */
+  'soft-blue': '#EAF1FF',
+
+  chip: 'rgba(255, 255, 255, 0.72)',
+  placeholder: '#E9ECF2',
+  bubble: '#FFFEF6',
+  'bubble-line': '#F3E9C0',
+
+  /* 마이룸 */
+  /** 벽 그라데이션(#D6E3FF → #E9F0FF)의 단색 근사 */
+  'room-wall': '#DFE9FF',
+  'room-floor': '#F2E2D0',
+  /** 마음이 발밑 그림자 (opacity 로 투명도 조절) */
+  'mascot-shadow': '#8A5A2E',
+  coin: '#FF9F1C',
+  'coin-inner': '#FFC857',
+  'level-bg': '#E9FBF4',
+  'level-line': '#2FD3A2',
+  'level-text': '#0F8F6B',
+  'progress-track': '#E8EBEF',
+  'progress-fill': '#2FD3A2',
+  'sheet-handle': '#D9DDE4',
+  'tile-off': '#F3F5F8',
+  'tile-off-line': '#DFE3EA',
+  'tile-off-icon': '#4B5260',
+  'item-line': '#E1E5EC',
+  'season-winter': '#6C5CE7',
+  'season-autumn': '#C2610A',
+
+  /* 기록 */
+  /** 일기 카드 보더 */
+  'line-blue': '#DBE5FB',
+  /** 캘린더 카드 보더 */
+  'line-mint': '#CDF1E3',
+  /** 캘린더 아이콘 원 배경 */
+  'soft-mint': '#E9FBF4',
+  /** 캘린더 아이콘 */
+  'accent-mint': '#29A782',
+};
+
+/** Noto Sans KR (src/app/_layout.tsx 에서 로드) */
+const fontFamily = {
+  regular: 'NotoSansKR_400Regular',
+  medium: 'NotoSansKR_500Medium',
+  bold: 'NotoSansKR_700Bold',
+};
+
+/** 공통 레이아웃 수치 (dp) */
+const layout = {
+  screenPaddingTop: 12,
+  tabBarHeight: 56,
+
+  /** 마이룸 (360×800 시안 기준, 화면 상단 = 0) */
+  room: {
+    /**
+     * 보이는 바닥(가구 배치 구역) 높이. 기기와 상관없이 고정하고 닫힌 시트 바로 위에 붙인다.
+     * 그 위의 남는 공간은 모두 벽. 가구 배치 영역(300×300, .claude/rule/Myroom.md TODO)과 같은 높이.
+     */
+    floorHeight: 300,
+    mascotWidth: 110,
+    mascotHeight: 145,
+    mascotShadowWidth: 112,
+    mascotShadowHeight: 24,
+    sheetClosedHeight: 152,
+    /** 열림 높이 기본값. 실제로는 시트 내용 높이를 onLayout 으로 측정해서 쓴다 */
+    sheetOpenHeight: 375,
+    sheetAnimationMs: 350,
+  },
+};
+
+module.exports = { colors, fontFamily, layout };
