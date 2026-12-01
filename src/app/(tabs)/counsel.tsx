@@ -27,7 +27,9 @@ export default function Counsel() {
       <OngoingCounselCard
         counsel={ongoingCounsel}
         mascotSource={MASCOT_SOURCE}
-        // TODO: "이어서 대화하기" CTA → 진행 중인 상담 대화 화면 연결
+        // TODO(auth/session): 로그인 연결 후 메인 세션 조회(GET /chat/sessions/main) 결과로
+        //  카드 내용과 진입 가능 여부(available) 판단. 지금은 바로 채팅 화면으로 이동
+        onPressContinue={() => router.push('/counsel/today')}
       />
       <View className="h-4" />
       <CounselStatsCard stats={counselStats} />
