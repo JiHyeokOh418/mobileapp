@@ -1,5 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import type { Emotion, WeatherId } from '@/mocks/mypage';
+
 /**
  * 기분 기록 mock (04 캘린더 PNG 값 그대로).
  * 날짜 키는 'YYYY-MM-DD' — /record/emotion/[date] 경로 파라미터와 같은 형식.
@@ -57,3 +59,44 @@ export function formatDateLabel(dateKey: string) {
   const [y, m, d] = dateKey.split('-').map(Number);
   return `${m}월 ${d}일 (${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
 }
+
+/* ── 마음 기록 (05~08) ── */
+
+export interface MoodRecord {
+  weather: WeatherId;
+  emotion: Emotion | null;
+  note: string;
+  /** 기록 시각 표시용 (예: '오후 9:10') */
+  time: string;
+}
+
+export const NOTE_MAX = 255;
+
+/**
+ * 05 오늘의 작은 돌봄 기준 '오늘'의 기록.
+ * null 로 바꾸면 06 쉬는 날 상태가 된다.
+ */
+export const todayMoodRecord: MoodRecord | null = {
+  weather: 'clear',
+  emotion: '평온',
+  note: '산책하고 나니 마음이 가벼워졌어요',
+  time: '오후 9:10',
+};
+
+export interface MoodRecordDetail extends MoodRecord {
+  /** 이날 한 돌봄 */
+  cares: string[];
+  shareWithDoctor: boolean;
+}
+
+/** 08 기분 기록 상세 (08 PNG 값). 없는 날짜는 '기록 없음' 으로 표시 */
+export const moodRecordDetails: Record<string, MoodRecordDetail> = {
+  '2026-11-20': {
+    weather: 'cloudy',
+    emotion: '피곤',
+    note: '잠을 잘 못 자서 하루 종일 몸이 무거웠어요. 그래도 저녁엔 마음이랑 조금 이야기했어요.',
+    time: '오후 9:12',
+    cares: ['건강 챙기기', '마음이와 대화'],
+    shareWithDoctor: true,
+  },
+};

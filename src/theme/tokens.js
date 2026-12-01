@@ -98,6 +98,8 @@ const colors = {
   'cell-recorded': '#FFF7EC',
   /** 일요일 글자 */
   sunday: '#D04A3B',
+  /** 쉬는 날 카드 달 아이콘 */
+  moon: '#F7C744',
 };
 
 /** Noto Sans KR (src/app/_layout.tsx 에서 로드) */
