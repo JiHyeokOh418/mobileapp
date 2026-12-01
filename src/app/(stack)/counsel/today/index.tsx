@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
+import { Alert, FlatList, Keyboard, Pressable, Text, View } from 'react-native';
+import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import ChatBackground from '@/components/counsel/chat/ChatBackground';
@@ -45,6 +46,16 @@ export default function CounselChat() {
       },
     ]);
   });
+
+  // 키보드가 올라오면 화면 전체(배경 포함)를 키보드 높이만큼 위로 민다 (adjustPan 과 같은 효과).
+  // 원래 하단 인셋 자리는 키보드가 덮으므로 그만큼 빼서 입력창이 키보드 바로 위에 붙게 한다.
+  // TODO: useAnimatedKeyboard 는 Reanimated 에서 deprecated (권장: react-native-keyboard-controller). 라이브러리 도입 시 교체
+  const keyboard = useAnimatedKeyboard();
+  const bottomInset = insets.bottom;
+  const panStyle = useAnimatedStyle(() => ({
+    flex: 1,
+    transform: [{ translateY: -Math.max(0, keyboard.height.value - bottomInset) }],
+  }));
 
   const handleBack = () => {
     if (router.canGoBack()) router.back();
@@ -99,12 +110,15 @@ export default function CounselChat() {
   };
 
   return (
-    <View className="flex-1">
-      <ChatBackground expression={chat.expression} />
+    <View className="flex-1 overflow-hidden bg-chat-cream">
+      <Animated.View style={panStyle}>
+        <ChatBackground expression={chat.expression} />
 
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
-        {/* 상태바·하단 내비게이션 인셋 (런타임 값) */}
-        <View
+        {/* 빈 곳(현재 대화 영역·헤더 주변 등)을 누르면 키보드를 닫는다. 버튼·입력창은 자기 터치를 먼저 처리한다.
+            패딩은 상태바·하단 내비게이션 인셋 (런타임 값) */}
+        <Pressable
+          onPress={Keyboard.dismiss}
+          accessible={false}
           className="flex-1"
           style={{ paddingTop: insets.top + layout.screenPaddingTop, paddingBottom: insets.bottom + layout.screenPaddingTop }}
         >
@@ -164,8 +178,8 @@ export default function CounselChat() {
               isEnded={isEnded}
             />
           </View>
-        </View>
-      </KeyboardAvoidingView>
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }
