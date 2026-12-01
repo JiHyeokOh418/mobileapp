@@ -1,10 +1,6 @@
-import { ScrollView, Text } from "react-native";
+import { Redirect } from 'expo-router';
 
-export default function HomeScreen() {
-
-    return (
-        <ScrollView>
-            <Text>Hello, World!😎</Text>    
-        </ScrollView>
-    )
+// 앱 진입 시 홈 탭으로 이동
+export default function Index() {
+  return <Redirect href="/home" />;
 }

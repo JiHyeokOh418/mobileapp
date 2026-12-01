@@ -1,0 +1,97 @@
+import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import RoundIconButton from '@/components/layout/RoundIconButton';
+import MascotInfoCard from '@/components/myroom/MascotInfoCard';
+import type { RoomMascot } from '@/mocks/myroom';
+import { layout } from '@/theme';
+
+interface RoomMenuButtonProps {
+  label: string;
+  iconSource: ImageSourcePropType | null;
+  onPress?: () => void;
+}
+
+/** 우측 원형 메뉴 버튼 (48 원 + 라벨 알약) */
+function RoomMenuButton({ label, iconSource, onPress }: RoomMenuButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      className="items-center active:opacity-80"
+    >
+      <View className="h-12 w-12 items-center justify-center rounded-full border-2 border-surface bg-selected ios:shadow-card android:elevation-card">
+        {iconSource ? (
+          <Image source={iconSource} resizeMode="contain" className="h-7 w-7" />
+        ) : (
+          <View className="h-7 w-7 rounded-lg bg-placeholder" />
+        )}
+      </View>
+      <View className="mt-1 h-[18px] justify-center rounded-full bg-surface/90 px-2">
+        <Text className="font-noto-bold text-11 text-ink">{label}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+interface RoomTopOverlayProps {
+  points: number;
+  mascot: RoomMascot;
+  shopIconSource: ImageSourcePropType | null;
+  bookIconSource: ImageSourcePropType | null;
+  onPressBack: () => void;
+  onPressShop?: () => void;
+  onPressBook?: () => void;
+}
+
+/**
+ * 방 장면 위 상단 오버레이. 위치 기준은 대화/기록 탭(ScreenContainer + TitleBar)과 같다.
+ * - 1행(높이 48, 상단 인셋 + 12 에서 시작, 좌우 16): 뒤로가기 / 포인트 칩
+ * - 2행(1행 아래 간격 12): 마음이 정보 카드 / 상점·도감 버튼
+ * 빈 영역의 터치는 아래 방 장면으로 통과시킨다(pointerEvents="box-none").
+ */
+export default function RoomTopOverlay({
+  points,
+  mascot,
+  shopIconSource,
+  bookIconSource,
+  onPressBack,
+  onPressShop,
+  onPressBook,
+}: RoomTopOverlayProps) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      pointerEvents="box-none"
+      className="absolute inset-x-0 top-0 px-4"
+      // 상태바 인셋은 기기마다 달라 className 으로 줄 수 없음 (ScreenContainer 와 같은 계산)
+      style={{ paddingTop: insets.top + layout.screenPaddingTop }}
+    >
+      <View pointerEvents="box-none" className="h-12 flex-row items-center justify-between">
+        <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={onPressBack} />
+
+        <View
+          accessible
+          accessibilityLabel={`보유 포인트 ${points.toLocaleString('ko-KR')}P`}
+          className="h-9 flex-row items-center gap-1.5 rounded-full bg-surface pl-2 pr-3 ios:shadow-card android:elevation-card"
+        >
+          {/* 코인 (주황 그라데이션의 단색 근사) */}
+          <View className="h-5 w-5 items-center justify-center rounded-full bg-coin">
+            <View className="h-3 w-3 rounded-full border-2 border-coin-inner" />
+          </View>
+          <Text className="font-noto-bold text-13 text-ink">{points.toLocaleString('ko-KR')}P</Text>
+        </View>
+      </View>
+
+      <View pointerEvents="box-none" className="mt-3 flex-row items-start justify-between">
+        <MascotInfoCard mascot={mascot} />
+        <View pointerEvents="box-none" className="gap-3.5">
+          <RoomMenuButton label="상점" iconSource={shopIconSource} onPress={onPressShop} />
+          <RoomMenuButton label="도감" iconSource={bookIconSource} onPress={onPressBook} />
+        </View>
+      </View>
+    </View>
+  );
+}
