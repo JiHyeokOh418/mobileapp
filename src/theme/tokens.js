@@ -100,6 +100,22 @@ const colors = {
   sunday: '#D04A3B',
   /** 쉬는 날 카드 달 아이콘 */
   moon: '#F7C744',
+
+  /* 스플래시 */
+  /** 배경 그라데이션 위 → 아래 */
+  'splash-top': '#7EA2FE',
+  'splash-bottom': '#3B6EF5',
+  /** 진행 바 트랙 (채움은 progress-fill) */
+  'splash-track': '#A8BFFB',
+
+  /* AI 상담 채팅 */
+  /** 헤더 카드·AI 말풍선·입력창 배경 (크림) */
+  'chat-cream': '#FFF7E8',
+  /** 내 말풍선·전송 버튼 */
+  'chat-user': '#9BE8CB',
+  'chat-input-line': '#85DFBD',
+  /** 전송 버튼 화살표 */
+  'chat-send-icon': '#0B3A2C',
 };
 
 /** Noto Sans KR (src/app/_layout.tsx 에서 로드) */
@@ -129,6 +145,31 @@ const layout = {
     /** 열림 높이 기본값. 실제로는 시트 내용 높이를 onLayout 으로 측정해서 쓴다 */
     sheetOpenHeight: 375,
     sheetAnimationMs: 350,
+  },
+
+  /** 스플래시 (360×800 시안 기준) */
+  splash: {
+    /** 로고 상단 위치 = 화면 높이 × 비율 (시안 258 / 800) */
+    logoTopRatio: 0.3225,
+    /** 로딩이 빨리 끝나도 최소한 보여줄 시간 */
+    minDurationMs: 2000,
+    fadeOutMs: 300,
+    /** 물결 이미지 1장 크기 (화면 2배 너비, 좌우 끝이 이어짐) */
+    waveWidth: 720,
+    waveHeight: 200,
+  },
+
+  /** AI 상담 채팅 (360×800 시안 기준) */
+  chat: {
+    /** 배경 이미지 원본 크기. 화면 하단 기준으로 cover 배치한다 */
+    backgroundWidth: 360,
+    backgroundHeight: 800,
+    /** 의자 위 마음이 위치 (배경 이미지 좌표) */
+    mascot: { left: 24, top: 540, width: 88, height: 100 },
+    /** 현재 AI 말풍선 아래 ~ 입력창 위 영역 높이 (왼쪽엔 의자 위 마음이, 오른쪽 아래엔 내 말풍선) */
+    mascotRowHeight: 172,
+    /** "말 고르는 중…" 문구 교체 간격 */
+    thinkingIntervalMs: 1800,
   },
 };
 
