@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import AuthLoginLink from '@/components/auth/AuthLoginLink';
 import AuthPrimaryButton from '@/components/auth/AuthPrimaryButton';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import SignupHeader from '@/components/auth/SignupHeader';
@@ -13,7 +12,7 @@ import { colors } from '@/theme';
 
 const SIGNUP_TOTAL_STEPS = 3;
 
-// 회원가입 2/3 마음이 이름 짓기
+// 회원가입 3/3 마음이 이름 짓기 (약관 동의 다음)
 export default function SignupPetName() {
   const saved = useSignupStore();
   const [petName, setPetName] = useState(saved.petName);
@@ -23,22 +22,17 @@ export default function SignupPetName() {
 
   const onPressNext = () => {
     saved.setPetName(trimmed);
-    // TODO: 회원가입 3/3 시안이 나오면 해당 화면으로 연결. 지금은 홈으로 이동
+    // TODO: 가입 API 호출 (saved.provider, saved.agreedTermIds, 마음이 이름) 성공 후 saved.reset()
     router.replace('/home');
   };
 
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <AuthScreenContainer
-        footer={
-          <>
-            <AuthPrimaryButton label="다음" onPress={onPressNext} disabled={!isValid} />
-            <View className="h-2" />
-            <AuthLoginLink onPressLogin={() => router.replace('/login')} />
-          </>
-        }
+        // 소셜 가입으로 이미 로그인한 상태라 "로그인" 링크는 두지 않는다
+        footer={<AuthPrimaryButton label="다음" onPress={onPressNext} disabled={!isValid} />}
       >
-        <SignupHeader step={2} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
+        <SignupHeader step={3} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
 
         <ScrollView
           className="flex-1"

@@ -38,3 +38,20 @@ export const growthPromises: string[] = ['AI는 진단하지 않아요', '믿고
 
 /** 마음이 이름 최대 글자 수 */
 export const PET_NAME_MAX_LENGTH = 8;
+
+export interface SignupTerm {
+  id: string;
+  title: string;
+  required: boolean;
+  /** true 면 오른쪽에 "보기" 버튼을 둔다 (약관 전문) */
+  hasDetail: boolean;
+}
+
+/** 회원가입 2/3 동의 항목. TODO: 실제 약관 문구·전문 링크는 기획/법무 확정 후 교체 */
+export const signupTerms: SignupTerm[] = [
+  { id: 'age', title: '만 14세 이상이에요', required: true, hasDetail: false },
+  { id: 'service', title: '서비스 이용약관', required: true, hasDetail: true },
+  { id: 'privacy', title: '개인정보 수집·이용 동의', required: true, hasDetail: true },
+  { id: 'sensitive', title: '민감정보(감정·건강 기록) 처리 동의', required: true, hasDetail: true },
+  { id: 'marketing', title: '알림·이벤트 정보 수신 동의', required: false, hasDetail: true },
+];
