@@ -24,6 +24,11 @@ const TABS: Record<string, TabConfig> = {
   my: { label: '마이룸', icon: { family: 'material-community', name: 'sofa-outline' } },
 };
 
+/** 탭바 버튼이 없는 탭(TABS 에 없음)에 있을 때 대신 활성으로 보일 탭 */
+const ACTIVE_TAB_ALIAS: Record<string, string> = {
+  mypage: 'my',
+};
+
 const ICON_SIZE = 22;
 
 function TabIconView({ icon, color }: { icon: TabIcon; color: string }) {
@@ -36,6 +41,8 @@ function TabIconView({ icon, color }: { icon: TabIcon; color: string }) {
 /** 공통 Footer 탭바: 높이 56 + 하단 인셋 */
 export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const currentName = state.routes[state.index]?.name;
+  const activeName = (currentName && ACTIVE_TAB_ALIAS[currentName]) ?? currentName;
 
   return (
     <View
@@ -48,12 +55,13 @@ export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTa
         const config = TABS[route.name];
         if (!config) return null;
 
-        const focused = index === state.index;
+        const focused = route.name === activeName;
         const iconColor = focused ? colors['tab-active'] : colors['tab-inactive'];
 
         const onPress = () => {
           const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!focused && !event.defaultPrevented) {
+          // 별칭으로 활성 표시만 된 경우(예: 마이페이지에서 마이룸 탭)에는 실제로 이동한다
+          if (index !== state.index && !event.defaultPrevented) {
             navigateToTab(route.key);
           }
         };

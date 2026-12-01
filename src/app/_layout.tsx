@@ -51,7 +51,10 @@ export default function RootLayout() {
             <StatusBar style="dark" />
             {/* 화면은 스플래시 뒤에서 미리 그려 두고, 스플래시가 페이드 아웃되면 드러난다 */}
             {/* Slot 은 포커스된 화면만 그려서, 스택 화면으로 갔다 돌아오면 탭 상태가 초기화된다 → Stack 으로 탭을 아래에 유지 */}
-            <Stack screenOptions={{ headerShown: false }} />
+            <Stack screenOptions={{ headerShown: false }}>
+                {/* 하위 Stack 헤더의 뒤로 버튼 라벨(iOS)에 그룹명 '(tabs)' 가 보이지 않게 */}
+                <Stack.Screen name="(tabs)" options={{ title: "뒤로" }} />
+            </Stack>
             {!isSplashDone && <AppSplash tasks={BOOT_TASKS} onFinish={finishSplash} />}
         </ReactQueryProvider>
     );

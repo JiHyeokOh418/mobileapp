@@ -71,6 +71,36 @@ const colors = {
   /** 캘린더 아이콘 */
   'accent-mint': '#29A782',
 
+  /* 마이페이지 */
+  /** 보조 글자(날짜·라벨·설명) — ink-sub 보다 옅음 */
+  'ink-muted': '#8A93A3',
+  /** 비활성 글자(수정 불가 입력값, 글자 수, 회원 탈퇴) */
+  'ink-faint': '#A3ABB8',
+  'toggle-off': '#D5DBE5',
+  /** '새싹 마음이' 새싹 아이콘 */
+  sprout: '#7CC160',
+  /** 마음 날씨 5단계 (달력 원·범례·막대). 비 와요는 primary 와 같은 계열 */
+  'weather-sunny': '#2ED3A0',
+  'weather-clear': '#98E6CF',
+  'weather-partly': '#CDD3DE',
+  'weather-cloudy': '#A9BDF8',
+  'weather-rain': '#3B6EF5',
+  /** 감정 태그 배지 (평온 = 민트, 보통 = 노랑) */
+  'tag-calm': '#1E8F55',
+  'tag-calm-bg': '#E3F6EC',
+  'tag-normal': '#8A6116',
+  'tag-normal-bg': '#FCF1DB',
+  /** 캘린더 병원 가는 날 (테두리·아이콘 / 배경 / 날짜 글자) */
+  hospital: '#E8803F',
+  'hospital-bg': '#FCD9C0',
+  'hospital-text': '#C2561E',
+  /** 캘린더 기분 기록이 있는 날 칸 배경 */
+  'cell-recorded': '#FFF7EC',
+  /** 일요일 글자 */
+  sunday: '#D04A3B',
+  /** 쉬는 날 카드 달 아이콘 */
+  moon: '#F7C744',
+
   /* 스플래시 */
   /** 배경 그라데이션 위 → 아래 */
   'splash-top': '#7EA2FE',
