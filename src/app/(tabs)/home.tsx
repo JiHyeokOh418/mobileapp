@@ -8,7 +8,8 @@ import GreetingHeader from '@/components/home/GreetingHeader';
 import PointSummary from '@/components/home/PointSummary';
 import WeekCard from '@/components/home/WeekCard';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import { careItems, homeUser, initialCompletedCareIds, MASCOT_SOURCE, weekDays } from '@/mocks/home';
+import { mockCharacter } from '@/mocks/character';
+import { careItems, homeUser, initialCompletedCareIds, weekDays } from '@/mocks/home';
 
 // 화면-03 홈
 export default function Home() {
@@ -39,7 +40,7 @@ export default function Home() {
       <CharacterCard
         characterName={homeUser.characterName}
         totalPoints={homeUser.totalPoints}
-        mascotSource={MASCOT_SOURCE}
+        character={mockCharacter}
         // TODO: "마음이와 대화하기" CTA → 상담 대화 화면 연결
       />
       <View className="h-4" />

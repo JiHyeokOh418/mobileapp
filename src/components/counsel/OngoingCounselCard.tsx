@@ -1,17 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import type { CharacterLayerParams } from '@/components/character/characterAssets';
+import CharacterFigure from '@/components/character/CharacterFigure';
 import type { OngoingCounsel } from '@/mocks/counsel';
 import { colors } from '@/theme';
 
 interface OngoingCounselCardProps {
   counsel: OngoingCounsel;
-  mascotSource: ImageSourcePropType | null;
+  character: CharacterLayerParams;
   onPressContinue?: () => void;
 }
 
 /** 진행 중인 상담 영역 (높이 148) */
-export default function OngoingCounselCard({ counsel, mascotSource, onPressContinue }: OngoingCounselCardProps) {
+export default function OngoingCounselCard({ counsel, character, onPressContinue }: OngoingCounselCardProps) {
   return (
     <View className="h-[148px] flex-row pl-4">
       <View className="flex-1">
@@ -42,16 +44,7 @@ export default function OngoingCounselCard({ counsel, mascotSource, onPressConti
           {/* 말풍선 꼬리: 45° 회전한 사각형의 오른쪽·아래 테두리만 노출 */}
           <View className="absolute -bottom-[6px] h-2.5 w-2.5 rotate-45 border-b border-r border-bubble-line bg-bubble" />
         </View>
-        {mascotSource ? (
-          <Image
-            source={mascotSource}
-            className="mt-2 h-[86px] w-[62px]"
-            resizeMode="contain"
-            accessibilityLabel="마음이 캐릭터"
-          />
-        ) : (
-          <View className="mt-2 h-[86px] w-[62px] rounded-card bg-placeholder" accessibilityLabel="마음이 캐릭터" />
-        )}
+        <CharacterFigure {...character} className="mt-2 h-[86px] w-[62px]" accessibilityLabel="마음이 캐릭터" />
       </View>
     </View>
   );

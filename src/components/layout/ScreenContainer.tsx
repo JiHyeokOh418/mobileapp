@@ -9,6 +9,8 @@ interface ScreenContainerProps {
   children: ReactNode;
   /** 스크롤 콘텐츠 영역에 추가할 className */
   contentClassName?: string;
+  /** 바깥 배경 등 화면 프레임에 추가할 className (예: 흰 배경 화면은 'bg-surface') */
+  className?: string;
 }
 
 /**
@@ -16,11 +18,11 @@ interface ScreenContainerProps {
  * 상태바 인셋 + 12 / 좌우 16 / 하단 16 여백과 공통 단색 배경(bg-app)을 적용한다.
  * 하단 Footer 탭바는 (tabs)/_layout.tsx 에서 한 번만 렌더링된다.
  */
-export default function ScreenContainer({ children, contentClassName }: ScreenContainerProps) {
+export default function ScreenContainer({ children, contentClassName, className }: ScreenContainerProps) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1 bg-app">
+    <View className={cn('flex-1 bg-app', className)}>
       <ScrollView
         className="flex-1"
         contentContainerClassName={cn('grow px-4 pb-4', contentClassName)}
