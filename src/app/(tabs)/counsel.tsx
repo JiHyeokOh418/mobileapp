@@ -5,12 +5,15 @@ import CounselHistoryList from '@/components/counsel/CounselHistoryList';
 import CounselStatsCard from '@/components/counsel/CounselStatsCard';
 import CounselTitleBar from '@/components/counsel/CounselTitleBar';
 import OngoingCounselCard from '@/components/counsel/OngoingCounselCard';
+import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import { mockCharacter } from '@/mocks/character';
+import { useCharacter } from '@/hooks/useCharacter';
 import { counselHistory, counselStats, ongoingCounsel } from '@/mocks/counsel';
 
 // 화면-05 대화 첫 화면 (AI 상담)
 export default function Counsel() {
+  const character = useCharacter().data;
+
   const handleBack = () => {
     if (router.canGoBack()) router.back();
     else router.navigate('/home');
@@ -26,7 +29,7 @@ export default function Counsel() {
       <View className="h-3" />
       <OngoingCounselCard
         counsel={ongoingCounsel}
-        character={mockCharacter}
+        character={character ?? DEFAULT_CHARACTER_LAYERS}
         // TODO(auth/session): 로그인 연결 후 메인 세션 조회(GET /chat/sessions/main) 결과로
         //  카드 내용과 진입 가능 여부(available) 판단. 지금은 바로 채팅 화면으로 이동
         onPressContinue={() => router.push('/counsel/today')}

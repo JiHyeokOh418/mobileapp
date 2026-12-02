@@ -58,6 +58,9 @@ const colors = {
   'tile-off-line': '#DFE3EA',
   'tile-off-icon': '#4B5260',
   'item-line': '#E1E5EC',
+  /** 가방 아이템 계절 배지 */
+  'season-spring': '#D9578A',
+  'season-summer': '#1E8FB0',
   'season-winter': '#6C5CE7',
   'season-autumn': '#C2610A',
 
@@ -116,6 +119,10 @@ const colors = {
   'chat-input-line': '#85DFBD',
   /** 전송 버튼 화살표 */
   'chat-send-icon': '#0B3A2C',
+
+  /* 포인트샵 */
+  /** 포인트 부족·구매 실패 안내 글자 */
+  danger: '#D04A3B',
 };
 
 /** Noto Sans KR (src/app/_layout.tsx 에서 로드) */

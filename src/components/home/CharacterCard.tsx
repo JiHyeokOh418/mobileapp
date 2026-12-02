@@ -6,8 +6,10 @@ import CharacterFigure from '@/components/character/CharacterFigure';
 import { colors } from '@/theme';
 
 interface CharacterCardProps {
-  characterName: string;
-  totalPoints: number;
+  /** 꽃·성장 단계를 붙인 캐릭터 이름 (불러오는 중이면 null) */
+  characterName: string | null;
+  /** 보유 포인트 (불러오는 중이면 null) */
+  totalPoints: number | null;
   character: CharacterLayerParams;
   onPressChat?: () => void;
 }
@@ -18,15 +20,15 @@ export default function CharacterCard({ characterName, totalPoints, character, o
     <View className="h-36 px-4">
       <View className="h-7 flex-row gap-2">
         <View className="h-7 justify-center rounded-chip bg-chip px-3">
-          <Text className="font-noto-bold text-12 text-accent-blue">{characterName}</Text>
+          <Text className="font-noto-bold text-12 text-accent-blue">{characterName ?? '-'}</Text>
         </View>
         <View className="h-7 justify-center rounded-chip bg-chip px-3">
-          <Text className="font-noto-bold text-12 text-accent-green">{totalPoints.toLocaleString('ko-KR')}P</Text>
+          <Text className="font-noto-bold text-12 text-accent-green">{totalPoints === null ? '-' : `${totalPoints.toLocaleString('ko-KR')}P`}</Text>
         </View>
       </View>
 
       <View className="mt-2 h-[108px] flex-row items-center">
-        <CharacterFigure {...character} className="h-[108px] w-[76px]" accessibilityLabel={`${characterName} 캐릭터`} />
+        <CharacterFigure {...character} className="h-[108px] w-[76px]" accessibilityLabel={characterName ? `${characterName} 캐릭터` : '캐릭터'} />
 
         <View className="ml-4 flex-1">
           <Text className="font-noto-bold text-15 text-ink">
