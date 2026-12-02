@@ -7,12 +7,11 @@ import InventoryPanel from '@/components/myroom/InventoryPanel';
 import RoomStage from '@/components/myroom/RoomStage';
 import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
 import { useRoomSheet } from '@/hooks/useRoomSheet';
+import { mockCharacter } from '@/mocks/character';
 import {
   BOOK_ICON_SOURCE,
   careActions,
   inventoryItems,
-  MYROOM_MASCOT_SOURCE,
-  roomMascot,
   roomPoints,
   SHOP_ICON_SOURCE,
   type CareActionId,
@@ -41,11 +40,11 @@ export default function My() {
 
   return (
     <FullBleedContainer>
-      <RoomStage mascotName={roomMascot.name} mascotSource={MYROOM_MASCOT_SOURCE} offsetY={stageOffset} />
+      <RoomStage mascotName={mockCharacter.name} character={mockCharacter} offsetY={stageOffset} />
 
       <RoomTopOverlay
         points={roomPoints}
-        mascot={roomMascot}
+        mascot={mockCharacter}
         shopIconSource={SHOP_ICON_SOURCE}
         bookIconSource={BOOK_ICON_SOURCE}
         onPressBack={goBack}

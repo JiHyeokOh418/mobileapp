@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import RoundIconButton from '@/components/layout/RoundIconButton';
 import MascotInfoCard from '@/components/myroom/MascotInfoCard';
-import type { RoomMascot } from '@/mocks/myroom';
+import type { CharacterProfile } from '@/mocks/character';
 import { layout } from '@/theme';
 
 interface RoomMenuButtonProps {
@@ -37,7 +37,7 @@ function RoomMenuButton({ label, iconSource, onPress }: RoomMenuButtonProps) {
 
 interface RoomTopOverlayProps {
   points: number;
-  mascot: RoomMascot;
+  mascot: CharacterProfile;
   shopIconSource: ImageSourcePropType | null;
   bookIconSource: ImageSourcePropType | null;
   onPressBack: () => void;

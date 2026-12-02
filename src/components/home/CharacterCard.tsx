@@ -1,17 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import type { CharacterLayerParams } from '@/components/character/characterAssets';
+import CharacterFigure from '@/components/character/CharacterFigure';
 import { colors } from '@/theme';
 
 interface CharacterCardProps {
   characterName: string;
   totalPoints: number;
-  mascotSource: ImageSourcePropType | null;
+  character: CharacterLayerParams;
   onPressChat?: () => void;
 }
 
 /** 캐릭터 + 대화 CTA 영역 */
-export default function CharacterCard({ characterName, totalPoints, mascotSource, onPressChat }: CharacterCardProps) {
+export default function CharacterCard({ characterName, totalPoints, character, onPressChat }: CharacterCardProps) {
   return (
     <View className="px-4">
       <View className="h-7 flex-row items-center gap-2">
@@ -25,19 +27,7 @@ export default function CharacterCard({ characterName, totalPoints, mascotSource
       </View>
 
       <View className="mt-2 h-[108px] flex-row items-center">
-        {mascotSource ? (
-          <Image
-            source={mascotSource}
-            className="h-[108px] w-[76px]"
-            resizeMode="contain"
-            accessibilityLabel={`${characterName} 캐릭터`}
-          />
-        ) : (
-          <View
-            className="h-[108px] w-[76px] rounded-card bg-placeholder"
-            accessibilityLabel={`${characterName} 캐릭터`}
-          />
-        )}
+        <CharacterFigure {...character} className="h-[108px] w-[76px]" accessibilityLabel={`${characterName} 캐릭터`} />
 
         <View className="ml-4 flex-1">
           <Text className="font-noto-bold text-15 text-ink">

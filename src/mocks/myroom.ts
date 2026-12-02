@@ -5,15 +5,6 @@ import type { ImageSourcePropType } from 'react-native';
 export type CareActionId = 'snack' | 'wash' | 'play';
 export type Season = 'winter' | 'autumn';
 
-export interface RoomMascot {
-  name: string;
-  level: number;
-  stageLabel: string;
-  nextStageLabel: string;
-  /** 다음 단계까지 진행률 (0~100) */
-  progress: number;
-}
-
 export interface CareAction {
   id: CareActionId;
   label: string;
@@ -29,25 +20,13 @@ export interface InventoryItem {
   image: ImageSourcePropType | null;
 }
 
-/**
- * 에셋을 넣은 뒤 null 을 require 로 바꾸면 placeholder 대신 이미지가 표시된다.
- * 예) MYROOM_MASCOT_SOURCE = require('@/assets/images/mascot-body.png')
- */
-export const MYROOM_MASCOT_SOURCE: ImageSourcePropType | null = null;
+// 에셋을 넣은 뒤 null 을 require 로 바꾸면 placeholder 대신 이미지가 표시된다.
 /** assets/images/icon-bag.png */
 export const SHOP_ICON_SOURCE: ImageSourcePropType | null = null;
 /** assets/images/icon-book.png */
 export const BOOK_ICON_SOURCE: ImageSourcePropType | null = null;
 
 export const roomPoints = 1240;
-
-export const roomMascot: RoomMascot = {
-  name: '마음이',
-  level: 27,
-  stageLabel: '잎 단계',
-  nextStageLabel: '봉오리',
-  progress: 52,
-};
 
 export const careActions: CareAction[] = [
   { id: 'snack', label: '간식주기', icon: 'cookie-outline', costLabel: '무료' },

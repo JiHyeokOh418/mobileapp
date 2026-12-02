@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Animated, Image, View, type ImageSourcePropType, type LayoutChangeEvent } from 'react-native';
+import { Animated, View, type LayoutChangeEvent } from 'react-native';
 
+import type { CharacterLayerParams } from '@/components/character/characterAssets';
+import CharacterFigure from '@/components/character/CharacterFigure';
 import { layout } from '@/theme';
 
 const {
@@ -14,7 +16,7 @@ const {
 
 interface RoomStageProps {
   mascotName: string;
-  mascotSource: ImageSourcePropType | null;
+  character: CharacterLayerParams;
   /** 시트가 열린 만큼 장면을 위로 올리는 값 (useRoomSheet 의 stageOffset) */
   offsetY: Animated.AnimatedNode;
 }
@@ -26,7 +28,7 @@ interface RoomStageProps {
  * 마음이는 보이는 바닥 한가운데에 발끝이 오도록 배치한다 (바닥 기준 좌표라 기기마다 같은 위치).
  * 좌표가 측정한 화면 높이에 따라 달라지므로 위치·크기는 style 로 전달한다.
  */
-export default function RoomStage({ mascotName, mascotSource, offsetY }: RoomStageProps) {
+export default function RoomStage({ mascotName, character, offsetY }: RoomStageProps) {
   const [stageHeight, setStageHeight] = useState(0);
 
   const onLayout = (event: LayoutChangeEvent) => setStageHeight(event.nativeEvent.layout.height);
@@ -62,21 +64,12 @@ export default function RoomStage({ mascotName, mascotSource, offsetY }: RoomSta
             />
           </View>
 
-          {mascotSource ? (
-            <Image
-              source={mascotSource}
-              resizeMode="contain"
-              accessibilityLabel={`${mascotName} 캐릭터`}
-              className="absolute self-center"
-              style={{ top: mascotFeetY - mascotHeight, width: mascotWidth, height: mascotHeight }}
-            />
-          ) : (
-            <View
-              accessibilityLabel={`${mascotName} 캐릭터`}
-              className="absolute self-center rounded-card bg-placeholder"
-              style={{ top: mascotFeetY - mascotHeight, width: mascotWidth, height: mascotHeight }}
-            />
-          )}
+          <View
+            className="absolute self-center"
+            style={{ top: mascotFeetY - mascotHeight, width: mascotWidth, height: mascotHeight }}
+          >
+            <CharacterFigure {...character} className="h-full w-full" accessibilityLabel={`${mascotName} 캐릭터`} />
+          </View>
         </>
       )}
     </Animated.View>

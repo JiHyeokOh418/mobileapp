@@ -1,5 +1,3 @@
-import type { ImageSourcePropType } from 'react-native';
-
 export type WeekDayStatus = 'done' | 'today' | 'upcoming';
 
 export interface WeekDay {
@@ -23,12 +21,6 @@ export interface HomeUser {
   daysTogether: number;
   hasUnreadNotification: boolean;
 }
-
-/**
- * 마스코트 이미지. assets/images/mascot.png 를 추가한 뒤
- * `require('@/assets/images/mascot.png')` 로 바꾸면 placeholder 대신 이미지가 표시됩니다.
- */
-export const MASCOT_SOURCE: ImageSourcePropType | null = require('@/assets/images/mypage/mascot-flower.png');
 
 export const homeUser: HomeUser = {
   nickname: '숨표',
