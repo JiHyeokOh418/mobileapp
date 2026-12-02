@@ -18,6 +18,7 @@ const LOGIN_ERROR_MESSAGES: Record<string, string> = {
   cancelled: '로그인을 취소했어요.',
   social_info_missing: '이메일 제공에 동의해야 가입할 수 있어요. 다시 시도해 주세요.',
   login_failed: '로그인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.',
+  doctor_account: '의사 웹으로 가입한 계정은 앱에서 쓸 수 없어요. 다른 소셜 계정으로 가입해 주세요.',
 };
 const DEFAULT_ERROR_MESSAGE = '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.';
 const EXPIRED_CODE_MESSAGE = '로그인 시간이 지났어요. 다시 시도해 주세요.';
