@@ -44,10 +44,16 @@ interface SocialLoginButtonsProps {
   onPressProvider: (provider: SocialProvider) => void;
   /** 버튼 문구 뒷부분 (로그인 화면 '로그인', 회원가입 화면 '시작하기') */
   actionLabel?: string;
+  /** true 면 모든 버튼을 막는다 (로그인 진행 중 중복 클릭 방지) */
+  disabled?: boolean;
 }
 
 /** 카카오·네이버·구글 소셜 바 버튼 (높이 52, 세로 3줄) */
-export default function SocialLoginButtons({ onPressProvider, actionLabel = '로그인' }: SocialLoginButtonsProps) {
+export default function SocialLoginButtons({
+  onPressProvider,
+  actionLabel = '로그인',
+  disabled = false,
+}: SocialLoginButtonsProps) {
   return (
     <View className="gap-2.5">
       {PROVIDERS.map((provider) => {
@@ -59,8 +65,14 @@ export default function SocialLoginButtons({ onPressProvider, actionLabel = '로
             key={provider}
             accessibilityRole="button"
             accessibilityLabel={label}
+            accessibilityState={{ disabled }}
+            disabled={disabled}
             onPress={() => onPressProvider(provider)}
-            className={cn('h-[52px] flex-row items-center rounded-card px-5 active:opacity-80', button.buttonClassName)}
+            className={cn(
+              'h-[52px] flex-row items-center rounded-card px-5 active:opacity-80',
+              button.buttonClassName,
+              disabled && 'opacity-40',
+            )}
           >
             {/* 아이콘은 왼쪽에 고정하고 글자는 버튼 가운데 정렬 */}
             <View className="w-6 items-center">{button.icon}</View>

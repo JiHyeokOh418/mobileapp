@@ -6,26 +6,26 @@ import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import MascotImage from '@/components/auth/MascotImage';
 import SignupHeader from '@/components/auth/SignupHeader';
 import SocialLoginButtons, { type SocialProvider } from '@/components/auth/SocialLoginButtons';
+import { useSocialLogin } from '@/hooks/useSocialLogin';
 import { MASCOT_SOURCE } from '@/mocks/auth';
-import useSignupStore from '@/stores/useSignupStore';
 
 const SIGNUP_TOTAL_STEPS = 3;
 
 // 회원가입 1/3 계정 만들기 (소셜 가입만 지원)
 export default function SignupAccount() {
-  const setProvider = useSignupStore((state) => state.setProvider);
+  const { login, isPending, error } = useSocialLogin();
 
+  // 소셜 로그인과 같은 흐름: 신규 회원은 약관 동의로, 이미 가입한 회원은 홈으로 이동한다 (useSocialLogin 이 처리)
   const onPressSocial = (provider: SocialProvider) => {
-    // TODO: 소셜 회원가입(카카오·네이버·구글) SDK·API 연동
-    setProvider(provider);
-    router.push('/signup/terms');
+    login(provider);
   };
 
   return (
     <AuthScreenContainer
       footer={
         <>
-          <SocialLoginButtons onPressProvider={onPressSocial} actionLabel="시작하기" />
+          {error && <Text className="mb-3 text-center font-noto text-14 text-ink-sub">{error}</Text>}
+          <SocialLoginButtons onPressProvider={onPressSocial} actionLabel="시작하기" disabled={isPending} />
           <View className="h-2" />
           <AuthLoginLink onPressLogin={() => router.replace('/login')} />
         </>

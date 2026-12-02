@@ -6,20 +6,18 @@ import AuthLogo from '@/components/auth/AuthLogo';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import MascotImage from '@/components/auth/MascotImage';
 import SocialLoginButtons, { type SocialProvider } from '@/components/auth/SocialLoginButtons';
+import { useSocialLogin } from '@/hooks/useSocialLogin';
 import { MASCOT_SOURCE } from '@/mocks/auth';
-import useSignupStore from '@/stores/useSignupStore';
 import { colors } from '@/theme';
 
 // 화면-02 로그인(소셜)
 // 로그인은 소셜만 쓴다. 회원가입은 소셜 또는 이메일 계정(/signup/account)으로 할 수 있다
 export default function Login() {
-  const setProvider = useSignupStore((state) => state.setProvider);
+  const { login, isPending, error } = useSocialLogin();
 
+  // 기존 회원이면 홈, 필수 동의 전(신규 회원)이면 약관 동의로 이동한다 (useSocialLogin 이 처리)
   const onPressSocial = (provider: SocialProvider) => {
-    // TODO: 소셜 로그인(카카오·네이버·구글) SDK·API 연동.
-    //  기존 회원이면 router.replace('/home'), 신규 회원이면 아래처럼 약관 동의부터 진행
-    setProvider(provider);
-    router.push('/signup/terms');
+    login(provider);
   };
 
   return (
@@ -27,7 +25,8 @@ export default function Login() {
       className="bg-auth-bg"
       footer={
         <>
-          <SocialLoginButtons onPressProvider={onPressSocial} />
+          {error && <Text className="mb-3 text-center font-noto text-14 text-ink-sub">{error}</Text>}
+          <SocialLoginButtons onPressProvider={onPressSocial} disabled={isPending} />
           <View className="mt-3 h-11 flex-row items-center justify-center gap-2">
             <Text className="font-noto text-15 text-ink-sub">아직 회원이 아니신가요?</Text>
             <Pressable
