@@ -36,7 +36,9 @@ export default function CharacterFigure({
       <View className="aspect-[0.68] h-full">
         <View className="absolute left-[-28.1%] top-[-3.33%] aspect-square w-[156.86%]">
           {[layers.body, layers.expression, layers.plant].map((source, index) => (
-            <Image key={index} source={source} className="absolute inset-0 h-full w-full" resizeMode="contain" />
+            // 웹(react-native-web)의 Image 는 style 에 크기가 없으면 원본 크기(480)를 인라인 스타일로 넣어
+            // h-full/w-full 을 덮어쓴다 → !(important) 로 우선시킨다
+            <Image key={index} source={source} className="absolute inset-0 !h-full !w-full" resizeMode="contain" />
           ))}
         </View>
       </View>
