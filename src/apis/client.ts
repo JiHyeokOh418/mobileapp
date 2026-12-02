@@ -2,10 +2,21 @@
  * 백엔드 공통 fetch 래퍼.
  * - 응답 래퍼 { success, message, data } 를 풀어서 data 만 돌려준다. (.claude/rule/backend_api.md 공통 사항)
  * - 실패하면 ApiError(status, detail) 를 던진다.
+ * - 로그인 토큰(src/lib/tokenStorage.ts)이 있으면 Authorization: Bearer 헤더로 보낸다. (앱은 쿠키 인증을 쓰지 않는다)
+ * - 토큰을 보냈는데 401 이면 POST /auth/refresh 로 재발급 1번 → 원래 요청을 1번 다시 보낸다.
+ *   재발급에 실패하면 토큰을 지우고 로그인 화면으로 보낸다.
  */
+import { router } from 'expo-router';
 
-/** 에뮬레이터에서는 10.0.2.2 가 PC 의 localhost. 실기기는 .env 의 EXPO_PUBLIC_API_URL 로 PC IP 지정 */
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:10000';
+import type { RefreshRequest, RefreshResponse } from '@/apis/auth.api';
+import { tokenStorage } from '@/lib/tokenStorage';
+import useAuthStore from '@/stores/useAuthStore';
+
+/** 에뮬레이터에서는 10.0.2.2 가 PC 의 localhost. 실기기는 .env 의 EXPO_PUBLIC_BACKEND_URL 로 PC IP(또는 터널 주소) 지정 */
+export const API_BASE_URL = process.env.EXPO_PUBLIC_BACKEND_URL ?? 'http://10.0.2.2:10000';
+
+/** 토큰 재발급 경로 (이 요청 자체는 401 이어도 재시도하지 않는다) */
+const REFRESH_PATH = '/auth/refresh';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -29,6 +40,56 @@ interface RequestOptions {
   body?: unknown;
 }
 
+/** 요청 1번 보내기 (accessToken 이 있으면 Bearer 헤더) */
+function send(url: string, method: string, body: unknown, accessToken: string | null) {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+
+  return fetch(url, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+/** 진행 중인 재발급 (여러 요청이 동시에 401 이어도 /auth/refresh 는 한 번만 부른다) */
+let refreshing: Promise<string | null> | null = null;
+
+/** refreshToken → 새 accessToken 저장. 실패하면 null */
+async function requestNewAccessToken(): Promise<string | null> {
+  const refreshToken = await tokenStorage.getRefreshToken();
+  if (!refreshToken) return null;
+
+  try {
+    const { accessToken } = await apiRequest<RefreshResponse>(REFRESH_PATH, {
+      method: 'POST',
+      body: { refreshToken } satisfies RefreshRequest,
+    });
+    await tokenStorage.setAccessToken(accessToken);
+    return accessToken;
+  } catch (error) {
+    console.warn('[apiRequest] refresh failed', error);
+    return null;
+  }
+}
+
+function refreshAccessTokenOnce(): Promise<string | null> {
+  if (!refreshing) {
+    refreshing = requestNewAccessToken().finally(() => {
+      refreshing = null;
+    });
+  }
+  return refreshing;
+}
+
+/** 재발급 실패: 로그인이 풀린 상태로 정리하고 로그인 화면으로 */
+async function expireSession() {
+  await tokenStorage.clear();
+  useAuthStore.getState().reset();
+  router.replace('/login');
+}
+
 export async function apiRequest<T>(path: string, { method = 'GET', query, body }: RequestOptions = {}): Promise<T> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -37,14 +98,19 @@ export async function apiRequest<T>(path: string, { method = 'GET', query, body 
   const queryString = params.toString();
   const url = `${API_BASE_URL}${path}${queryString ? `?${queryString}` : ''}`;
 
-  const response = await fetch(url, {
-    method,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    // TODO(auth): 백엔드는 access_token 쿠키로 인증한다. 앱 로그인 방식(딥링크 + Authorization 헤더 등)이
-    //  정해지면 여기서 토큰을 붙이고, 401 이면 POST /auth/refresh 후 재시도하도록 처리
-    credentials: 'include',
-  });
+  const accessToken = await tokenStorage.getAccessToken();
+  let response = await send(url, method, body, accessToken);
+
+  // 토큰을 보냈는데 401(만료·로그아웃된 토큰): 재발급 1번 → 원래 요청 1번 재시도
+  // - 토큰 없이 보낸 요청(코드 교환 등)과 /auth/refresh 자체는 그대로 실패 처리한다.
+  if (response.status === 401 && accessToken && path !== REFRESH_PATH) {
+    const newAccessToken = await refreshAccessTokenOnce();
+    if (newAccessToken) {
+      response = await send(url, method, body, newAccessToken);
+    } else {
+      await expireSession();
+    }
+  }
 
   const json: unknown = await response.json().catch(() => null);
 

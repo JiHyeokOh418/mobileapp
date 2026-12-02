@@ -71,6 +71,21 @@ const colors = {
   /** 캘린더 아이콘 */
   'accent-mint': '#29A782',
 
+  /* 인증·온보딩 */
+  /** 로그인 화면 배경 */
+  'auth-bg': '#F5F8FF',
+  /** 보조 설명·입력 placeholder 처럼 ink-sub 보다 옅은 글자 */
+  'ink-hint': '#A3AAB8',
+  /** 페이지 점(비활성) */
+  'dot-off': '#C9D6F2',
+  'input-line': '#D3DAE6',
+  /** 마음이 발밑 타원 */
+  'mascot-floor': '#E3EBFD',
+  kakao: '#FEE500',
+  'kakao-ink': '#3A1D1D',
+  naver: '#03C75A',
+  google: '#4285F4',
+
   /* 마이페이지 */
   /** 보조 글자(날짜·라벨·설명) — ink-sub 보다 옅음 */
   'ink-muted': '#8A93A3',
