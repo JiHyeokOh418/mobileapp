@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import RoundIconButton from '@/components/layout/RoundIconButton';
 import MascotInfoCard from '@/components/myroom/MascotInfoCard';
-import type { CharacterProfile } from '@/mocks/character';
+import type { CharacterProfile } from '@/components/character/characterProfile';
 import { layout } from '@/theme';
 
 interface RoomMenuButtonProps {
@@ -36,8 +36,10 @@ function RoomMenuButton({ label, iconSource, onPress }: RoomMenuButtonProps) {
 }
 
 interface RoomTopOverlayProps {
-  points: number;
-  mascot: CharacterProfile;
+  /** 보유 포인트 (불러오는 중이면 null) */
+  points: number | null;
+  /** 캐릭터 정보 (불러오는 중이면 null → 정보 카드 자리만 비워 둔다) */
+  mascot: CharacterProfile | null;
   shopIconSource: ImageSourcePropType | null;
   bookIconSource: ImageSourcePropType | null;
   onPressBack: () => void;
@@ -61,6 +63,7 @@ export default function RoomTopOverlay({
   onPressBook,
 }: RoomTopOverlayProps) {
   const insets = useSafeAreaInsets();
+  const pointLabel = points === null ? '-' : `${points.toLocaleString('ko-KR')}P`;
 
   return (
     <View
@@ -74,19 +77,19 @@ export default function RoomTopOverlay({
 
         <View
           accessible
-          accessibilityLabel={`보유 포인트 ${points.toLocaleString('ko-KR')}P`}
+          accessibilityLabel={`보유 포인트 ${pointLabel}`}
           className="h-9 flex-row items-center gap-1.5 rounded-full bg-surface pl-2 pr-3 ios:shadow-card android:elevation-card"
         >
           {/* 코인 (주황 그라데이션의 단색 근사) */}
           <View className="h-5 w-5 items-center justify-center rounded-full bg-coin">
             <View className="h-3 w-3 rounded-full border-2 border-coin-inner" />
           </View>
-          <Text className="font-noto-bold text-13 text-ink">{points.toLocaleString('ko-KR')}P</Text>
+          <Text className="font-noto-bold text-13 text-ink">{pointLabel}</Text>
         </View>
       </View>
 
       <View pointerEvents="box-none" className="mt-3 flex-row items-start justify-between">
-        <MascotInfoCard mascot={mascot} />
+        {mascot ? <MascotInfoCard mascot={mascot} /> : <View className="w-[248px]" />}
         <View pointerEvents="box-none" className="gap-3.5">
           <RoomMenuButton label="상점" iconSource={shopIconSource} onPress={onPressShop} />
           <RoomMenuButton label="도감" iconSource={bookIconSource} onPress={onPressBook} />

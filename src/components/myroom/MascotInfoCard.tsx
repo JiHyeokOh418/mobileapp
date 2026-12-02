@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { getNextStageLabel, getStageLabel } from '@/components/character/characterAssets';
-import type { CharacterProfile } from '@/mocks/character';
+import type { CharacterProfile } from '@/components/character/characterProfile';
 
 interface MascotInfoCardProps {
   mascot: CharacterProfile;

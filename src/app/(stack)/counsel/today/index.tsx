@@ -16,9 +16,10 @@ import {
   CHAT_LOADING_TEXT,
   LEAVE_CONFIRM,
 } from '@/components/counsel/chat/chatCopy';
+import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
+import { useCharacter } from '@/hooks/useCharacter';
 import { useChatSession, type ChatItem } from '@/hooks/useChatSession';
 import { formatClock, formatDayTime, formatMeridiemTime } from '@/lib/time';
-import { mockCharacter } from '@/mocks/character';
 import { colors, layout } from '@/theme';
 
 // 화면-06 오늘의 상담 (AI 상담 채팅)
@@ -26,6 +27,7 @@ export default function CounselChat() {
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ChatItem>>(null);
   const chat = useChatSession();
+  const character = useCharacter().data ?? DEFAULT_CHARACTER_LAYERS;
   const { session, loadState, isEnded, pending, logItems, currentUser, currentAssistant } = chat;
 
   // 나가기를 확정했으면 더 이상 막지 않는다
@@ -113,7 +115,7 @@ export default function CounselChat() {
   return (
     <View className="flex-1 overflow-hidden bg-chat-cream">
       <Animated.View style={panStyle}>
-        <ChatBackground expression={chat.expression} character={mockCharacter} />
+        <ChatBackground expression={chat.expression} character={character} />
 
         {/* 빈 곳(현재 대화 영역·헤더 주변 등)을 누르면 키보드를 닫는다. 버튼·입력창은 자기 터치를 먼저 처리한다.
             패딩은 상태바·하단 내비게이션 인셋 (런타임 값) */}

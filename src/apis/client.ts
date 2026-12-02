@@ -40,6 +40,19 @@ interface RequestOptions {
   body?: unknown;
 }
 
+
+/**
+ * FastAPI 에러 응답의 detail 을 문자열로 꺼낸다.
+ * - 문자열(예: 400 "아직 배고프지 않아요")은 그대로 → 화면에 바로 보여 줄 수 있다
+ * - 입력 검증 실패(422)처럼 배열·객체면 JSON 문자열로
+ * - detail 이 없으면 HTTP 상태 문구
+ */
+function toErrorDetail(json: unknown, fallback: string): string {
+  if (json === null || typeof json !== 'object' || !('detail' in json)) return fallback;
+  const { detail } = json;
+  if (typeof detail === 'string') return detail;
+  return detail === undefined || detail === null ? fallback : JSON.stringify(detail);
+}
 /** 요청 1번 보내기 (accessToken 이 있으면 Bearer 헤더) */
 function send(url: string, method: string, body: unknown, accessToken: string | null) {
   const headers: Record<string, string> = {};
@@ -115,9 +128,7 @@ export async function apiRequest<T>(path: string, { method = 'GET', query, body 
   const json: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const detail =
-      json !== null && typeof json === 'object' && 'detail' in json ? JSON.stringify(json.detail) : response.statusText;
-    throw new ApiError(response.status, detail);
+    throw new ApiError(response.status, toErrorDetail(json, response.statusText));
   }
 
   return (json as ApiResponse<T>).data as T;

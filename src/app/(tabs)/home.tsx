@@ -7,12 +7,16 @@ import CharacterCard from '@/components/home/CharacterCard';
 import GreetingHeader from '@/components/home/GreetingHeader';
 import PointSummary from '@/components/home/PointSummary';
 import WeekCard from '@/components/home/WeekCard';
+import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import { mockCharacter } from '@/mocks/character';
+import { useCharacter } from '@/hooks/useCharacter';
+import { usePointSummary } from '@/hooks/usePoints';
 import { careItems, homeUser, initialCompletedCareIds, weekDays } from '@/mocks/home';
 
 // 화면-03 홈
 export default function Home() {
+  const pointBalance = usePointSummary().data?.pointBalance ?? null;
+  const character = useCharacter().data;
   const [completedIds, setCompletedIds] = useState<ReadonlySet<string>>(() => new Set(initialCompletedCareIds));
 
   const todayPoints = useMemo(
@@ -39,9 +43,9 @@ export default function Home() {
       />
       <View className="h-4" />
       <CharacterCard
-        characterName={homeUser.characterName}
-        totalPoints={homeUser.totalPoints}
-        character={mockCharacter}
+        characterName={character?.title ?? null}
+        totalPoints={pointBalance}
+        character={character ?? DEFAULT_CHARACTER_LAYERS}
         // TODO: "마음이와 대화하기" CTA → 상담 대화 화면 연결
       />
       <View className="h-4" />

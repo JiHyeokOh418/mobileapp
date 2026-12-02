@@ -1,0 +1,28 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { ApiError } from '@/apis/client';
+import { interactionApi, type ItemUseRequest } from '@/apis/interaction.api';
+import { BAG_QUERY_KEY } from '@/hooks/useBag';
+import { CHARACTER_QUERY_KEY } from '@/hooks/useCharacter';
+
+/** 사용 실패 안내 문구: 400 은 서버 detail("아직 배고프지 않아요" 등) 그대로, 나머지는 공통 문구 */
+export function getItemUseErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 400) return error.detail;
+  return '사용하지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+
+/**
+ * 아이템 사용 (POST /myroom/interactions/use-item) — 가방 아이템과 기본 먹이기·씻기기 공용.
+ * 성공하면 가방(남은 개수)과 캐릭터 상태(배고픔·더러움·레벨·꽃)를 다시 불러온다.
+ */
+export function useItemUseMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (request: ItemUseRequest) => interactionApi.useItem(request),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: BAG_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: CHARACTER_QUERY_KEY });
+    },
+  });
+}

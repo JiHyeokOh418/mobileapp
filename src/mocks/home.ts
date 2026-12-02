@@ -16,16 +16,12 @@ export interface CareItem {
 
 export interface HomeUser {
   nickname: string;
-  characterName: string;
-  totalPoints: number;
   daysTogether: number;
   hasUnreadNotification: boolean;
 }
 
 export const homeUser: HomeUser = {
   nickname: '숨표',
-  characterName: '봉오리 마음이',
-  totalPoints: 1250,
   daysTogether: 23,
   hasUnreadNotification: true,
 };
