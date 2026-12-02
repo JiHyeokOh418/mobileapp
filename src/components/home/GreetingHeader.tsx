@@ -7,6 +7,7 @@ import { colors } from '@/theme';
 interface GreetingHeaderProps {
   nickname: string;
   hasUnreadNotification: boolean;
+  onPressProfile?: () => void;
   onPressNotification?: () => void;
   onPressSearch?: () => void;
 }
@@ -38,12 +39,21 @@ function CircleButton({ icon, accessibilityLabel, showDot = false, onPress }: Ci
 export default function GreetingHeader({
   nickname,
   hasUnreadNotification,
+  onPressProfile,
   onPressNotification,
   onPressSearch,
 }: GreetingHeaderProps) {
   return (
     <View className="h-12 flex-row items-center">
-      <View className="flex-1">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="마이페이지로 이동"
+        onPress={onPressProfile}
+        className="h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-placeholder active:opacity-70"
+      >
+        <Ionicons name="person" size={40} color={colors.unchecked} style={{ marginTop: 7 }} />
+      </Pressable>
+      <View className="ml-3 flex-1">
         <Text className="font-noto-bold text-20 text-ink" numberOfLines={1}>
           안녕하세요, {nickname}님
         </Text>
