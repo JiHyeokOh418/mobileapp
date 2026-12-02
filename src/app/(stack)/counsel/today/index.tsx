@@ -17,6 +17,7 @@ import {
 } from '@/components/counsel/chat/chatCopy';
 import { useChatSession, type ChatItem } from '@/hooks/useChatSession';
 import { formatClock, formatDayTime, formatMeridiemTime } from '@/lib/time';
+import { mockCharacter } from '@/mocks/character';
 import { colors, layout } from '@/theme';
 
 // 화면-06 오늘의 상담 (AI 상담 채팅)
@@ -100,7 +101,7 @@ export default function CounselChat() {
 
   return (
     <View className="flex-1">
-      <ChatBackground expression={chat.expression} />
+      <ChatBackground expression={chat.expression} character={mockCharacter} />
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         {/* 상태바·하단 내비게이션 인셋 (런타임 값) */}
