@@ -46,7 +46,9 @@ export default function CareList({ items, completedIds, onToggle, onPressViewAll
               onPress={() => onToggle(item.id)}
               className={cn(
                 'h-[52px] flex-row items-center rounded-item border-[1.5px] px-4',
-                done ? 'border-primary bg-selected' : 'border-line bg-surface',
+                done
+                  ? 'border-primary bg-selected'
+                  : 'border-line bg-surface ios:shadow-card android:elevation-card',
               )}
             >
               <View

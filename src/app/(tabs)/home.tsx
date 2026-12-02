@@ -33,6 +33,7 @@ export default function Home() {
       <GreetingHeader
         nickname={homeUser.nickname}
         hasUnreadNotification={homeUser.hasUnreadNotification}
+        onPressProfile={() => router.push('/mypage')}
         onPressNotification={() => router.push('/alarm')}
       />
       <View className="h-4" />

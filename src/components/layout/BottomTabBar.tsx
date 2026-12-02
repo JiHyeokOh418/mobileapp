@@ -8,8 +8,12 @@ import { cn } from '@/lib/utils';
 import { colors, layout } from '@/theme';
 
 type TabIcon =
-  | { family: 'ionicons'; name: ComponentProps<typeof Ionicons>['name'] }
-  | { family: 'material-community'; name: ComponentProps<typeof MaterialCommunityIcons>['name'] };
+  | { family: 'ionicons'; name: ComponentProps<typeof Ionicons>['name']; activeName?: ComponentProps<typeof Ionicons>['name'] }
+  | {
+      family: 'material-community';
+      name: ComponentProps<typeof MaterialCommunityIcons>['name'];
+      activeName?: ComponentProps<typeof MaterialCommunityIcons>['name'];
+    };
 
 interface TabConfig {
   label: string;
@@ -18,7 +22,7 @@ interface TabConfig {
 
 /** Footer 에 노출할 탭 (route name → 표시 정보). 여기 없는 route 는 탭바에 표시하지 않는다. */
 const TABS: Record<string, TabConfig> = {
-  home: { label: '홈', icon: { family: 'ionicons', name: 'home-outline' } },
+  home: { label: '홈', icon: { family: 'ionicons', name: 'home-outline', activeName: 'home' } },
   counsel: { label: '대화', icon: { family: 'ionicons', name: 'chatbubble-outline' } },
   record: { label: '기록', icon: { family: 'ionicons', name: 'calendar-outline' } },
   my: { label: '마이룸', icon: { family: 'material-community', name: 'sofa-outline' } },
@@ -31,11 +35,12 @@ const ACTIVE_TAB_ALIAS: Record<string, string> = {
 
 const ICON_SIZE = 22;
 
-function TabIconView({ icon, color }: { icon: TabIcon; color: string }) {
+function TabIconView({ icon, color, focused }: { icon: TabIcon; color: string; focused: boolean }) {
+  const name = focused && icon.activeName ? icon.activeName : icon.name;
   if (icon.family === 'material-community') {
-    return <MaterialCommunityIcons name={icon.name} size={ICON_SIZE} color={color} />;
+    return <MaterialCommunityIcons name={name as ComponentProps<typeof MaterialCommunityIcons>['name']} size={ICON_SIZE} color={color} />;
   }
-  return <Ionicons name={icon.name} size={ICON_SIZE} color={color} />;
+  return <Ionicons name={name as ComponentProps<typeof Ionicons>['name']} size={ICON_SIZE} color={color} />;
 }
 
 /** 공통 Footer 탭바: 높이 56 + 하단 인셋 */
@@ -76,7 +81,7 @@ export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTa
             className="h-14 flex-1 items-center justify-center gap-0.5"
           >
             <View className={cn('h-7 w-14 items-center justify-center rounded-full', focused && 'bg-soft-blue')}>
-              <TabIconView icon={config.icon} color={iconColor} />
+              <TabIconView icon={config.icon} color={iconColor} focused={focused} />
             </View>
             <Text
               className={cn(

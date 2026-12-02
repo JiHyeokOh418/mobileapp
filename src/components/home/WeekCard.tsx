@@ -28,7 +28,7 @@ function DayCircle({ day }: { day: WeekDay }) {
 /** "이번 주 함께한 날" 카드 (높이 118) */
 export default function WeekCard({ days, daysTogether }: WeekCardProps) {
   return (
-    <View className="h-[118px] justify-between rounded-card bg-surface px-4 pb-3 pt-3.5 ios:shadow-card android:elevation-card">
+    <View className="h-[118px] justify-between rounded-card border border-line bg-surface px-4 pb-3 pt-3.5 ios:shadow-card android:elevation-card">
       <View className="flex-row items-center justify-between">
         <Text className="font-noto-bold text-15 text-ink">이번 주 함께한 날</Text>
         <Text className="font-noto text-12 text-ink-sub">함께한 지 {daysTogether}일째</Text>
