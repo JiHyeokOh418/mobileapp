@@ -23,15 +23,18 @@ export interface RefreshResponse {
   accessToken: string;
 }
 
-/** 동의 항목 종류 (백엔드 ConsentType) */
+/** 동의 항목 종류 (백엔드 enums/consent_enum.py 의 ConsentType) */
 export type ConsentType =
   | 'terms_of_service'
   | 'privacy_collection'
   | 'health_info'
-  | 'age_14_over'
+  | 'medical_staff_sharing'
   | 'ai_analysis'
-  | 'doctor_share'
-  | 'marketing'
+  | 'age_14_over'
+  | 'location'
+  | 'nearby_hospital_sharing'
+  | 'overseas_transfer'
+  /** 의사 승인 신청에서만 받는다 (환자 동의 목록에는 없다) */
   | 'doctor_license';
 
 export interface ConsentStatus {
@@ -53,6 +56,16 @@ export interface MyConsents {
   items: ConsentStatus[];
 }
 
+export interface ConsentItemRequest {
+  consentType: ConsentType;
+  agreed: boolean;
+}
+
+export interface UpdateConsentsRequest {
+  /** 보낸 항목만 바뀐다. 같은 항목을 두 번 보내면 400 */
+  items: ConsentItemRequest[];
+}
+
 /** 딥링크로 받은 1회용 코드 → 토큰 */
 export const exchangeMobileToken = (code: string) =>
   apiRequest<MobileTokenResponse>('/auth/mobile/token', { method: 'POST', body: { code } satisfies MobileTokenRequest });
@@ -66,3 +79,10 @@ export const logout = () => apiRequest<null>('/auth/logout', { method: 'POST' })
 
 /** 내 동의 상태 */
 export const getMyConsents = () => apiRequest<MyConsents>('/consents/me');
+
+/**
+ * 동의 / 거부 / 철회 → 저장 뒤의 내 동의 상태
+ * - 400: 필수 항목 거부, 같은 항목 중복, 국외 이전 없이 AI 분석 동의 (detail 을 화면에 보여 줄 수 있다)
+ */
+export const updateMyConsents = (items: ConsentItemRequest[]) =>
+  apiRequest<MyConsents>('/consents/me', { method: 'POST', body: { items } satisfies UpdateConsentsRequest });

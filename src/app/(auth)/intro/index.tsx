@@ -26,8 +26,9 @@ export default function Intro() {
   const goToLogin = () => router.replace('/login');
 
   const onPressNext = () => {
+    // 소셜 로그인 한 번으로 가입·로그인이 함께 되므로 로그인 화면으로 (온보딩으로 뒤로 가지 않게 replace)
     if (isLastPage) {
-      router.push('/signup/account');
+      goToLogin();
       return;
     }
     listRef.current?.scrollToIndex({ index: pageIndex + 1, animated: true });

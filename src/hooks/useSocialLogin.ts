@@ -3,12 +3,11 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
-import { exchangeMobileToken, getMyConsents } from '@/apis/auth.api';
-import { API_BASE_URL, ApiError } from '@/apis/client';
+import { exchangeMobileToken } from '@/apis/auth.api';
+import { API_BASE_URL, ApiError, hasRequiredConsents } from '@/apis/client';
 import type { SocialProvider } from '@/components/auth/SocialLoginButtons';
 import { tokenStorage } from '@/lib/tokenStorage';
 import useAuthStore from '@/stores/useAuthStore';
-import useSignupStore from '@/stores/useSignupStore';
 
 /** 로그인 후 백엔드가 돌려보낼 앱 딥링크 경로 (src/app/(auth)/auth/callback 이 받는다) */
 const CALLBACK_PATH = 'auth/callback';
@@ -64,9 +63,9 @@ async function runSocialLogin(provider: SocialProvider): Promise<boolean> {
   useAuthStore.getState().setLoggedIn(true);
 
   // 7) 필수 동의 전이면 약관 동의부터, 아니면 홈
-  const consents = await getMyConsents();
-  if (!consents.requiredCompleted) {
-    useSignupStore.getState().setProvider(provider);
+  const completed = await hasRequiredConsents();
+  useAuthStore.getState().setNeedsConsent(!completed);
+  if (!completed) {
     router.push('/signup/terms');
   } else {
     router.replace('/home');
@@ -75,7 +74,7 @@ async function runSocialLogin(provider: SocialProvider): Promise<boolean> {
 }
 
 /**
- * 소셜 로그인(카카오·네이버·구글) 훅. 로그인 화면과 회원가입 1/3 화면에서 쓴다.
+ * 소셜 로그인(카카오·네이버·구글) 훅. 로그인 화면에서 쓴다. (한 번으로 가입·로그인이 함께 된다)
  * - 이동(약관 동의 / 홈)까지 이 훅이 처리한다.
  * - isPending 동안 버튼을 막아 중복 로그인을 막는다.
  */
