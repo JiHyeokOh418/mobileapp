@@ -1,0 +1,182 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, View } from 'react-native';
+
+import type { BagItem } from '@/apis/bag.api';
+import type { InteractionResponse } from '@/apis/interaction.api';
+import { DEFAULT_CHARACTER_LAYERS, DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
+import { BASIC_ITEM_IDS, isBasicItem } from '@/components/item/itemAssets';
+import FullBleedContainer from '@/components/layout/FullBleedContainer';
+import CareActionRow from '@/components/myroom/CareActionRow';
+import CareSheet from '@/components/myroom/CareSheet';
+import InventoryPanel from '@/components/myroom/InventoryPanel';
+import ItemUseSheet, { type InteractionTarget, type ItemUseStep } from '@/components/myroom/ItemUseSheet';
+import RoomStage from '@/components/myroom/RoomStage';
+import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
+import { useBagQuery } from '@/hooks/useBag';
+import { useCharacter } from '@/hooks/useCharacter';
+import { getInteractionErrorMessage, useItemUseMutation, usePlayMutation } from '@/hooks/useInteraction';
+import { usePointSummary } from '@/hooks/usePoints';
+import { useRoomSheet } from '@/hooks/useRoomSheet';
+import {
+  BOOK_ICON_SOURCE,
+  careActions,
+  SHOP_ICON_SOURCE,
+  type CareActionId,
+} from '@/mocks/myroom';
+
+const ITEM_USE_ERROR_FALLBACK = '사용하지 못했어요. 잠시 후 다시 시도해 주세요.';
+const PLAY_ERROR_FALLBACK = '놀아주지 못했어요. 잠시 후 다시 시도해 주세요.';
+
+interface SheetState {
+  target: InteractionTarget;
+  step: ItemUseStep;
+  result: InteractionResponse | null;
+  levelBefore: number | null;
+}
+
+// 화면-14 마이룸
+// 레이어 순서(아래 → 위): 방 장면 → 상단 오버레이 → 하단 시트 → 탭바((tabs)/_layout.tsx)
+export default function My() {
+  const {
+    isInventoryOpen,
+    isSheetMeasured,
+    sheetTranslateY,
+    stageOffset,
+    onSheetContentLayout,
+    toggleInventory,
+    closeInventory,
+    openInventory,
+  } = useRoomSheet();
+  const pointBalance = usePointSummary().data?.pointBalance ?? null;
+  // 불러오기 전에는 기본 모습만 그리고, 정보 카드는 숨긴다
+  const character = useCharacter().data ?? null;
+  const allBagItems = useBagQuery().data?.items ?? [];
+  // 기본 씻기기·먹이기(id 1, 2)와 다 쓴(0개) 아이템은 가방에 표시하지 않는다
+  const bagItems = allBagItems.filter((item) => !isBasicItem(item.itemId) && item.quantity > 0);
+  const itemUse = useItemUseMutation();
+  const play = usePlayMutation();
+  const isRequesting = itemUse.isPending || play.isPending;
+  const [sheet, setSheet] = useState<SheetState | null>(null);
+  // 상점 구매 완료 → "마이룸에서 주기/꾸미기" 로 오면 bag=open
+  const { bag } = useLocalSearchParams<{ bag?: string }>();
+
+  useEffect(() => {
+    if (bag !== 'open') return;
+    openInventory();
+    // 한 번만 열고 지워서, 다음에 탭으로 들어올 때는 닫힌 상태로 시작한다
+    router.setParams({ bag: undefined });
+  }, [bag, openInventory]);
+
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/home');
+  };
+
+  /** 아이템 사용 요청. 성공하면 결과 단계로 시트를 연다 (가방·캐릭터 갱신은 훅에서) */
+  const requestItemUse = (item: BagItem, onError?: (message: string) => void) => {
+    const levelBefore = character?.level ?? null;
+    itemUse.mutate(
+      { itemId: item.itemId },
+      {
+        onSuccess: (result) => setSheet({ target: { kind: 'item', item }, step: 'complete', result, levelBefore }),
+        onError: (error) => onError?.(getInteractionErrorMessage(error, ITEM_USE_ERROR_FALLBACK)),
+      },
+    );
+  };
+
+  /** 놀아주기 요청. 하루 횟수 초과는 서버가 400 으로 막고, 그 문구를 그대로 보여 준다 */
+  const requestPlay = (label: string) => {
+    const levelBefore = character?.level ?? null;
+    play.mutate(undefined, {
+      onSuccess: (result) => setSheet({ target: { kind: 'play' }, step: 'complete', result, levelBefore }),
+      onError: (error) => Alert.alert(label, getInteractionErrorMessage(error, PLAY_ERROR_FALLBACK)),
+    });
+  };
+
+  // 간식주기·씻기기(기본 아이템 id 2, 1)·놀아주기는 확인 없이 바로 요청하고, 실패하면 안내만 띄운다
+  const onPressCareAction = (id: CareActionId) => {
+    if (isRequesting) return;
+    const label = careActions.find((action) => action.id === id)?.label ?? '';
+    if (id === 'play') {
+      requestPlay(label);
+      return;
+    }
+    const itemId = id === 'snack' ? BASIC_ITEM_IDS.feed : BASIC_ITEM_IDS.wash;
+    // 가방 응답에 기본 아이템 정보가 있으면 쓰고, 아직 못 불러왔으면 버튼 정보로 대신한다
+    const item: BagItem = allBagItems.find((bagItem) => bagItem.itemId === itemId) ?? {
+      itemId,
+      name: label,
+      category: id === 'snack' ? 'snack' : 'care',
+      quantity: 0,
+      placed: false,
+    };
+    requestItemUse(item, (message) => Alert.alert(label, message));
+  };
+
+  // 가방 아이템은 상세 + 사용하기 시트를 먼저 연다
+  const onPressItem = (itemId: number) => {
+    const item = bagItems.find((bagItem) => bagItem.itemId === itemId);
+    if (!item) return;
+    itemUse.reset();
+    setSheet({ target: { kind: 'item', item }, step: 'confirm', result: null, levelBefore: null });
+  };
+
+  const closeSheet = () => {
+    setSheet(null);
+    itemUse.reset();
+    play.reset();
+  };
+
+  return (
+    <FullBleedContainer>
+      <RoomStage
+        mascotName={character?.name ?? DEFAULT_CHARACTER_NAME}
+        character={character ?? DEFAULT_CHARACTER_LAYERS}
+        offsetY={stageOffset}
+      />
+
+      <RoomTopOverlay
+        points={pointBalance}
+        mascot={character}
+        shopIconSource={SHOP_ICON_SOURCE}
+        bookIconSource={BOOK_ICON_SOURCE}
+        onPressBack={goBack}
+        onPressShop={() => router.push('/shop')}
+        onPressBook={() => router.push('/collection')}
+      />
+
+      <CareSheet translateY={sheetTranslateY} visible={isSheetMeasured} onContentLayout={onSheetContentLayout}>
+        <CareActionRow
+          actions={careActions}
+          isInventoryOpen={isInventoryOpen}
+          onPressAction={onPressCareAction}
+          onPressBag={toggleInventory}
+        />
+        {/* 가방 패널은 항상 그려 두고(높이 측정·애니메이션용), 닫혀 있을 때는 화면 밖이라 스크린리더에서 숨긴다 */}
+        <View
+          accessibilityElementsHidden={!isInventoryOpen}
+          importantForAccessibility={isInventoryOpen ? 'auto' : 'no-hide-descendants'}
+        >
+          <InventoryPanel items={bagItems} onClose={closeInventory} onPressItem={onPressItem} />
+        </View>
+      </CareSheet>
+
+      <ItemUseSheet
+        target={sheet?.target ?? null}
+        step={sheet?.step ?? 'confirm'}
+        result={sheet?.result ?? null}
+        levelBefore={sheet?.levelBefore ?? null}
+        character={character}
+        isUsing={isRequesting}
+        errorMessage={
+          sheet?.step === 'confirm' && itemUse.isError
+            ? getInteractionErrorMessage(itemUse.error, ITEM_USE_ERROR_FALLBACK)
+            : null
+        }
+        onClose={closeSheet}
+        onConfirm={() => sheet?.target.kind === 'item' && requestItemUse(sheet.target.item)}
+      />
+    </FullBleedContainer>
+  );
+}

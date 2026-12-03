@@ -41,3 +41,10 @@ example
 # generated native folders
 /ios
 /android
+design
+.claude
+.vscode
+
+CLAUDE.md
+# 로컬 환경 변수 (비밀값 포함, 커밋 금지)
+.env
