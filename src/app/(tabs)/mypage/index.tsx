@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import ProfileCard from '@/components/mypage/ProfileCard';
 import Toggle from '@/components/mypage/Toggle';
+import { useLogout } from '@/hooks/useLogout';
 import { myPageUser } from '@/mocks/mypage';
 import { colors } from '@/theme';
 
@@ -46,6 +47,7 @@ function LinkRow({ icon, label, onPress }: { icon: IconName; label: string; onPr
 // 01 마이페이지 메인 (진입: 홈 사용자 초상화 → router.push('/mypage'))
 export default function MyPage() {
   const [hideStats, setHideStats] = useState(false);
+  const { requestLogout } = useLogout();
 
   return (
     <ScreenContainer>
@@ -85,9 +87,9 @@ export default function MyPage() {
           <Text className="flex-1 font-noto text-15 text-ink">숫자·기록 현황 숨기기</Text>
           <Toggle value={hideStats} onValueChange={setHideStats} accessibilityLabel="숫자·기록 현황 숨기기" />
         </View>
-        {/* TODO: 고객센터 화면, 로그아웃 처리 */}
+        {/* TODO: 고객센터 화면 */}
         <LinkRow icon="help-circle-outline" label="고객센터" />
-        <LinkRow icon="log-out-outline" label="로그아웃" />
+        <LinkRow icon="log-out-outline" label="로그아웃" onPress={requestLogout} />
       </View>
     </ScreenContainer>
   );
