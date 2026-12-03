@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { getMyConsents, updateMyConsents, type ConsentType } from '@/apis/auth.api';
-import { ApiError } from '@/apis/client';
+import { getMyConsents, logout, updateMyConsents, type ConsentType } from '@/apis/auth.api';
+import { ApiError, clearSession, goToEntry } from '@/apis/client';
 import AuthPrimaryButton from '@/components/auth/AuthPrimaryButton';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import SignupHeader, { SIGNUP_TOTAL_STEPS } from '@/components/auth/SignupHeader';
@@ -54,6 +54,32 @@ export default function SignupTerms() {
     saveError = SAVE_ERROR_MESSAGE;
   }
 
+  // 뒤로 가기 = 가입 그만두기: 로그아웃하고 진입점(→ 로그인 화면)으로. 이미 로그인된 상태라 로그인 화면으로 그냥 돌아가지 않는다
+  const isLeavingRef = useRef(false);
+  const leaveSignup = useCallback(async () => {
+    if (isLeavingRef.current) return;
+    isLeavingRef.current = true;
+    try {
+      await logout();
+    } catch (error) {
+      // 서버 로그아웃이 실패해도 앱의 로그인 상태는 지운다
+      console.warn('[SignupTerms] logout failed', error);
+    }
+    await clearSession();
+    goToEntry();
+  }, []);
+
+  // 안드로이드 하드웨어 뒤로 가기도 같은 동작 (이 화면이 맨 위일 때만. 마음이 이름 화면의 뒤로 가기는 건드리지 않는다)
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        void leaveSignup();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [leaveSignup]),
+  );
+
   const toggleAll = () => {
     setCheckedTypes(isAllAgreed ? new Set() : new Set(items.map((item) => item.consentType)));
   };
@@ -94,9 +120,9 @@ export default function SignupTerms() {
       }
     >
       {isReconsent ? (
-        <SignupHeader onPressBack={() => router.back()} />
+        <SignupHeader onPressBack={() => void leaveSignup()} />
       ) : (
-        <SignupHeader step={1} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
+        <SignupHeader step={1} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => void leaveSignup()} />
       )}
 
       <ScrollView className="flex-1" contentContainerClassName="pb-4" showsVerticalScrollIndicator={false}>

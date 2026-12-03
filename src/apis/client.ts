@@ -11,7 +11,9 @@ import { router } from 'expo-router';
 
 import type { MyConsents, RefreshRequest, RefreshResponse } from '@/apis/auth.api';
 import { tokenStorage } from '@/lib/tokenStorage';
+import { queryClient } from '@/providers/ReactQueryProvider';
 import useAuthStore from '@/stores/useAuthStore';
+import useSignupStore from '@/stores/useSignupStore';
 
 /** 에뮬레이터에서는 10.0.2.2 가 PC 의 localhost. 실기기는 .env 의 EXPO_PUBLIC_BACKEND_URL 로 PC IP(또는 터널 주소) 지정 */
 export const API_BASE_URL = process.env.EXPO_PUBLIC_BACKEND_URL ?? 'http://10.0.2.2:10000';
@@ -103,11 +105,26 @@ function refreshAccessTokenOnce(): Promise<string | null> {
   return refreshing;
 }
 
-/** 재발급 실패: 로그인이 풀린 상태로 정리하고 로그인 화면으로 */
-async function expireSession() {
+/**
+ * 로그인 상태 정리: 토큰 삭제 + 로그인·가입 저장소 초기화 + React Query 캐시 비우기
+ * (다른 계정으로 다시 로그인할 때 이전 계정 데이터가 보이지 않게)
+ */
+export async function clearSession() {
   await tokenStorage.clear();
   useAuthStore.getState().reset();
-  router.replace('/login');
+  useSignupStore.getState().reset();
+  queryClient.clear();
+}
+
+/** 화면 기록을 모두 지우고 앱 진입점(/)으로. 진입점이 로그인 상태에 따라 분기한다 */
+export function goToEntry() {
+  resetTo('/');
+}
+
+/** 재발급 실패: 로그인이 풀린 상태로 정리하고 진입점(→ 로그인 화면)으로 */
+async function expireSession() {
+  await clearSession();
+  goToEntry();
 }
 
 /** 화면 기록을 모두 지우고 href 로 이동 (뒤로 가기로 이전 화면에 돌아가지 않게) */

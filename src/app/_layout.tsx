@@ -88,6 +88,8 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false }}>
                 {/* 하위 Stack 헤더의 뒤로 버튼 라벨(iOS)에 그룹명 '(tabs)' 가 보이지 않게 */}
                 <Stack.Screen name="(tabs)" options={{ title: "뒤로" }} />
+                {/* 약관 화면의 뒤로 가기는 로그아웃이라 iOS 스와이프 뒤로 가기를 막는다 (버튼·하드웨어 뒤로 가기는 화면에서 처리) */}
+                <Stack.Screen name="(auth)/signup/terms/index" options={{ gestureEnabled: false }} />
             </Stack>
             {!isSplashDone && <AppSplash tasks={BOOT_TASKS} onFinish={finishSplash} />}
         </ReactQueryProvider>
