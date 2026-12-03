@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import AuthLogo from '@/components/auth/AuthLogo';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
@@ -11,7 +10,7 @@ import { MASCOT_SOURCE } from '@/mocks/auth';
 import { colors } from '@/theme';
 
 // 화면-02 로그인(소셜)
-// 로그인은 소셜만 쓴다. 회원가입은 소셜 또는 이메일 계정(/signup/account)으로 할 수 있다
+// 로그인은 소셜만 쓴다. 소셜 로그인 한 번으로 가입·로그인이 함께 된다
 export default function Login() {
   const { login, isPending, error } = useSocialLogin();
 
@@ -27,17 +26,6 @@ export default function Login() {
         <>
           {error && <Text className="mb-3 text-center font-noto text-14 text-ink-sub">{error}</Text>}
           <SocialLoginButtons onPressProvider={onPressSocial} disabled={isPending} />
-          <View className="mt-3 h-11 flex-row items-center justify-center gap-2">
-            <Text className="font-noto text-15 text-ink-sub">아직 회원이 아니신가요?</Text>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel="회원가입"
-              onPress={() => router.push('/signup/account')}
-              hitSlop={8}
-            >
-              <Text className="font-noto-bold text-15 text-ink underline">회원가입</Text>
-            </Pressable>
-          </View>
         </>
       }
     >

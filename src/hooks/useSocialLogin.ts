@@ -73,7 +73,7 @@ async function runSocialLogin(provider: SocialProvider): Promise<boolean> {
 }
 
 /**
- * 소셜 로그인(카카오·네이버·구글) 훅. 로그인 화면과 회원가입 1/3 화면에서 쓴다.
+ * 소셜 로그인(카카오·네이버·구글) 훅. 로그인 화면에서 쓴다. (한 번으로 가입·로그인이 함께 된다)
  * - 이동(약관 동의 / 홈)까지 이 훅이 처리한다.
  * - isPending 동안 버튼을 막아 중복 로그인을 막는다.
  */

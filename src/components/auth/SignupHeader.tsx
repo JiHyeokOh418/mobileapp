@@ -4,6 +4,9 @@ import { Pressable, Text, View } from 'react-native';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
+/** 가입 단계 수: 약관 동의 → 마음이 이름 (임시. 피그마가 정해지면 다시 맞춘다) */
+export const SIGNUP_TOTAL_STEPS = 2;
+
 interface SignupHeaderProps {
   /** 현재 단계 (1부터) */
   step: number;
@@ -11,7 +14,7 @@ interface SignupHeaderProps {
   onPressBack: () => void;
 }
 
-/** 회원가입 상단 줄 (높이 64): 뒤로가기 + 단계 진행 바 + "1/3" */
+/** 회원가입 상단 줄 (높이 64): 뒤로가기 + 단계 진행 바 + "1/2" */
 export default function SignupHeader({ step, totalSteps, onPressBack }: SignupHeaderProps) {
   return (
     <View className="h-16 flex-row items-center gap-3">

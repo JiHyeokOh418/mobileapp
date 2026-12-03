@@ -8,16 +8,14 @@ import { getMyConsents, updateMyConsents, type ConsentType } from '@/apis/auth.a
 import { ApiError } from '@/apis/client';
 import AuthPrimaryButton from '@/components/auth/AuthPrimaryButton';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
-import SignupHeader from '@/components/auth/SignupHeader';
+import SignupHeader, { SIGNUP_TOTAL_STEPS } from '@/components/auth/SignupHeader';
 import TermCheckRow from '@/components/auth/TermCheckRow';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
-const SIGNUP_TOTAL_STEPS = 3;
-
 const SAVE_ERROR_MESSAGE = '동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
-// 회원가입 2/3 약관 동의 (소셜 가입 직후)
+// 회원가입 1/2 약관 동의 (소셜 가입 직후)
 export default function SignupTerms() {
   // 다른 계정으로 다시 로그인했을 때 이전 계정의 동의 상태가 보이지 않도록 캐시하지 않는다
   const consentsQuery = useQuery({ queryKey: ['consents', 'me'], queryFn: getMyConsents, gcTime: 0 });
@@ -88,7 +86,7 @@ export default function SignupTerms() {
         </>
       }
     >
-      <SignupHeader step={2} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
+      <SignupHeader step={1} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
 
       <ScrollView className="flex-1" contentContainerClassName="pb-4" showsVerticalScrollIndicator={false}>
         <Text className="mt-6 font-noto-bold text-22 text-ink" accessibilityRole="header">
