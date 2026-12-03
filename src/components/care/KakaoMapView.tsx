@@ -162,7 +162,7 @@ export default function KakaoMapView({
 }: KakaoMapViewProps) {
   // react-native-webview 14 타입은 기본 제네릭(P = undefined) 때문에 props 가 never 가 된다 → object 로 지정
   const webViewRef = useRef<WebView<object>>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(KAKAO_JS_KEY ? 'loading' : 'error');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const isReady = status === 'ready';
 
   // HTML 은 처음 한 번만 만든다 (이후 중심 이동은 setCenter 로) → center 가 바뀌어도 WebView 를 다시 로드하지 않는다

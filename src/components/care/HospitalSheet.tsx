@@ -16,6 +16,7 @@ export const HOSPITAL_SHEET_COPY = {
   empty: '주변에 찾은 병원이 없어요',
   openNow: '진료 중',
   call: '전화하기',
+  directions: '길찾기',
   request: '진료 예약 요청',
 } as const;
 
@@ -25,7 +26,13 @@ export type HospitalSheetState =
   | { kind: 'consent' }
   | { kind: 'error'; onRetry: () => void }
   | { kind: 'empty' }
-  | { kind: 'hospital'; hospital: NearbyHospital; onCall: () => void; onRequest: () => void };
+  | {
+      kind: 'hospital';
+      hospital: NearbyHospital;
+      onCall: () => void;
+      onDirections: () => void;
+      onRequest: () => void;
+    };
 
 interface HospitalSheetProps {
   state: HospitalSheetState;
@@ -52,7 +59,7 @@ function Message({ children }: { children: ReactNode }) {
   return <View className="min-h-[120px] items-center justify-center gap-3 px-4">{children}</View>;
 }
 
-function HospitalInfo({ hospital, onCall, onRequest }: Extract<HospitalSheetState, { kind: 'hospital' }>) {
+function HospitalInfo({ hospital, onCall, onDirections, onRequest }: Extract<HospitalSheetState, { kind: 'hospital' }>) {
   const meta = formatHospitalMeta(hospital);
   const canCall = Boolean(hospital.phone);
 
@@ -107,6 +114,14 @@ function HospitalInfo({ hospital, onCall, onRequest }: Extract<HospitalSheetStat
           )}
         >
           <Text className="font-noto-bold text-15 text-ink">{HOSPITAL_SHEET_COPY.call}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={HOSPITAL_SHEET_COPY.directions}
+          onPress={onDirections}
+          className="h-12 flex-1 items-center justify-center rounded-card border border-line bg-surface active:opacity-70"
+        >
+          <Text className="font-noto-bold text-15 text-ink">{HOSPITAL_SHEET_COPY.directions}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"

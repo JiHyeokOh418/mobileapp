@@ -122,9 +122,22 @@ export default function NearbyHospitals() {
     return {
       kind: 'hospital',
       hospital: selected,
-      onCall: () => {
-        if (selected.phone) void Linking.openURL(`tel:${selected.phone}`);
-      },
+      // 전화번호가 없으면 시트의 전화 버튼이 비활성이라 호출되지 않는다
+      onCall: () => void Linking.openURL(`tel:${selected.phone}`),
+      // 카카오맵 길찾기 웹 (내 위치를 알면 출발지로 넘긴다)
+      onDirections: () =>
+        router.push({
+          pathname: '/care/directions',
+          params: {
+            name: selected.name,
+            latitude: String(selected.latitude),
+            longitude: String(selected.longitude),
+            ...(myLocation && {
+              fromLatitude: String(myLocation.latitude),
+              fromLongitude: String(myLocation.longitude),
+            }),
+          },
+        }),
       // TODO: 선택한 병원을 지정해서 요청 (지금 POST /care-requests 는 병원 지정 없이 가까운 3곳에 연락)
       onRequest: () => router.push('/care/request'),
     };
