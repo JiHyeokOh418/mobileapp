@@ -10,9 +10,10 @@ import { colors } from '@/theme';
 const KAKAO_JS_KEY = process.env.EXPO_PUBLIC_KAKAO_JS_KEY ?? '';
 
 /**
- * WebView 페이지 주소. 카카오 디벨로퍼스 > 플랫폼 > Web 사이트 도메인에 같은 값을 등록해야 지도가 뜬다.
+ * WebView 페이지 주소. 카카오 디벨로퍼스 > 플랫폼 > Web 사이트 도메인에 같은 값(포트 포함)을 등록해야 지도가 뜬다.
+ * - 카카오에 보내는 출처(Referer) 이름으로만 쓰이고, 실제로 이 주소에 접속하지는 않는다. (Metro 8081 과 무관)
  */
-const MAP_BASE_URL = 'http://localhost';
+const MAP_BASE_URL = 'http://localhost:8081';
 
 /** 이 시간 안에 지도가 준비되지 않으면 실패로 본다 (키·도메인 오류는 SDK 가 아무 신호를 주지 않을 때가 있다) */
 const MAP_LOAD_TIMEOUT_MS = 10_000;
