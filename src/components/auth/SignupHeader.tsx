@@ -8,9 +8,9 @@ import { colors } from '@/theme';
 export const SIGNUP_TOTAL_STEPS = 2;
 
 interface SignupHeaderProps {
-  /** 현재 단계 (1부터) */
-  step: number;
-  totalSteps: number;
+  /** 현재 단계 (1부터). step·totalSteps 를 넘기지 않으면 단계 표시를 숨긴다 (약관 다시 동의 등) */
+  step?: number;
+  totalSteps?: number;
   onPressBack: () => void;
 }
 
@@ -27,18 +27,24 @@ export default function SignupHeader({ step, totalSteps, onPressBack }: SignupHe
         <Ionicons name="chevron-back" size={20} color={colors.ink} />
       </Pressable>
 
-      <View className="flex-1 flex-row gap-1.5" accessibilityLabel={`${totalSteps}단계 중 ${step}단계`}>
-        {Array.from({ length: totalSteps }, (_, index) => (
-          <View
-            key={index}
-            className={cn('h-[3px] flex-1 rounded-full', index < step ? 'bg-primary' : 'bg-line-blue')}
-          />
-        ))}
-      </View>
+      {step !== undefined && totalSteps !== undefined ? (
+        <>
+          <View className="flex-1 flex-row gap-1.5" accessibilityLabel={`${totalSteps}단계 중 ${step}단계`}>
+            {Array.from({ length: totalSteps }, (_, index) => (
+              <View
+                key={index}
+                className={cn('h-[3px] flex-1 rounded-full', index < step ? 'bg-primary' : 'bg-line-blue')}
+              />
+            ))}
+          </View>
 
-      <Text className="font-noto text-13 text-chevron">
-        {step}/{totalSteps}
-      </Text>
+          <Text className="font-noto text-13 text-chevron">
+            {step}/{totalSteps}
+          </Text>
+        </>
+      ) : (
+        <View className="flex-1" />
+      )}
     </View>
   );
 }

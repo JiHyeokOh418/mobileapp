@@ -11,15 +11,19 @@ import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import SignupHeader, { SIGNUP_TOTAL_STEPS } from '@/components/auth/SignupHeader';
 import TermCheckRow from '@/components/auth/TermCheckRow';
 import { cn } from '@/lib/utils';
+import useAuthStore from '@/stores/useAuthStore';
 import { colors } from '@/theme';
 
 const SAVE_ERROR_MESSAGE = '동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
 // 회원가입 1/2 약관 동의 (소셜 가입 직후)
+// 동의서 버전이 바뀌어 기존 회원이 다시 동의하는 경우에도 이 화면을 쓴다 (앱 시작·403 CONSENT_REQUIRED 에서 이동)
 export default function SignupTerms() {
   // 다른 계정으로 다시 로그인했을 때 이전 계정의 동의 상태가 보이지 않도록 캐시하지 않는다
   const consentsQuery = useQuery({ queryKey: ['consents', 'me'], queryFn: getMyConsents, gcTime: 0 });
   const items = consentsQuery.data?.items ?? [];
+  // 한 번이라도 동의한 항목이 있으면 이미 가입한 회원의 다시 동의 → 동의 후 마음이 이름 대신 홈으로
+  const isReconsent = items.some((item) => item.agreedVersion);
 
   // 사용자가 체크를 바꾸기 전에는 서버의 agreed 를 그대로 보여 준다
   const [checkedTypes, setCheckedTypes] = useState<ReadonlySet<ConsentType> | null>(null);
@@ -32,7 +36,10 @@ export default function SignupTerms() {
   const saveMutation = useMutation({
     mutationFn: updateMyConsents,
     onSuccess: (result) => {
-      if (result.requiredCompleted) router.push('/signup/pet-name');
+      if (!result.requiredCompleted) return;
+      useAuthStore.getState().setNeedsConsent(false);
+      if (isReconsent) router.replace('/home');
+      else router.push('/signup/pet-name');
     },
     onError: (error) => console.warn('[SignupTerms] save failed', error),
   });
@@ -86,13 +93,20 @@ export default function SignupTerms() {
         </>
       }
     >
-      <SignupHeader step={1} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
+      {isReconsent ? (
+        <SignupHeader onPressBack={() => router.back()} />
+      ) : (
+        <SignupHeader step={1} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
+      )}
 
       <ScrollView className="flex-1" contentContainerClassName="pb-4" showsVerticalScrollIndicator={false}>
+        {/* 다시 동의 문구는 임시 (피그마가 정해지면 다시 맞춘다) */}
         <Text className="mt-6 font-noto-bold text-22 text-ink" accessibilityRole="header">
-          약관에 동의해 주세요
+          {isReconsent ? '바뀐 약관에 다시 동의해 주세요' : '약관에 동의해 주세요'}
         </Text>
-        <Text className="mt-1 font-noto text-15 text-ink-hint">마음브릿지를 이용하려면 동의가 필요해요.</Text>
+        <Text className="mt-1 font-noto text-15 text-ink-hint">
+          {isReconsent ? '약관이 바뀌어 다시 동의가 필요해요.' : '마음브릿지를 이용하려면 동의가 필요해요.'}
+        </Text>
 
         {consentsQuery.isPending ? (
           <View className="h-40 items-center justify-center">

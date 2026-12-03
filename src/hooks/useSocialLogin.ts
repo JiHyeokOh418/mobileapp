@@ -3,8 +3,8 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
-import { exchangeMobileToken, getMyConsents } from '@/apis/auth.api';
-import { API_BASE_URL, ApiError } from '@/apis/client';
+import { exchangeMobileToken } from '@/apis/auth.api';
+import { API_BASE_URL, ApiError, hasRequiredConsents } from '@/apis/client';
 import type { SocialProvider } from '@/components/auth/SocialLoginButtons';
 import { tokenStorage } from '@/lib/tokenStorage';
 import useAuthStore from '@/stores/useAuthStore';
@@ -63,8 +63,9 @@ async function runSocialLogin(provider: SocialProvider): Promise<boolean> {
   useAuthStore.getState().setLoggedIn(true);
 
   // 7) 필수 동의 전이면 약관 동의부터, 아니면 홈
-  const consents = await getMyConsents();
-  if (!consents.requiredCompleted) {
+  const completed = await hasRequiredConsents();
+  useAuthStore.getState().setNeedsConsent(!completed);
+  if (!completed) {
     router.push('/signup/terms');
   } else {
     router.replace('/home');
