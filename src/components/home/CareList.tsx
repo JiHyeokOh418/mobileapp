@@ -1,19 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
+import type { CareTaskItem } from '@/apis/careTask.api';
 import { cn } from '@/lib/utils';
-import type { CareItem } from '@/mocks/home';
 import { colors } from '@/theme';
 
 interface CareListProps {
-  items: CareItem[];
-  completedIds: ReadonlySet<string>;
-  onToggle: (id: string) => void;
+  items: CareTaskItem[];
   onPressViewAll?: () => void;
 }
 
-/** "오늘의 작은 돌봄" 섹션 헤더(높이 40) + 리스트(항목 52, 간격 8) */
-export default function CareList({ items, completedIds, onToggle, onPressViewAll }: CareListProps) {
+/**
+ * "오늘의 작은 돌봄" 섹션 헤더(높이 40) + 리스트(항목 52, 간격 8).
+ * 완료 여부는 서버(GET /care-tasks/today)의 isCompleted 를 그대로 보여주기만 한다 (눌러서 바꾸지 않음).
+ */
+export default function CareList({ items, onPressViewAll }: CareListProps) {
   return (
     <View>
       <View className="h-10 flex-row items-center justify-between">
@@ -33,22 +34,18 @@ export default function CareList({ items, completedIds, onToggle, onPressViewAll
         </Pressable>
       </View>
 
-      {/* 항목이 4개로 고정된 짧은 목록이라 ScrollView 안에서 map 으로 렌더링 (FlatList 중첩 경고 방지) */}
+      {/* 일일목표 5개 남짓의 짧은 목록이라 ScrollView 안에서 map 으로 렌더링 (FlatList 중첩 경고 방지) */}
       <View className="mt-3 gap-2">
         {items.map((item) => {
-          const done = completedIds.has(item.id);
+          const done = item.isCompleted;
           return (
-            <Pressable
-              key={item.id}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: done }}
-              accessibilityLabel={`${item.label}, ${item.points}포인트`}
-              onPress={() => onToggle(item.id)}
+            <View
+              key={item.missionId}
+              accessible
+              accessibilityLabel={`${item.name}, ${item.rewardPoint}포인트, ${done ? '완료' : '미완료'}`}
               className={cn(
-                'h-[52px] flex-row items-center rounded-item border-[1.5px] px-4',
-                done
-                  ? 'border-primary bg-selected'
-                  : 'border-line bg-surface ios:shadow-card android:elevation-card',
+                'h-[52px] flex-row items-center rounded-item border-[1.5px] bg-surface px-4',
+                done ? 'border-done' : 'border-line ios:shadow-card android:elevation-card',
               )}
             >
               <View
@@ -60,12 +57,12 @@ export default function CareList({ items, completedIds, onToggle, onPressViewAll
                 <Ionicons name="checkmark" size={15} color={done ? colors['on-primary'] : colors.unchecked} />
               </View>
               <Text className="ml-3 flex-1 font-noto-medium text-15 text-ink" numberOfLines={1}>
-                {item.label}
+                {item.name}
               </Text>
               <Text className={cn('font-noto-bold text-13', done ? 'text-accent-green' : 'text-accent-blue')}>
-                +{item.points}P
+                +{item.rewardPoint}P
               </Text>
-            </Pressable>
+            </View>
           );
         })}
       </View>

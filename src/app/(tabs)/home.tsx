@@ -1,5 +1,6 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef } from 'react';
 import { View } from 'react-native';
 
 import CareList from '@/components/home/CareList';
@@ -9,29 +10,33 @@ import PointSummary from '@/components/home/PointSummary';
 import WeekCard from '@/components/home/WeekCard';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
+import { TODAY_CARE_TASK_QUERY_KEY, useTodayCareTasks } from '@/hooks/useCareTask';
 import { useCharacter } from '@/hooks/useCharacter';
-import { usePointSummary } from '@/hooks/usePoints';
-import { careItems, homeUser, initialCompletedCareIds, weekDays } from '@/mocks/home';
+import { ME_QUERY_KEY, useMe } from '@/hooks/useMe';
+import { homeUser, weekDays } from '@/mocks/home';
 
 // 화면-03 홈
 export default function Home() {
-  const pointBalance = usePointSummary().data?.pointBalance ?? null;
+  const me = useMe();
   const character = useCharacter().data;
-  const [completedIds, setCompletedIds] = useState<ReadonlySet<string>>(() => new Set(initialCompletedCareIds));
+  // 서버가 그날 첫 /users/me 호출 때 '일일 접속'을 완료 처리하므로, 그 응답(성공·실패) 뒤에 일일목표를 조회한다
+  const careTasks = useTodayCareTasks(me.isFetched).data;
 
-  const todayPoints = useMemo(
-    () => careItems.reduce((sum, item) => (completedIds.has(item.id) ? sum + item.points : sum), 0),
-    [completedIds],
+  // 탭 화면은 다른 화면에 다녀와도 다시 마운트되지 않고 캐시(5분)도 남아 있어서,
+  // 상담·마음 기록·일기 등에서 미션을 달성하고 돌아와도 예전 값이 보인다.
+  // 홈에 다시 들어올 때마다 일일목표와 포인트를 다시 불러온다 (첫 진입은 위 조회가 처리)
+  const queryClient = useQueryClient();
+  const isFirstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocus.current) {
+        isFirstFocus.current = false;
+        return;
+      }
+      void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: TODAY_CARE_TASK_QUERY_KEY });
+    }, [queryClient]),
   );
-
-  const toggleCare = (id: string) => {
-    setCompletedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   return (
     <ScreenContainer>
@@ -44,21 +49,16 @@ export default function Home() {
       <View className="h-4" />
       <CharacterCard
         characterName={character?.title ?? null}
-        totalPoints={pointBalance}
+        totalPoints={me.data?.pointBalance ?? null}
         character={character ?? DEFAULT_CHARACTER_LAYERS}
         // TODO: "마음이와 대화하기" CTA → 상담 대화 화면 연결
       />
       <View className="h-4" />
       <WeekCard days={weekDays} daysTogether={homeUser.daysTogether} />
       <View className="h-5" />
-      <CareList
-        items={careItems}
-        completedIds={completedIds}
-        onToggle={toggleCare}
-        onPressViewAll={() => router.push('/mission')}
-      />
+      <CareList items={careTasks?.missions ?? []} onPressViewAll={() => router.push('/mission')} />
       <View className="h-2.5" />
-      <PointSummary todayPoints={todayPoints} onPressMyPoints={() => router.push('/points')} />
+      <PointSummary todayPoints={careTasks?.earnedToday ?? 0} onPressMyPoints={() => router.push('/points')} />
     </ScreenContainer>
   );
 }

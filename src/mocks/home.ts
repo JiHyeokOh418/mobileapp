@@ -8,12 +8,6 @@ export interface WeekDay {
   isSunday?: boolean;
 }
 
-export interface CareItem {
-  id: string;
-  label: string;
-  points: number;
-}
-
 export interface HomeUser {
   nickname: string;
   daysTogether: number;
@@ -35,12 +29,3 @@ export const weekDays: WeekDay[] = [
   { key: 'sat', label: '토', date: 21, status: 'done' },
   { key: 'sun', label: '일', date: 22, status: 'done', isSunday: true },
 ];
-
-export const careItems: CareItem[] = [
-  { id: 'chat', label: '마음이와 대화하기', points: 50 },
-  { id: 'diary', label: '한 줄 일기 쓰기', points: 30 },
-  { id: 'medicine', label: '아침 약 먹기', points: 10 },
-  { id: 'walk', label: '10분 산책하기', points: 20 },
-];
-
-export const initialCompletedCareIds: string[] = ['medicine'];
