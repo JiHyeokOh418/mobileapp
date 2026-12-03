@@ -82,14 +82,6 @@ export default function RootLayout() {
 
     return (
         <ReactQueryProvider>
-<<<<<<< HEAD
-            {/* 웹에서 창이 커져도 앱 화면 폭(최대 430px)을 유지하고 가운데에 둔다 */}
-            <SafeAreaView className="flex-1 bg-slate-200">
-                <View className="w-full max-w-[430px] flex-1 self-center bg-white">
-                    <Slot />
-                </View>
-            </SafeAreaView>
-=======
             <StatusBar style="dark" />
             {/* 화면은 스플래시 뒤에서 미리 그려 두고, 스플래시가 페이드 아웃되면 드러난다 */}
             {/* Slot 은 포커스된 화면만 그려서, 스택 화면으로 갔다 돌아오면 탭 상태가 초기화된다 → Stack 으로 탭을 아래에 유지 */}
@@ -100,7 +92,6 @@ export default function RootLayout() {
                 <Stack.Screen name="(auth)/signup/terms/index" options={{ gestureEnabled: false }} />
             </Stack>
             {!isSplashDone && <AppSplash tasks={BOOT_TASKS} onFinish={finishSplash} />}
->>>>>>> 4e3140b63ad65bbf8d753877dcbfd1f97fb8d899
         </ReactQueryProvider>
     );
 }
