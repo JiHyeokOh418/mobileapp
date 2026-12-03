@@ -25,8 +25,9 @@ export default function TabLayout() {
 
     return (
         <ReactQueryProvider>
-            <SafeAreaView className="flex-1 bg-white">
-                <View className="flex-1 bg-white">
+            {/* 웹에서 창이 커져도 앱 화면 폭(최대 430px)을 유지하고 가운데에 둔다 */}
+            <SafeAreaView className="flex-1 bg-slate-200">
+                <View className="w-full max-w-[430px] flex-1 self-center bg-white">
                     <Slot />
                 </View>
             </SafeAreaView>
