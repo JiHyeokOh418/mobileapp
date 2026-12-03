@@ -193,6 +193,13 @@ const layout = {
     /** "말 고르는 중…" 문구 교체 간격 */
     thinkingIntervalMs: 1800,
   },
+
+  /** 도감 메인 책 캐러셀 (책 너비 = 화면 너비 - 왼쪽 여백 16 - 간격 - 다음 책이 보이는 폭) */
+  collection: {
+    bookGap: 12,
+    /** 오른쪽에 살짝 보이는 다음 책 폭 */
+    bookPeek: 32,
+  },
 };
 
 module.exports = { colors, fontFamily, layout };

@@ -10,12 +10,12 @@ import FullBleedContainer from '@/components/layout/FullBleedContainer';
 import CareActionRow from '@/components/myroom/CareActionRow';
 import CareSheet from '@/components/myroom/CareSheet';
 import InventoryPanel from '@/components/myroom/InventoryPanel';
-import ItemUseSheet, { type ItemUseStep } from '@/components/myroom/ItemUseSheet';
+import ItemUseSheet, { type InteractionTarget, type ItemUseStep } from '@/components/myroom/ItemUseSheet';
 import RoomStage from '@/components/myroom/RoomStage';
 import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
 import { useBagQuery } from '@/hooks/useBag';
 import { useCharacter } from '@/hooks/useCharacter';
-import { getItemUseErrorMessage, useItemUseMutation } from '@/hooks/useInteraction';
+import { getInteractionErrorMessage, useItemUseMutation, usePlayMutation } from '@/hooks/useInteraction';
 import { usePointSummary } from '@/hooks/usePoints';
 import { useRoomSheet } from '@/hooks/useRoomSheet';
 import {
@@ -25,8 +25,11 @@ import {
   type CareActionId,
 } from '@/mocks/myroom';
 
-interface ItemUseTarget {
-  item: BagItem;
+const ITEM_USE_ERROR_FALLBACK = '사용하지 못했어요. 잠시 후 다시 시도해 주세요.';
+const PLAY_ERROR_FALLBACK = '놀아주지 못했어요. 잠시 후 다시 시도해 주세요.';
+
+interface SheetState {
+  target: InteractionTarget;
   step: ItemUseStep;
   result: InteractionResponse | null;
   levelBefore: number | null;
@@ -52,7 +55,9 @@ export default function My() {
   // 기본 씻기기·먹이기(id 1, 2)와 다 쓴(0개) 아이템은 가방에 표시하지 않는다
   const bagItems = allBagItems.filter((item) => !isBasicItem(item.itemId) && item.quantity > 0);
   const itemUse = useItemUseMutation();
-  const [useTarget, setUseTarget] = useState<ItemUseTarget | null>(null);
+  const play = usePlayMutation();
+  const isRequesting = itemUse.isPending || play.isPending;
+  const [sheet, setSheet] = useState<SheetState | null>(null);
   // 상점 구매 완료 → "마이룸에서 주기/꾸미기" 로 오면 bag=open
   const { bag } = useLocalSearchParams<{ bag?: string }>();
 
@@ -74,21 +79,30 @@ export default function My() {
     itemUse.mutate(
       { itemId: item.itemId },
       {
-        onSuccess: (result) => setUseTarget({ item, step: 'complete', result, levelBefore }),
-        onError: (error) => onError?.(getItemUseErrorMessage(error)),
+        onSuccess: (result) => setSheet({ target: { kind: 'item', item }, step: 'complete', result, levelBefore }),
+        onError: (error) => onError?.(getInteractionErrorMessage(error, ITEM_USE_ERROR_FALLBACK)),
       },
     );
   };
 
-  // 간식주기·씻기기는 기본 아이템(id 2, 1)을 확인 없이 바로 사용하고, 실패하면 안내만 띄운다
+  /** 놀아주기 요청. 하루 횟수 초과는 서버가 400 으로 막고, 그 문구를 그대로 보여 준다 */
+  const requestPlay = (label: string) => {
+    const levelBefore = character?.level ?? null;
+    play.mutate(undefined, {
+      onSuccess: (result) => setSheet({ target: { kind: 'play' }, step: 'complete', result, levelBefore }),
+      onError: (error) => Alert.alert(label, getInteractionErrorMessage(error, PLAY_ERROR_FALLBACK)),
+    });
+  };
+
+  // 간식주기·씻기기(기본 아이템 id 2, 1)·놀아주기는 확인 없이 바로 요청하고, 실패하면 안내만 띄운다
   const onPressCareAction = (id: CareActionId) => {
+    if (isRequesting) return;
+    const label = careActions.find((action) => action.id === id)?.label ?? '';
     if (id === 'play') {
-      // TODO: 놀아주기 (POST /myroom/interactions/play)
+      requestPlay(label);
       return;
     }
-    if (itemUse.isPending) return;
     const itemId = id === 'snack' ? BASIC_ITEM_IDS.feed : BASIC_ITEM_IDS.wash;
-    const label = careActions.find((action) => action.id === id)?.label ?? '';
     // 가방 응답에 기본 아이템 정보가 있으면 쓰고, 아직 못 불러왔으면 버튼 정보로 대신한다
     const item: BagItem = allBagItems.find((bagItem) => bagItem.itemId === itemId) ?? {
       itemId,
@@ -105,12 +119,13 @@ export default function My() {
     const item = bagItems.find((bagItem) => bagItem.itemId === itemId);
     if (!item) return;
     itemUse.reset();
-    setUseTarget({ item, step: 'confirm', result: null, levelBefore: null });
+    setSheet({ target: { kind: 'item', item }, step: 'confirm', result: null, levelBefore: null });
   };
 
-  const closeUseSheet = () => {
-    setUseTarget(null);
+  const closeSheet = () => {
+    setSheet(null);
     itemUse.reset();
+    play.reset();
   };
 
   return (
@@ -128,7 +143,7 @@ export default function My() {
         bookIconSource={BOOK_ICON_SOURCE}
         onPressBack={goBack}
         onPressShop={() => router.push('/shop')}
-        // TODO: 도감 화면 연결
+        onPressBook={() => router.push('/collection')}
       />
 
       <CareSheet translateY={sheetTranslateY} visible={isSheetMeasured} onContentLayout={onSheetContentLayout}>
@@ -148,15 +163,19 @@ export default function My() {
       </CareSheet>
 
       <ItemUseSheet
-        item={useTarget?.item ?? null}
-        step={useTarget?.step ?? 'confirm'}
-        result={useTarget?.result ?? null}
-        levelBefore={useTarget?.levelBefore ?? null}
+        target={sheet?.target ?? null}
+        step={sheet?.step ?? 'confirm'}
+        result={sheet?.result ?? null}
+        levelBefore={sheet?.levelBefore ?? null}
         character={character}
-        isUsing={itemUse.isPending}
-        errorMessage={useTarget?.step === 'confirm' && itemUse.isError ? getItemUseErrorMessage(itemUse.error) : null}
-        onClose={closeUseSheet}
-        onConfirm={() => useTarget && requestItemUse(useTarget.item)}
+        isUsing={isRequesting}
+        errorMessage={
+          sheet?.step === 'confirm' && itemUse.isError
+            ? getInteractionErrorMessage(itemUse.error, ITEM_USE_ERROR_FALLBACK)
+            : null
+        }
+        onClose={closeSheet}
+        onConfirm={() => sheet?.target.kind === 'item' && requestItemUse(sheet.target.item)}
       />
     </FullBleedContainer>
   );

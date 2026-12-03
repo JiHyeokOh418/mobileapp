@@ -142,6 +142,18 @@ const inventory = new Map<number, number>([
   [101, 1],
 ]);
 
+/** 한 번이라도 얻은 기록 (간식 도감용, itemId → 누적 개수·처음 얻은 시각). 다 써서 가방에서 빠져도 남는다 */
+const acquisitions = new Map<number, { totalAcquired: number; acquiredAt: string }>([
+  [3, { totalAcquired: 2, acquiredAt: '2026-04-12T10:00:00+09:00' }], // 딸기: 다 먹어서 가방엔 없음
+  [7, { totalAcquired: 1, acquiredAt: '2026-07-20T10:00:00+09:00' }], // 수박화채: 다 먹어서 가방엔 없음
+  [11, { totalAcquired: 1, acquiredAt: '2026-10-03T10:00:00+09:00' }],
+  [13, { totalAcquired: 2, acquiredAt: '2026-10-25T10:00:00+09:00' }],
+  [15, { totalAcquired: 2, acquiredAt: '2026-12-01T10:00:00+09:00' }],
+  [16, { totalAcquired: 3, acquiredAt: '2026-12-02T10:00:00+09:00' }],
+]);
+
+export const getAcquisition = (itemId: number) => acquisitions.get(itemId) ?? null;
+
 export const getMockItem = (itemId: number) => MOCK_ITEMS.find((item) => item.itemId === itemId);
 
 export const getOwnedQuantity = (itemId: number) => inventory.get(itemId) ?? 0;
@@ -158,4 +170,9 @@ export function removeFromInventory(itemId: number, quantity: number) {
 /** 구매한 아이템을 가방에 넣는다 */
 export function addToInventory(itemId: number, quantity: number) {
   inventory.set(itemId, getOwnedQuantity(itemId) + quantity);
+  const prev = acquisitions.get(itemId);
+  acquisitions.set(itemId, {
+    totalAcquired: (prev?.totalAcquired ?? 0) + quantity,
+    acquiredAt: prev?.acquiredAt ?? new Date().toISOString(),
+  });
 }
