@@ -7,6 +7,7 @@ import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
 import ProfileCard from '@/components/mypage/ProfileCard';
 import Toggle from '@/components/mypage/Toggle';
+import { useLogout } from '@/hooks/useLogout';
 import { myPageUser, shareSettings } from '@/mocks/mypage';
 import { colors } from '@/theme';
 
@@ -35,6 +36,7 @@ export default function Profile() {
   const user = myPageUser;
   const [shareReport, setShareReport] = useState(shareSettings.moodReport);
   const [shareDiary, setShareDiary] = useState(shareSettings.diaryContent);
+  const { requestLogout, isPending } = useLogout();
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
@@ -113,9 +115,9 @@ export default function Profile() {
         <ShareRow title="일기 내용 공유하기" desc="끄면 요약만 전달돼요" value={shareDiary} onChange={setShareDiary} />
       </View>
 
-      {/* TODO: 로그아웃 / 회원 탈퇴 처리 */}
+      {/* TODO: 회원 탈퇴 처리 */}
       <View className="mb-4 mt-[30px] flex-row justify-center gap-12">
-        <Pressable accessibilityRole="button" hitSlop={8}>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={requestLogout} disabled={isPending}>
           <Text className="font-noto text-13 text-ink-sub">로그아웃</Text>
         </Pressable>
         <Pressable accessibilityRole="button" hitSlop={8}>
