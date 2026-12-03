@@ -21,8 +21,8 @@ export default function SignupPetName() {
   const isValid = trimmed.length > 0;
 
   const onPressNext = () => {
-    saved.setPetName(trimmed);
-    // TODO: 가입 API 호출 (saved.provider, saved.agreedTermIds, 마음이 이름) 성공 후 saved.reset()
+    // TODO: 마음이 이름 저장 API 연결 (보류). 저장 전까지는 입력값을 쓰지 않고 가입 임시값만 비운다
+    saved.reset();
     router.replace('/home');
   };
 

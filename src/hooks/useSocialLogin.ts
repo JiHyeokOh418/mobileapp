@@ -8,7 +8,6 @@ import { API_BASE_URL, ApiError } from '@/apis/client';
 import type { SocialProvider } from '@/components/auth/SocialLoginButtons';
 import { tokenStorage } from '@/lib/tokenStorage';
 import useAuthStore from '@/stores/useAuthStore';
-import useSignupStore from '@/stores/useSignupStore';
 
 /** 로그인 후 백엔드가 돌려보낼 앱 딥링크 경로 (src/app/(auth)/auth/callback 이 받는다) */
 const CALLBACK_PATH = 'auth/callback';
@@ -66,7 +65,6 @@ async function runSocialLogin(provider: SocialProvider): Promise<boolean> {
   // 7) 필수 동의 전이면 약관 동의부터, 아니면 홈
   const consents = await getMyConsents();
   if (!consents.requiredCompleted) {
-    useSignupStore.getState().setProvider(provider);
     router.push('/signup/terms');
   } else {
     router.replace('/home');
