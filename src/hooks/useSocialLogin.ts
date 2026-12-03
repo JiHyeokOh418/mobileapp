@@ -1,5 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
+import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
+import { getBundleOrigin } from 'expo/internal/bundle-origin';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -11,6 +13,23 @@ import useAuthStore from '@/stores/useAuthStore';
 
 /** 로그인 후 백엔드가 돌려보낼 앱 딥링크 경로 (src/app/(auth)/auth/callback 이 받는다) */
 const CALLBACK_PATH = 'auth/callback';
+
+/**
+ * 로그인 후 돌아올 앱 딥링크
+ * - 개발 빌드·설치 앱: workspace://auth/callback, Expo Go: exp://{개발 서버}/--/auth/callback
+ * - Android Expo Go(SDK 58)는 실행 환경을 bare로 알려 createURL이 workspace://auth/callback 을 만든다.
+ *   Expo Go는 workspace:// 를 받지 못해 로그인 후 브라우저가 멈추므로, 개발 서버 주소로 exp:// 링크를 직접 만든다.
+ * ponytail: expo 내부 함수(getBundleOrigin)를 쓴다. SDK를 올리면 Android Expo Go에서 다시 확인하고,
+ *   expo-dev-client(개발 빌드)를 쓰게 되면 이 분기를 지운다 (그때는 workspace:// 가 맞다).
+ */
+function createRedirectUrl(): string {
+  const url = Linking.createURL(CALLBACK_PATH);
+  const origin = __DEV__ && Constants.expoGoConfig?.developer && url.startsWith('workspace://') ? getBundleOrigin() : null;
+  if (!origin) return url;
+
+  const { protocol, host } = new URL(origin);
+  return `${protocol === 'https:' ? 'exps' : 'exp'}://${host}/--/${CALLBACK_PATH}`;
+}
 
 /** 백엔드가 딥링크로 넘기는 error 코드 → 사용자에게 보여줄 문구 */
 const LOGIN_ERROR_MESSAGES: Record<string, string> = {
@@ -36,7 +55,7 @@ const firstParam = (value: string | string[] | undefined) => (Array.isArray(valu
  */
 async function runSocialLogin(provider: SocialProvider): Promise<boolean> {
   // 1) 2) 백엔드가 로그인 후 돌려보낼 딥링크 (개발 빌드 workspace://auth/callback, Expo Go exp://.../--/auth/callback)
-  const redirectUrl = Linking.createURL(CALLBACK_PATH);
+  const redirectUrl = createRedirectUrl();
   const url = `${API_BASE_URL}/auth/${provider}?client=mobile&redirect_uri=${encodeURIComponent(redirectUrl)}`;
 
   // 3) 4) 인앱 브라우저로 제공자 로그인. 사용자가 닫으면 조용히 끝낸다
