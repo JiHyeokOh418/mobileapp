@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import ProfileCard from '@/components/mypage/ProfileCard';
 import Toggle from '@/components/mypage/Toggle';
+import { useLogout } from '@/hooks/useLogout';
 import { myPageUser } from '@/mocks/mypage';
 import { colors } from '@/theme';
 
@@ -18,6 +19,7 @@ const SHORTCUTS: { label: string; icon: IconName; href: Href; hasDot?: boolean }
   { label: '캘린더', icon: 'calendar', href: '/mypage/calendar', hasDot: true },
   { label: '마음 일기', icon: 'book', href: '/mypage/diary' },
   { label: '마음 돌아보기', icon: 'partly-sunny', href: '/mypage/review' },
+  { label: '진료 연결', icon: 'chatbubble-ellipses', href: '/care/hospitals' },
 ];
 
 function IconCircle({ icon }: { icon: IconName }) {
@@ -46,6 +48,7 @@ function LinkRow({ icon, label, onPress }: { icon: IconName; label: string; onPr
 // 01 마이페이지 메인 (진입: 홈 사용자 초상화 → router.push('/mypage'))
 export default function MyPage() {
   const [hideStats, setHideStats] = useState(false);
+  const { requestLogout } = useLogout();
 
   return (
     <ScreenContainer>
@@ -57,7 +60,7 @@ export default function MyPage() {
         <ProfileCard user={myPageUser} />
       </View>
 
-      <View className="mt-6 flex-row gap-4">
+      <View className="mt-6 flex-row gap-2">
         {SHORTCUTS.map((item) => (
           <Pressable
             key={item.label}
@@ -85,9 +88,9 @@ export default function MyPage() {
           <Text className="flex-1 font-noto text-15 text-ink">숫자·기록 현황 숨기기</Text>
           <Toggle value={hideStats} onValueChange={setHideStats} accessibilityLabel="숫자·기록 현황 숨기기" />
         </View>
-        {/* TODO: 고객센터 화면, 로그아웃 처리 */}
+        {/* TODO: 고객센터 화면 */}
         <LinkRow icon="help-circle-outline" label="고객센터" />
-        <LinkRow icon="log-out-outline" label="로그아웃" />
+        <LinkRow icon="log-out-outline" label="로그아웃" onPress={requestLogout} />
       </View>
     </ScreenContainer>
   );
