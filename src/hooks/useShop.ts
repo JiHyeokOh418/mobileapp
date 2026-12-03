@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PointSummary } from '@/apis/points.api';
 import { shopApi, type PurchaseRequest, type ShopResponse } from '@/apis/shop.api';
 import { BAG_QUERY_KEY } from '@/hooks/useBag';
+import { COLLECTION_QUERY_KEY } from '@/hooks/useCollection';
 import { POINT_SUMMARY_QUERY_KEY } from '@/hooks/usePoints';
 
 export const SHOP_QUERY_KEY = ['myroom', 'shop'] as const;
@@ -32,6 +33,8 @@ export function usePurchaseMutation() {
       void queryClient.invalidateQueries({ queryKey: POINT_SUMMARY_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: SHOP_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: BAG_QUERY_KEY });
+      // 처음 산 간식은 간식 도감에 등록된다
+      void queryClient.invalidateQueries({ queryKey: COLLECTION_QUERY_KEY });
     },
   });
 }

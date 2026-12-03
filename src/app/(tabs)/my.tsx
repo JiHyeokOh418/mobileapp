@@ -143,7 +143,7 @@ export default function My() {
         bookIconSource={BOOK_ICON_SOURCE}
         onPressBack={goBack}
         onPressShop={() => router.push('/shop')}
-        // TODO: 도감 화면 연결
+        onPressBook={() => router.push('/collection')}
       />
 
       <CareSheet translateY={sheetTranslateY} visible={isSheetMeasured} onContentLayout={onSheetContentLayout}>
