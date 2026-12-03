@@ -9,11 +9,10 @@ interface TermCheckRowProps {
   term: ConsentStatus;
   checked: boolean;
   onToggle: () => void;
-  onPressDetail?: () => void;
 }
 
-/** 동의 항목 한 줄 (높이 48): 체크 + [필수]/[선택] + 제목 + "보기" */
-export default function TermCheckRow({ term, checked, onToggle, onPressDetail }: TermCheckRowProps) {
+/** 동의 항목 한 줄 (높이 48): 체크 + [필수]/[선택] + 제목 */
+export default function TermCheckRow({ term, checked, onToggle }: TermCheckRowProps) {
   const tag = term.isRequired ? '필수' : '선택';
 
   return (
@@ -33,10 +32,6 @@ export default function TermCheckRow({ term, checked, onToggle, onPressDetail }:
         <Text className={cn('font-noto-medium', term.isRequired ? 'text-primary' : 'text-ink-hint')}>[{tag}] </Text>
         {term.title}
       </Text>
-      {/* 약관 전문 "보기" (TODO: 전문 화면 연결 전까지 onPressDetail 없음) */}
-      <Pressable accessibilityRole="button" accessibilityLabel={`${term.title} 보기`} onPress={onPressDetail} hitSlop={8}>
-        <Text className="font-noto text-13 text-ink-hint underline">보기</Text>
-      </Pressable>
     </Pressable>
   );
 }

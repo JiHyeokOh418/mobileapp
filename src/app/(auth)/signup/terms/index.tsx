@@ -179,7 +179,6 @@ export default function SignupTerms() {
                   term={item}
                   checked={checked.has(item.consentType)}
                   onToggle={() => toggleTerm(item.consentType)}
-                  // TODO: 약관 전문 화면(또는 웹뷰) 연결 (서버 응답에 전문이 아직 없다)
                 />
               ))}
             </View>
