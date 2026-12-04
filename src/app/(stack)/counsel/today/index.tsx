@@ -16,6 +16,7 @@ import {
   CHAT_LOADING_TEXT,
   LEAVE_CONFIRM,
 } from '@/components/counsel/chat/chatCopy';
+import { getCounselUnavailableText } from '@/components/counsel/counselAccessCopy';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useChatSession, type ChatItem } from '@/hooks/useChatSession';
@@ -30,7 +31,7 @@ export default function CounselChat() {
   const scrolledCountRef = useRef(0);
   const chat = useChatSession();
   const character = useCharacter().data ?? DEFAULT_CHARACTER_LAYERS;
-  const { session, loadState, isEnded, pending, logItems, currentUser, currentAssistant } = chat;
+  const { session, loadState, unavailableAccess, isEnded, pending, logItems, currentUser, currentAssistant } = chat;
 
   // 나가기를 확정했으면 더 이상 막지 않는다
   const [isLeaving, setIsLeaving] = useState(false);
@@ -69,6 +70,7 @@ export default function CounselChat() {
 
   let statusText = '불러오는 중';
   if (loadState === 'error') statusText = '연결 안 됨';
+  else if (loadState === 'unavailable') statusText = '참여할 수 없음';
   else if (session && isEnded) statusText = '상담 종료';
   else if (session?.startedAt) statusText = `진행 중 · ${formatMeridiemTime(session.startedAt)} 시작`;
 
@@ -79,6 +81,9 @@ export default function CounselChat() {
   const renderCurrentAssistant = () => {
     if (loadState === 'loading') {
       return <ChatBubble role="assistant" variant="current" text={CHAT_LOADING_TEXT} />;
+    }
+    if (loadState === 'unavailable' && unavailableAccess) {
+      return <ChatBubble role="assistant" variant="current" text={getCounselUnavailableText(unavailableAccess)} />;
     }
     if (loadState === 'error') {
       return (
@@ -126,7 +131,7 @@ export default function CounselChat() {
           className="flex-1"
           style={{ paddingTop: insets.top + layout.screenPaddingTop, paddingBottom: insets.bottom + layout.screenPaddingTop }}
         >
-          <ChatHeader title="오늘의 상담" statusText={statusText} isActive={!isEnded} onPressBack={handleBack} />
+          <ChatHeader title="오늘의 상담" statusText={statusText} isActive={!isEnded && loadState !== 'error' && loadState !== 'unavailable'} onPressBack={handleBack} />
 
           {/* 지난 대화 로그 */}
           <FlatList
