@@ -21,6 +21,11 @@ export interface RefreshRequest {
 
 export interface RefreshResponse {
   accessToken: string;
+  /**
+   * refresh 토큰 회전 대응.
+   * 회전이 켜진 서버는 새 값을, 꺼진 서버는 같은 값을, 예전 서버는 주지 않는다.
+   */
+  refreshToken?: string | null;
 }
 
 /** 동의 항목 종류 (백엔드 enums/consent_enum.py 의 ConsentType) */
