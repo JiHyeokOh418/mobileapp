@@ -78,17 +78,26 @@ function send(url: string, method: string, body: unknown, accessToken: string | 
 /** 진행 중인 재발급 (여러 요청이 동시에 401 이어도 /auth/refresh 는 한 번만 부른다) */
 let refreshing: Promise<string | null> | null = null;
 
-/** refreshToken → 새 accessToken 저장. 실패하면 null */
+/**
+ * refreshToken → 새 accessToken 저장. 실패하면 null
+ * - 응답에 refreshToken 이 있으면(회전 켜짐: 새 값 / 꺼짐: 같은 값) 둘 다 저장한다.
+ *   회전이 켜지면 옛 refreshToken 은 다시 쓸 수 없으므로 반드시 새 값으로 바꿔 둬야 한다.
+ * - 없으면(예전 서버) accessToken 만 저장하고 refreshToken 은 그대로 둔다.
+ */
 async function requestNewAccessToken(): Promise<string | null> {
   const refreshToken = await tokenStorage.getRefreshToken();
   if (!refreshToken) return null;
 
   try {
-    const { accessToken } = await apiRequest<RefreshResponse>(REFRESH_PATH, {
+    const { accessToken, refreshToken: newRefreshToken } = await apiRequest<RefreshResponse>(REFRESH_PATH, {
       method: 'POST',
       body: { refreshToken } satisfies RefreshRequest,
     });
-    await tokenStorage.setAccessToken(accessToken);
+    if (newRefreshToken) {
+      await tokenStorage.setTokens({ accessToken, refreshToken: newRefreshToken });
+    } else {
+      await tokenStorage.setAccessToken(accessToken);
+    }
     return accessToken;
   } catch (error) {
     console.warn('[apiRequest] refresh failed', error);

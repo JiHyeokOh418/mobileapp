@@ -18,13 +18,17 @@ export const tokenStorage = {
   getAccessToken: () => SecureStore.getItemAsync(ACCESS_TOKEN_KEY),
   getRefreshToken: () => SecureStore.getItemAsync(REFRESH_TOKEN_KEY),
 
-  /** 로그인(코드 교환) 직후 두 토큰을 함께 저장 */
+  /** 두 토큰을 함께 저장 (로그인 코드 교환 직후, 재발급 응답에 refreshToken 이 있을 때) */
   setTokens: async ({ accessToken, refreshToken }: StoredTokens) => {
     await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);
     await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
   },
 
-  /** 재발급(POST /auth/refresh)은 accessToken 만 새로 준다 */
+  /**
+   * accessToken 만 갱신.
+   * 재발급(POST /auth/refresh) 응답에 refreshToken 이 없을 때(예전 서버) 쓴다.
+   * 응답에 refreshToken 이 있으면 setTokens 로 둘 다 저장한다.
+   */
   setAccessToken: (accessToken: string) => SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken),
 
   /** 로그아웃·재발급 실패 시 모두 삭제 */
