@@ -8,7 +8,8 @@ import type { ItemCategory, ItemOwnershipType, Season } from '@/apis/shop.api';
 
 /** 지금 계절 / 계정 레벨 (상점 응답의 season, accountLevel) */
 export const MOCK_CURRENT_SEASON: Season = 'winter';
-export const MOCK_ACCOUNT_LEVEL = 27;
+/** 서버 계정 레벨은 1~10 (USER_LEVEL_EXP) */
+export const MOCK_ACCOUNT_LEVEL = 3;
 
 export interface MockItem {
   itemId: number;

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { growthLevels, growthPromises, MASCOT_SOURCE } from '@/mocks/auth';
 import { colors } from '@/theme';
 
-/** 온보딩 3쪽: "돌볼수록 예뻐져요" / 레벨별 마음이 / 약속 칩 */
+/** 온보딩 3쪽: "돌볼수록 예뻐져요" / 성장 단계별 마음이 / 약속 칩 */
 export default function OnboardingGrowth() {
   const lastIndex = growthLevels.length - 1;
 
@@ -29,14 +29,14 @@ export default function OnboardingGrowth() {
               <MascotImage
                 source={MASCOT_SOURCE}
                 sizeClassName="h-[68px] w-[60px]"
-                accessibilityLabel={`레벨 ${growth.level} 마음이`}
+                accessibilityLabel={`${growth.label} 마음이`}
               />
+              {/* 숫자 Lv 는 계정 레벨에만 쓰므로 성장 단계는 이름으로만 보여 준다 */}
               <Text
                 className={cn('mt-2 font-noto-bold text-14', index === lastIndex ? 'text-primary' : 'text-ink')}
               >
-                Lv.{growth.level}
+                {growth.label}
               </Text>
-              <Text className="font-noto text-13 text-ink-sub">{growth.label}</Text>
             </View>
           </Fragment>
         ))}

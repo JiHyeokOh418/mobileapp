@@ -1,5 +1,6 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 
 import type { BagItem } from '@/apis/bag.api';
@@ -14,10 +15,11 @@ import ItemUseSheet, { type InteractionTarget, type ItemUseStep } from '@/compon
 import RoomStage from '@/components/myroom/RoomStage';
 import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
 import { useBagQuery } from '@/hooks/useBag';
-import { useCharacter } from '@/hooks/useCharacter';
+import { CHARACTER_QUERY_KEY, useCharacter } from '@/hooks/useCharacter';
 import { getInteractionErrorMessage, useItemUseMutation, usePlayMutation } from '@/hooks/useInteraction';
 import { usePointSummary } from '@/hooks/usePoints';
 import { useRoomSheet } from '@/hooks/useRoomSheet';
+import { useShopQuery } from '@/hooks/useShop';
 import {
   BOOK_ICON_SOURCE,
   careActions,
@@ -49,6 +51,8 @@ export default function My() {
     openInventory,
   } = useRoomSheet();
   const pointBalance = usePointSummary().data?.pointBalance ?? null;
+  // 계정 레벨은 상점 응답에만 온다 (백엔드에 진행률 필드가 생기면 바꿀 것, TODO 4번)
+  const accountLevel = useShopQuery().data?.accountLevel ?? null;
   // 불러오기 전에는 기본 모습만 그리고, 정보 카드는 숨긴다
   const character = useCharacter().data ?? null;
   const allBagItems = useBagQuery().data?.items ?? [];
@@ -60,6 +64,20 @@ export default function My() {
   const [sheet, setSheet] = useState<SheetState | null>(null);
   // 상점 구매 완료 → "마이룸에서 주기/꾸미기" 로 오면 bag=open
   const { bag } = useLocalSearchParams<{ bag?: string }>();
+
+  // 포만감·청결도는 서버가 조회할 때마다 지난 시간만큼 줄여서 내려 준다.
+  // 탭 화면은 다시 마운트되지 않고 캐시(5분)도 남아 있으므로, 다시 들어올 때마다 캐릭터를 다시 불러온다 (첫 진입은 useCharacter 가 처리)
+  const queryClient = useQueryClient();
+  const isFirstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocus.current) {
+        isFirstFocus.current = false;
+        return;
+      }
+      void queryClient.invalidateQueries({ queryKey: CHARACTER_QUERY_KEY });
+    }, [queryClient]),
+  );
 
   useEffect(() => {
     if (bag !== 'open') return;
@@ -138,6 +156,7 @@ export default function My() {
 
       <RoomTopOverlay
         points={pointBalance}
+        accountLevel={accountLevel}
         mascot={character}
         shopIconSource={SHOP_ICON_SOURCE}
         bookIconSource={BOOK_ICON_SOURCE}

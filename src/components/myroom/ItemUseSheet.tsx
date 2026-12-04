@@ -8,7 +8,10 @@ import { PLAY_DAILY_LIMIT, type InteractionResponse } from '@/apis/interaction.a
 import { getStageLabel } from '@/components/character/characterAssets';
 import {
   DEFAULT_CHARACTER_NAME,
+  STAT_LABELS,
   subjectParticle,
+  toCleanliness,
+  toFullness,
   type CharacterProfile,
 } from '@/components/character/characterProfile';
 import { getItemImage, isBasicItem } from '@/components/item/itemAssets';
@@ -152,12 +155,13 @@ function ConfirmContent({ item, character, isUsing, errorMessage, onClose, onCon
       ? `${withObjectParticle(item.name)} 쓸까요?`
       : item.name;
   const effect = isSnack
-    ? `배고픔 회복 +${item.hungerRestore ?? 0}`
+    ? `${STAT_LABELS.fullness} +${item.hungerRestore ?? 0}`
     : isCare
-      ? `청결 회복 +${item.dirtinessRestore ?? 0}`
+      ? `${STAT_LABELS.cleanliness} +${item.dirtinessRestore ?? 0}`
       : null;
   const meta = [!basic && item.season ? SEASON_LABEL[item.season] : null, effect].filter(Boolean).join(' · ');
-  const statValue = (value: number | undefined) => (value === undefined ? '-' : String(value));
+  const statValue = (value: number | undefined, toDisplay: (raw: number) => number) =>
+    value === undefined ? '-' : String(toDisplay(value));
 
   return (
     <View>
@@ -180,8 +184,8 @@ function ConfirmContent({ item, character, isUsing, errorMessage, onClose, onCon
 
       <View className="mt-4 gap-2 rounded-card border border-line bg-app px-4 py-3">
         {!basic && <InfoRow label="보유 개수" value={`${item.quantity}개`} />}
-        {isSnack && <InfoRow label="지금 배고픔" value={statValue(character?.hunger)} />}
-        {isCare && <InfoRow label="지금 더러움" value={statValue(character?.dirtiness)} />}
+        {isSnack && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={statValue(character?.hunger, toFullness)} />}
+        {isCare && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={statValue(character?.dirtiness, toCleanliness)} />}
         {!usable && <Text className="font-noto text-14 text-ink-sub">방 꾸미기 기능이 생기면 배치할 수 있어요</Text>}
       </View>
 
@@ -220,7 +224,7 @@ function CompleteContent({ target, result, levelBefore, character, onClose }: Co
 
   const notices: string[] = [];
   if (levelBefore !== null && result.characterLevel > levelBefore) {
-    notices.push(`${getStageLabel(result.characterLevel)} 단계로 자랐어요! (Lv.${result.characterLevel})`);
+    notices.push(`${getStageLabel(result.characterLevel)} 단계로 자랐어요!`);
   }
   const flowerName = result.currentFlower?.name;
   if (result.newFlowerRegistered && flowerName) {
@@ -251,8 +255,8 @@ function CompleteContent({ target, result, levelBefore, character, onClose }: Co
       </View>
 
       <View className="mt-4 gap-2 rounded-card border border-line bg-app px-4 py-3">
-        {kind !== 'care' && <InfoRow label="지금 배고픔" value={String(result.hunger)} />}
-        {kind !== 'snack' && <InfoRow label="지금 더러움" value={String(result.dirtiness)} />}
+        {kind !== 'care' && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={String(toFullness(result.hunger))} />}
+        {kind !== 'snack' && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={String(toCleanliness(result.dirtiness))} />}
         {kind === 'play' && result.playCountToday !== null && result.playCountToday !== undefined && (
           <InfoRow label="오늘 놀아준 횟수" value={`${result.playCountToday} / ${PLAY_DAILY_LIMIT}`} />
         )}

@@ -53,6 +53,9 @@ const colors = {
   'level-text': '#0F8F6B',
   'progress-track': '#E8EBEF',
   'progress-fill': '#2FD3A2',
+  /** 마음이 상태 게이지: 포만감(갈색) / 청결도(파랑) */
+  'stat-fullness': '#B9824F',
+  'stat-clean': '#4A9BE8',
   'sheet-handle': '#D9DDE4',
   'tile-off': '#F3F5F8',
   'tile-off-line': '#DFE3EA',

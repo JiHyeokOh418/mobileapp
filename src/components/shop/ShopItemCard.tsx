@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import type { ShopItem } from '@/apis/shop.api';
+import { STAT_LABELS } from '@/components/character/characterProfile';
 import IconSlot from '@/components/shop/IconSlot';
 import ShopItemThumb from '@/components/shop/ShopItemThumb';
 import { formatPoint, getLockedLevel, getLockLabel, getShopItemImage } from '@/components/shop/shopItemView';
@@ -25,7 +26,7 @@ export default function ShopItemCard({ item, accountLevel, onPress }: ShopItemCa
   const ownedUnique = item.ownershipType === 'unique' && item.owned;
   const disabled = locked || ownedUnique;
 
-  const subText = isSnack ? `배고픔 회복 +${item.hungerRestore ?? 0}` : (item.description ?? '');
+  const subText = isSnack ? `${STAT_LABELS.fullness} +${item.hungerRestore ?? 0}` : (item.description ?? '');
 
   const a11yLabel = locked
     ? `${item.name}, ${getLockLabel(lockedLevel)}`
