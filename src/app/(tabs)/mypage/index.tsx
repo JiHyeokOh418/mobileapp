@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import ScreenContainer from '@/components/layout/ScreenContainer';
+import LoadState from '@/components/mypage/LoadState';
+import { summaryToCardUser } from '@/components/mypage/myPageView';
 import ProfileCard from '@/components/mypage/ProfileCard';
 import Toggle from '@/components/mypage/Toggle';
+import { useCharacter } from '@/hooks/useCharacter';
 import { useLogout } from '@/hooks/useLogout';
-import { myPageUser } from '@/mocks/mypage';
+import { useMypageSummary, useUpdateSettingsMutation } from '@/hooks/useMypage';
 import { colors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -47,8 +49,13 @@ function LinkRow({ icon, label, onPress }: { icon: IconName; label: string; onPr
 
 // 01 마이페이지 메인 (진입: 홈 사용자 초상화 → router.push('/mypage'))
 export default function MyPage() {
-  const [hideStats, setHideStats] = useState(false);
+  const summaryQuery = useMypageSummary();
+  const { data: character } = useCharacter();
+  const settingsMutation = useUpdateSettingsMutation();
   const { requestLogout } = useLogout();
+
+  const summary = summaryQuery.data;
+  const hideStats = summary?.setting.hideStats ?? false;
 
   return (
     <ScreenContainer>
@@ -57,7 +64,15 @@ export default function MyPage() {
       </Text>
 
       <View className="mt-4">
-        <ProfileCard user={myPageUser} />
+        {summary ? (
+          <ProfileCard user={summaryToCardUser(summary, character?.level, character?.name)} />
+        ) : (
+          <LoadState
+            isError={summaryQuery.isError}
+            errorText="마이페이지를 불러오지 못했어요"
+            onRetry={() => void summaryQuery.refetch()}
+          />
+        )}
       </View>
 
       <View className="mt-6 flex-row gap-2">
@@ -86,7 +101,14 @@ export default function MyPage() {
         <View className="h-[52px] flex-row items-center gap-3 px-4">
           <IconCircle icon="eye-off-outline" />
           <Text className="flex-1 font-noto text-15 text-ink">숫자·기록 현황 숨기기</Text>
-          <Toggle value={hideStats} onValueChange={setHideStats} accessibilityLabel="숫자·기록 현황 숨기기" />
+          {/* 설정을 불러오기 전에는 서버 값을 모르므로 누르지 못하게 한다 */}
+          <View pointerEvents={summary ? 'auto' : 'none'} className={summary ? undefined : 'opacity-40'}>
+            <Toggle
+              value={hideStats}
+              onValueChange={(value) => settingsMutation.mutate({ hideStats: value })}
+              accessibilityLabel="숫자·기록 현황 숨기기"
+            />
+          </View>
         </View>
         {/* TODO: 고객센터 화면 */}
         <LinkRow icon="help-circle-outline" label="고객센터" />
