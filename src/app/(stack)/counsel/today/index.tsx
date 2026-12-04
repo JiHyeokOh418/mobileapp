@@ -16,6 +16,7 @@ import {
   CHAT_LOADING_TEXT,
   LEAVE_CONFIRM,
 } from '@/components/counsel/chat/chatCopy';
+import { getCounselUnavailableText } from '@/components/counsel/counselAccessCopy';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useChatSession, type ChatItem } from '@/hooks/useChatSession';
@@ -26,9 +27,11 @@ import { colors, layout } from '@/theme';
 export default function CounselChat() {
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ChatItem>>(null);
+  // 마지막으로 맨 아래 이동을 했을 때의 로그 개수
+  const scrolledCountRef = useRef(0);
   const chat = useChatSession();
   const character = useCharacter().data ?? DEFAULT_CHARACTER_LAYERS;
-  const { session, loadState, isEnded, pending, logItems, currentUser, currentAssistant } = chat;
+  const { session, loadState, unavailableAccess, isEnded, pending, logItems, currentUser, currentAssistant } = chat;
 
   // 나가기를 확정했으면 더 이상 막지 않는다
   const [isLeaving, setIsLeaving] = useState(false);
@@ -67,6 +70,7 @@ export default function CounselChat() {
 
   let statusText = '불러오는 중';
   if (loadState === 'error') statusText = '연결 안 됨';
+  else if (loadState === 'unavailable') statusText = '참여할 수 없음';
   else if (session && isEnded) statusText = '상담 종료';
   else if (session?.startedAt) statusText = `진행 중 · ${formatMeridiemTime(session.startedAt)} 시작`;
 
@@ -77,6 +81,9 @@ export default function CounselChat() {
   const renderCurrentAssistant = () => {
     if (loadState === 'loading') {
       return <ChatBubble role="assistant" variant="current" text={CHAT_LOADING_TEXT} />;
+    }
+    if (loadState === 'unavailable' && unavailableAccess) {
+      return <ChatBubble role="assistant" variant="current" text={getCounselUnavailableText(unavailableAccess)} />;
     }
     if (loadState === 'error') {
       return (
@@ -117,15 +124,14 @@ export default function CounselChat() {
       <Animated.View style={panStyle}>
         <ChatBackground expression={chat.expression} character={character} />
 
-        {/* 빈 곳(현재 대화 영역·헤더 주변 등)을 누르면 키보드를 닫는다. 버튼·입력창은 자기 터치를 먼저 처리한다.
-            패딩은 상태바·하단 내비게이션 인셋 (런타임 값) */}
-        <Pressable
-          onPress={Keyboard.dismiss}
-          accessible={false}
+        {/* 패딩은 상태바·하단 내비게이션 인셋 (런타임 값).
+            FlatList 를 Pressable 로 감싸면 Android 에서 스크롤 제스처를 빼앗기므로,
+            키보드 닫기는 로그 영역(드래그·빈 곳 탭)과 현재 대화 영역에서 따로 처리한다. */}
+        <View
           className="flex-1"
           style={{ paddingTop: insets.top + layout.screenPaddingTop, paddingBottom: insets.bottom + layout.screenPaddingTop }}
         >
-          <ChatHeader title="오늘의 상담" statusText={statusText} isActive={!isEnded} onPressBack={handleBack} />
+          <ChatHeader title="오늘의 상담" statusText={statusText} isActive={!isEnded && loadState !== 'error' && loadState !== 'unavailable'} onPressBack={handleBack} />
 
           {/* 지난 대화 로그 */}
           <FlatList
@@ -136,16 +142,24 @@ export default function CounselChat() {
             contentContainerClassName="gap-2.5 px-4 pb-3 pt-2"
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+            keyboardDismissMode="on-drag"
+            onContentSizeChange={() => {
+              // 로그 개수가 바뀌었을 때만 맨 아래로 이동 (스크롤 중 크기 변화로 끌려 내려가지 않게)
+              if (logItems.length === scrolledCountRef.current) return;
+              scrolledCountRef.current = logItems.length;
+              listRef.current?.scrollToEnd({ animated: true });
+            }}
             ListHeaderComponent={session?.startedAt ? <ChatChip label={formatDayTime(session.startedAt)} /> : undefined}
-            ListFooterComponent={logItems.length > 0 ? <ChatChip label="현재 대화" className="mt-2" /> : undefined}
             renderItem={({ item }) => (
               <ChatBubble role={item.role} variant="log" text={item.content} time={formatClock(item.createdAt)} />
             )}
           />
 
-          {/* 현재 대화: 위 = 마음이 말, 아래 오른쪽 = 직전 내 말 (왼쪽 아래는 의자 위 마음이 자리) */}
-          <View className="px-4">
+          {/* 현재 대화: 위 = 마음이 말, 아래 오른쪽 = 직전 내 말 (왼쪽 아래는 의자 위 마음이 자리).
+              빈 곳을 누르면 키보드를 닫는다. 안쪽 버튼은 자기 터치를 먼저 처리한다. */}
+          <Pressable onPress={Keyboard.dismiss} accessible={false} className="px-4">
+            {/* 로그와 같이 스크롤되지 않도록 리스트 밖에 고정 */}
+            {logItems.length > 0 && <ChatChip label="현재 대화" className="mb-2.5" />}
             <View className="ml-7 self-start">{renderCurrentAssistant()}</View>
             <View className="flex-row items-end justify-end" style={{ height: layout.chat.mascotRowHeight }}>
               {shownUser && (
@@ -171,7 +185,7 @@ export default function CounselChat() {
                 />
               )}
             </View>
-          </View>
+          </Pressable>
 
           <View className="mt-5">
             <ChatInput
@@ -181,7 +195,7 @@ export default function CounselChat() {
               isEnded={isEnded}
             />
           </View>
-        </Pressable>
+        </View>
       </Animated.View>
     </View>
   );

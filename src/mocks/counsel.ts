@@ -1,10 +1,3 @@
-export interface OngoingCounsel {
-  title: string;
-  /** 시작 시각 (HH:mm) */
-  startedAt: string;
-  turnCount: number;
-}
-
 export interface CounselStat {
   key: string;
   value: string;
@@ -16,12 +9,6 @@ export interface CounselHistoryItem {
   dateLabel: string;
   preview: string;
 }
-
-export const ongoingCounsel: OngoingCounsel = {
-  title: '오늘의 상담',
-  startedAt: '09:12',
-  turnCount: 5,
-};
 
 export const counselStats: CounselStat[] = [
   { key: 'monthly', value: '3회', label: '이번 달 상담' },

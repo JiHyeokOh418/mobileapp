@@ -1,22 +1,54 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef } from 'react';
 import { View } from 'react-native';
 
 import CounselHistoryList from '@/components/counsel/CounselHistoryList';
 import CounselStatsCard from '@/components/counsel/CounselStatsCard';
 import CounselTitleBar from '@/components/counsel/CounselTitleBar';
+import { COUNSEL_CARD_ERROR, COUNSEL_CARD_LOADING, getCounselCardCopy } from '@/components/counsel/counselAccessCopy';
 import OngoingCounselCard from '@/components/counsel/OngoingCounselCard';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import { useCharacter } from '@/hooks/useCharacter';
-import { counselHistory, counselStats, ongoingCounsel } from '@/mocks/counsel';
+import { canEnterCounsel, getCounselAccess, useMainSession } from '@/hooks/useMainSession';
+import { counselHistory, counselStats } from '@/mocks/counsel';
 
 // 화면-05 대화 첫 화면 (AI 상담)
 export default function Counsel() {
   const character = useCharacter().data;
+  const mainSession = useMainSession();
+  const { refetch } = mainSession;
+
+  // 탭에 다시 들어올 때(채팅에서 나와 세션이 끝났을 수 있음) 메인 세션을 다시 불러온다. 첫 진입은 useQuery 가 불러온다
+  const isFirstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocus.current) {
+        isFirstFocus.current = false;
+        return;
+      }
+      void refetch();
+    }, [refetch]),
+  );
 
   const handleBack = () => {
     if (router.canGoBack()) router.back();
     else router.navigate('/home');
+  };
+
+  const access = mainSession.isSuccess ? getCounselAccess(mainSession.data) : null;
+  const canEnter = access ? canEnterCounsel(access) : false;
+  let copy = COUNSEL_CARD_LOADING;
+  if (access) copy = getCounselCardCopy(access);
+  else if (mainSession.isError) copy = COUNSEL_CARD_ERROR;
+
+  const handlePressCard = () => {
+    // 화면을 띄워 둔 사이 마감이 지났을 수 있으므로 누르는 시점에 다시 판단한다. 들어갈 수 없으면 새로 불러온다
+    if (mainSession.isSuccess && canEnterCounsel(getCounselAccess(mainSession.data))) {
+      router.push('/counsel/today');
+    } else {
+      void refetch();
+    }
   };
 
   return (
@@ -28,11 +60,12 @@ export default function Counsel() {
       />
       <View className="h-3" />
       <OngoingCounselCard
-        counsel={ongoingCounsel}
+        copy={copy}
+        isLive={canEnter}
+        // 실패했을 때는 "다시 시도" 버튼으로 누를 수 있게 둔다
+        canPress={canEnter || mainSession.isError}
         character={character ?? DEFAULT_CHARACTER_LAYERS}
-        // TODO(auth/session): 로그인 연결 후 메인 세션 조회(GET /chat/sessions/main) 결과로
-        //  카드 내용과 진입 가능 여부(available) 판단. 지금은 바로 채팅 화면으로 이동
-        onPressContinue={() => router.push('/counsel/today')}
+        onPress={handlePressCard}
       />
       <View className="h-4" />
       <CounselStatsCard stats={counselStats} />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { chatApi, type ChatExpression, type ChatMessage, type ChatSession, type MessageRole } from '@/apis/chat.api';
 import { CHAT_GREETING } from '@/components/counsel/chat/chatCopy';
+import { canEnterCounsel, getCounselAccess, type CounselAccess } from '@/hooks/useMainSession';
 
 /** 화면에 그리는 말풍선 1개 */
 export interface ChatItem {
@@ -20,7 +21,8 @@ export interface PendingMessage {
   status: 'sending' | 'failed';
 }
 
-export type ChatLoadState = 'loading' | 'ready' | 'error';
+/** unavailable: 세션이 없거나 접속 시간이 아님 (다시 시도해도 소용없으므로 error 와 구분) */
+export type ChatLoadState = 'loading' | 'ready' | 'error' | 'unavailable';
 
 const toItem = (message: ChatMessage): ChatItem => ({
   key: `m-${message.id}`,
@@ -45,13 +47,22 @@ async function fetchAllMessages(sessionId: number): Promise<ChatMessage[]> {
   }
 }
 
+/** 메인 세션이 없거나 지금 접속할 수 있는 시간이 아님 (어느 경로로 들어와도 채팅 화면에서 막는다) */
+class CounselUnavailableError extends Error {
+  constructor(readonly access: CounselAccess) {
+    super(`상담에 접속할 수 없습니다: ${access.state}`);
+  }
+}
+
 /** 메인 세션 확인(필요하면 시작) + 대화 기록 불러오기 */
 async function loadChat(): Promise<{ session: ChatSession; history: ChatMessage[] }> {
-  // TODO(auth/session): 로그인 연결 후 세션 검증 처리
-  //  - main 세션이 없거나 available=false 인 경우 안내
-  //  - start 의 400(접속 시간 아님·마감) / 403(CONSENT_REQUIRED → 동의 화면) / 409(이미 진행 중) 분기
-  let session: ChatSession | null = await chatApi.getMainSession();
-  if (!session) throw new Error('상담 세션이 없습니다.');
+  // start 가 400(접속 시간 아님·마감)이나 409(이미 진행 중)로 실패하면 일반 로드 실패로 처리한다.
+  // 접속 가능 여부를 먼저 확인하므로, 확인과 시작 사이에 마감이 지나는 경우에만 생긴다.
+  const main = await chatApi.getMainSession();
+  const access = getCounselAccess(main);
+  if (!canEnterCounsel(access) || !access.session) throw new CounselUnavailableError(access);
+
+  let session: ChatSession = access.session;
   if (session.status === 'scheduled') session = await chatApi.startSession(session.id);
 
   const history = await fetchAllMessages(session.id);
@@ -69,6 +80,8 @@ export function useChatSession() {
   const [pending, setPending] = useState<PendingMessage | null>(null);
   const [loadState, setLoadState] = useState<ChatLoadState>('loading');
   const [isEnded, setIsEnded] = useState(false);
+  /** loadState 가 unavailable 일 때 그 이유 */
+  const [unavailableAccess, setUnavailableAccess] = useState<CounselAccess | null>(null);
 
   const load = useCallback(() => {
     loadChat().then(
@@ -76,9 +89,15 @@ export function useChatSession() {
         setSession(loaded);
         setMessages(history.map(toItem));
         setIsEnded(loaded.status !== 'active');
+        setUnavailableAccess(null);
         setLoadState('ready');
       },
       (error: unknown) => {
+        if (error instanceof CounselUnavailableError) {
+          setUnavailableAccess(error.access);
+          setLoadState('unavailable');
+          return;
+        }
         console.warn('[useChatSession] load failed', error);
         setLoadState('error');
       },
@@ -191,6 +210,7 @@ export function useChatSession() {
   return {
     session,
     loadState,
+    unavailableAccess,
     isEnded,
     pending,
     logItems,
