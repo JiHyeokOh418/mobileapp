@@ -67,6 +67,7 @@ export default function GreetingHeader({
           showDot={hasUnreadNotification}
           onPress={onPressNotification}
         />
+        {/* TODO(팀 확인): 피그마의 검색 아이콘을 메뉴 위젯(S12) 바로가기로 바꿈. 진입 위치가 명세·디자인에 없어 임시로 둠 */}
         <CircleButton icon="grid-outline" accessibilityLabel="바로가기" onPress={onPressMenu} />
       </View>
     </View>

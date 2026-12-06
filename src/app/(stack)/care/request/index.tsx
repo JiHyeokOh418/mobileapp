@@ -84,6 +84,7 @@ export default function CareRequestScreen() {
         memo: form.memo.trim() || undefined,
       },
       // 진행 중 요청이 있었으면(409) 배너가 뜨게 다시 확인
+      // TODO(crisis): 응답 status 가 crisis 여도 지금은 대기 화면으로 가서 "진행 중인 진료 요청이 없어요"가 보인다 (팀 결정 전까지 보류)
       { onSuccess: () => router.replace('/care/waiting'), onError: () => void active.refetch() },
     );
   };

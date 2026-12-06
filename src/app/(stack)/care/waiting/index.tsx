@@ -193,6 +193,8 @@ export default function CareWaiting() {
     // 연결 뒤 사라진 요청은 예약 확정일 가능성이 크지만 /me 로는 알 수 없다
     body = <EmptyView message="요청 상태가 바뀌었어요. 알림에서 확인해 주세요" actionLabel="알림 보기" onAction={() => router.replace('/alarm')} />;
   else
+    // TODO(crisis): 요청이 status=crisis 로 만들어지면 /me 가 null 을 줘서 여기("진행 중인 진료 요청이 없어요")로 떨어진다.
+    //   위기 대응 화면은 명세 미정(판단-07)이라 팀 결정 전까지 보류. 정해지면 S6·S11 의 생성 응답 status 로 분기할 것
     body = <EmptyView message="진행 중인 진료 요청이 없어요" actionLabel="진료 요청하기" onAction={() => router.replace('/care/request')} />;
 
   return (
