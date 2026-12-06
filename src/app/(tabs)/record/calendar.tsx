@@ -5,6 +5,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
+import ScheduleSheet from '@/components/record/ScheduleSheet';
 import { cn } from '@/lib/utils';
 import {
   CALENDAR_TODAY,
@@ -100,6 +101,7 @@ export default function Calendar() {
     return { y, m };
   });
   const [goals, setGoals] = useState(todayGoals);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const doneCount = goals.filter((g) => g.done).length;
 
   const moveMonth = (delta: number) =>
@@ -118,8 +120,8 @@ export default function Calendar() {
       <TitleBar
         title="캘린더"
         onPressBack={goBack}
-        // TODO: 일정·기록 추가 화면
-        rightAction={{ icon: 'add', accessibilityLabel: '추가' }}
+        // S13 개인 일정 추가 (고치기는 캘린더가 GET /calendar/days/{day} 로 연결된 뒤 일정 목록에서 연다)
+        rightAction={{ icon: 'add', accessibilityLabel: '일정 추가', onPress: () => setScheduleOpen(true) }}
       />
 
       <View className="mt-4 rounded-sheet border border-line bg-surface px-[18px] pb-3 pt-3.5">
@@ -222,6 +224,7 @@ export default function Calendar() {
           ))}
         </View>
       </View>
+      <ScheduleSheet visible={scheduleOpen} schedule={null} onClose={() => setScheduleOpen(false)} />
     </ScreenContainer>
   );
 }
