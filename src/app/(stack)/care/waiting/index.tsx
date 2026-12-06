@@ -67,15 +67,19 @@ function Mascot() {
 
 /** (a) 연락 중 */
 function Contacting({ request, onCancel, cancelling }: { request: CareRequest; onCancel: () => void; cancelling: boolean }) {
-  const sub =
-    request.contactCount > 0
+  const direct = request.requestMode === 'direct';
+  const sub = direct
+    ? '선생님이 확인하면 알려 드려요'
+    : request.contactCount > 0
       ? `병원 ${request.contactCount}곳에 연락했어요${request.expiresAt ? ` · ${formatMeridiemTime(request.expiresAt)}까지 기다려요` : ''}`
       : '가까운 병원을 찾고 있어요';
   return (
     <>
       <View className="mt-4">
         <Mascot />
-        <Text className="mt-4 text-center font-noto-bold text-18 text-ink">가까운 병원에 요청을 보냈어요</Text>
+        <Text className="mt-4 text-center font-noto-bold text-18 text-ink">
+          {direct ? '담당 선생님께 요청을 보냈어요' : '가까운 병원에 요청을 보냈어요'}
+        </Text>
         <Text className="mt-1 text-center font-noto text-13 text-ink-sub">{sub}</Text>
       </View>
       <Stepper current={request.status === 'requested' ? 0 : 1} />

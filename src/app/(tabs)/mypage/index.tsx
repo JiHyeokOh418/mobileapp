@@ -19,7 +19,7 @@ const SHORTCUTS: { label: string; icon: IconName; href: Href; hasDot?: boolean }
   { label: '캘린더', icon: 'calendar', href: '/mypage/calendar', hasDot: true },
   { label: '마음 일기', icon: 'book', href: '/mypage/diary' },
   { label: '마음 돌아보기', icon: 'partly-sunny', href: '/mypage/review' },
-  { label: '진료 연결', icon: 'chatbubble-ellipses', href: '/care/hospitals' },
+  { label: '진료 연결', icon: 'chatbubble-ellipses', href: '/my-doctor' },
 ];
 
 function IconCircle({ icon }: { icon: IconName }) {
