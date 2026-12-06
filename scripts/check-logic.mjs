@@ -31,3 +31,20 @@ assert.deepEqual(computeCounselStats(items, new Date(2026, 11, 6)), { monthCount
 assert.deepEqual(groupByMonth(items).map((g) => [g.label, g.items.length]), [['12월', 2], ['11월', 3]]);
 assert.equal(items.find((i) => i.id === 3).stoppedEarly, true);
 console.log('counsel ok');
+
+// 수면 시각 계산 (디자인 예시)
+const { resolveSleep, minutesBetween, weekBars } = await import('../src/lib/sleep.ts');
+const t = (h, m) => new Date(2000, 0, 1, h, m);
+const day = new Date(2026, 11, 6);
+const night = resolveSleep(day, t(23, 40), t(7, 0));
+assert.equal(night.sleepAt.getDate(), 5);
+assert.equal(minutesBetween(night.sleepAt, night.wakeAt), 440); // 7시간 20분
+const late = resolveSleep(day, t(0, 20), t(7, 0));
+assert.equal(minutesBetween(late.sleepAt, late.wakeAt), 400); // 6시간 40분
+assert.equal(resolveSleep(day, t(7, 30), t(7, 0)), null); // 시각 오류
+assert.equal(minutesBetween(...Object.values(resolveSleep(day, t(13, 0), t(15, 0)))), 120); // 낮잠
+const week = weekBars([{ recordDate: '2026-11-30', sleepMinutes: 400 }, { recordDate: '2026-12-06', sleepMinutes: 440 }, { recordDate: '2026-11-29', sleepMinutes: 999 }], new Date(2026, 11, 6));
+assert.deepEqual(week.bars.map((b) => b.minutes), [400, null, null, null, null, null, 440]);
+assert.equal(week.avg, 420);
+assert.equal(week.bars[6].isToday, true);
+console.log('sleep ok');
