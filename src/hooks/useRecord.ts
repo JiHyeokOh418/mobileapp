@@ -44,8 +44,16 @@ export function useSaveMood() {
   const onSuccess = () => invalidateRecordViews(queryClient);
   return {
     save: useMutation({
-      mutationFn: ({ id, input, recordDate }: { id?: number; input: MoodRecordInput; recordDate?: string }) =>
-        id ? moodApi.update(id, input) : moodApi.create({ ...input, recordDate }),
+      mutationFn: ({
+        id,
+        input,
+        recordDate,
+      }: {
+        id?: number;
+        /** 새로 쓸 때는 moodScore 가 있어야 한다. 고칠 때는 보낸 값만 바뀐다 (isShared 포함) */
+        input: Partial<MoodRecordInput> & { isShared?: boolean };
+        recordDate?: string;
+      }) => (id ? moodApi.update(id, input) : moodApi.create({ ...(input as MoodRecordInput), recordDate })),
       onSuccess,
     }),
     remove: useMutation({ mutationFn: moodApi.remove, onSuccess }),
@@ -54,7 +62,7 @@ export function useSaveMood() {
 
 /** 한 달 일기 (최신순) */
 export function useDiaryMonth(month: string) {
-  return useQuery({ queryKey: [...DIARY_QUERY_KEY, month], queryFn: () => diaryApi.month(month) });
+  return useQuery({ queryKey: [...DIARY_QUERY_KEY, month], queryFn: () => diaryApi.month(month), enabled: !!month });
 }
 
 export function useSaveDiary() {
