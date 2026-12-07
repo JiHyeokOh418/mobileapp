@@ -4,6 +4,9 @@
  */
 import { apiRequest } from '@/apis/client';
 
+/** 서버가 id 로 자동 완료하는 미션 (backapp app/enums/mission_enum.py) */
+export const MISSION_ID = { login: 1, chat: 2, emotion: 3, diary: 4, play: 5 } as const;
+
 export type MissionCategory = 'body' | 'habit' | 'mind';
 
 /** CareTaskItemResponseDTO */
