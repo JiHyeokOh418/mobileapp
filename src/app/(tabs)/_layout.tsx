@@ -17,7 +17,7 @@ export default function TabsLayout() {
       {/*
         마이페이지(01·02): 탭바는 보이되 버튼은 없음.
         SDK 58 에서 href: null 은 hidden 처리되어 진입 시 리다이렉트되므로 쓰지 않는다.
-        BottomTabBar 의 TABS 에 없어서 버튼이 안 그려지고, 활성 표시는 ACTIVE_TAB_ALIAS 로 마이룸.
+        BottomTabBar 의 TABS 에 없어서 버튼이 안 그려지고, 어느 탭도 활성으로 보이지 않는다.
       */}
       <Tabs.Screen name="mypage" options={{ title: '마이페이지' }} />
     </Tabs>
