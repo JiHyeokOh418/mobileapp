@@ -81,7 +81,7 @@ export interface PastSession extends Omit<ChatSession, 'sessionType'> {
 }
 
 /**
- * 지난 상담 기록 (S1·S2). 
+ * 지난 상담 기록 (S1·S2).
  * - history: 페이지 나누기 없이 전체 목록, 최근 시작 순
  */
 export const chatHistoryApi = {

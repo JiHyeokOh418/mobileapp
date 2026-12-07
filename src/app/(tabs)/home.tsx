@@ -1,19 +1,53 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import CareList from '@/components/home/CareList';
 import CharacterCard from '@/components/home/CharacterCard';
 import GreetingHeader from '@/components/home/GreetingHeader';
 import PointSummary from '@/components/home/PointSummary';
-import WeekCard from '@/components/home/WeekCard';
+import WeekCard, { type WeekDay } from '@/components/home/WeekCard';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import { TODAY_CARE_TASK_QUERY_KEY, useTodayCareTasks } from '@/hooks/useCareTask';
 import { useCharacter } from '@/hooks/useCharacter';
 import { ME_QUERY_KEY, useMe } from '@/hooks/useMe';
-import { homeUser, weekDays } from '@/mocks/home';
+import { MYPAGE_SUMMARY_QUERY_KEY, useMypageSummary } from '@/hooks/useMypage';
+import { useNotifications } from '@/hooks/useNotifications';
+import { CALENDAR_QUERY_KEY, useCalendarMonth } from '@/hooks/useSchedule';
+import { toDate, toDateKey, toMonthKey, weekDateKeys } from '@/lib/time';
+
+const WEEK_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
+
+/**
+ * 이번 주 7칸.
+ * [가정] "이번 주 함께한 날" API 가 없어, 달력(GET /calendar)에서 그날 기분 기록·일기·완료한 목표 중 하나라도 있으면 함께한 날로 본다.
+ */
+function useWeekDays(): WeekDay[] {
+  const today = toDateKey(new Date());
+  const keys = useMemo(() => weekDateKeys(today), [today]);
+  const firstMonth = toMonthKey(keys[0]);
+  const lastMonth = toMonthKey(keys[6]);
+  const first = useCalendarMonth(firstMonth).data;
+  // 주가 두 달에 걸칠 때만 다음 달도 부른다
+  const last = useCalendarMonth(lastMonth, lastMonth !== firstMonth).data;
+
+  return useMemo(() => {
+    const done = new Set(
+      [...(first?.days ?? []), ...(last?.days ?? [])]
+        .filter((d) => d.moodScore !== null || d.hasDiary || d.goalCompleted > 0)
+        .map((d) => d.date),
+    );
+    return keys.map((key, i) => ({
+      key,
+      label: WEEK_LABELS[i],
+      date: toDate(key).getDate(),
+      status: done.has(key) ? 'done' : key === today ? 'today' : 'upcoming',
+      isSunday: i === 6,
+    }));
+  }, [first, last, keys, today]);
+}
 
 // 화면-03 홈
 export default function Home() {
@@ -21,6 +55,9 @@ export default function Home() {
   const character = useCharacter().data;
   // 서버가 그날 첫 /users/me 호출 때 '일일 접속'을 완료 처리하므로, 그 응답(성공·실패) 뒤에 일일목표를 조회한다
   const careTasks = useTodayCareTasks(me.isFetched).data;
+  const summary = useMypageSummary().data;
+  const unreadCount = useNotifications().data?.pages[0]?.unreadCount ?? 0;
+  const weekDays = useWeekDays();
 
   // 탭 화면은 다른 화면에 다녀와도 다시 마운트되지 않고 캐시(5분)도 남아 있어서,
   // 상담·마음 기록·일기 등에서 미션을 달성하고 돌아와도 예전 값이 보인다.
@@ -35,14 +72,16 @@ export default function Home() {
       }
       void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: TODAY_CARE_TASK_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: MYPAGE_SUMMARY_QUERY_KEY });
     }, [queryClient]),
   );
 
   return (
     <ScreenContainer>
       <GreetingHeader
-        nickname={homeUser.nickname}
-        hasUnreadNotification={homeUser.hasUnreadNotification}
+        nickname={summary?.profile.nickname ?? null}
+        hasUnreadNotification={unreadCount > 0}
         onPressProfile={() => router.push('/mypage')}
         onPressNotification={() => router.push('/alarm')}
         onPressMenu={() => router.push('/menu')}
@@ -55,7 +94,7 @@ export default function Home() {
         // TODO: "마음이와 대화하기" CTA → 상담 대화 화면 연결
       />
       <View className="h-4" />
-      <WeekCard days={weekDays} daysTogether={homeUser.daysTogether} />
+      <WeekCard days={weekDays} daysTogether={summary?.profile.daysTogether ?? null} />
       <View className="h-5" />
       <CareList items={careTasks?.missions ?? []} onPressViewAll={() => router.push('/mission')} />
       <View className="h-2.5" />

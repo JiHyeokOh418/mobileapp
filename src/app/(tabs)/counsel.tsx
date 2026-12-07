@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import CounselHistoryList from '@/components/counsel/CounselHistoryList';
@@ -10,14 +10,24 @@ import OngoingCounselCard from '@/components/counsel/OngoingCounselCard';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import { useCharacter } from '@/hooks/useCharacter';
+import { useCounselHistory } from '@/hooks/useCounselHistory';
 import { canEnterCounsel, getCounselAccess, useMainSession } from '@/hooks/useMainSession';
-import { counselHistory, counselStats } from '@/mocks/counsel';
+import { computeCounselStats, toCounselItems } from '@/lib/counselHistory';
+import { formatDate, formatMeridiemTime } from '@/lib/time';
+
+/** 상담 탭에 보여 줄 최근 기록 수 (나머지는 전체보기 = S1) */
+const RECENT_COUNT = 3;
 
 // 화면-05 대화 첫 화면 (AI 상담)
 export default function Counsel() {
   const character = useCharacter().data;
   const mainSession = useMainSession();
   const { refetch } = mainSession;
+  // 통계·목록은 지난 상담 기록(S1)과 같은 계산을 쓴다
+  const history = useCounselHistory();
+  const { refetch: refetchHistory } = history;
+  const items = useMemo(() => toCounselItems(history.data ?? []), [history.data]);
+  const stats = useMemo(() => computeCounselStats(items), [items]);
 
   // 탭에 다시 들어올 때(채팅에서 나와 세션이 끝났을 수 있음) 메인 세션을 다시 불러온다. 첫 진입은 useQuery 가 불러온다
   const isFirstFocus = useRef(true);
@@ -28,7 +38,8 @@ export default function Counsel() {
         return;
       }
       void refetch();
-    }, [refetch]),
+      void refetchHistory();
+    }, [refetch, refetchHistory]),
   );
 
   const handleBack = () => {
@@ -68,10 +79,24 @@ export default function Counsel() {
         onPress={handlePressCard}
       />
       <View className="h-4" />
-      <CounselStatsCard stats={counselStats} />
+      <CounselStatsCard
+        stats={[
+          { key: 'monthly', value: history.isSuccess ? `${stats.monthCount}회` : '-', label: '이번 달 상담' },
+          {
+            key: 'avgDuration',
+            value: stats.monthAvgMinutes == null ? '-' : `${stats.monthAvgMinutes}분`,
+            label: '평균 상담 시간',
+          },
+          { key: 'streak', value: history.isSuccess ? `${stats.completedStreak}회` : '-', label: '연속 완료' },
+        ]}
+      />
       <View className="h-7" />
       <CounselHistoryList
-        items={counselHistory}
+        items={items.slice(0, RECENT_COUNT).map((item) => ({
+          id: item.id,
+          dateLabel: formatDate(item.startedAt),
+          preview: `${formatMeridiemTime(item.startedAt)} · ${item.minutes}분 대화${item.stoppedEarly ? ' · 중간 종료' : ''}`,
+        }))}
         onPressItem={(id) => router.push({ pathname: '/counsel/history/[id]', params: { id } })}
         onPressViewAll={() => router.push('/counsel/history')}
       />

@@ -66,3 +66,19 @@ export function toDate(value: string | Date): Date {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
 }
+
+/** 그 날짜가 있는 주의 월~일 날짜 키 7개 */
+export function weekDateKeys(value: string | Date): string[] {
+  const date = toDate(value);
+  const monday = date.getDate() - ((date.getDay() + 6) % 7);
+  return Array.from({ length: 7 }, (_, i) => toDateKey(new Date(date.getFullYear(), date.getMonth(), monday + i)));
+}
+
+/** 월 키 "2026-12" */
+export const toMonthKey = (value: string | Date): string => toDateKey(value).slice(0, 7);
+
+/** "2026-12" 에서 delta 달 이동 → "2027-01" */
+export function shiftMonth(monthKey: string, delta: number): string {
+  const [y, m] = monthKey.split('-').map(Number);
+  return toMonthKey(new Date(y, m - 1 + delta, 1));
+}
