@@ -1,4 +1,5 @@
 /** 상담 접속 상태별 문구 (상담 탭 카드·채팅 화면 공통) */
+import type { ChatSessionType } from '@/apis/chat.api';
 import type { CounselAccess } from '@/hooks/useMainSession';
 import { formatDayTime, formatMeridiemTime } from '@/lib/time';
 
@@ -29,6 +30,19 @@ export const COUNSEL_CARD_ERROR: CounselCardCopy = {
   bubble: '연결이\n잠시 끊겼어요',
 };
 
+/**
+ * 예정된 상담의 캐릭터 말풍선 (session_type 별). 시각은 카드 caption 에 따로 나오므로 "언제 만나자"만 말한다.
+ * - 목록에 없는 종류(counseling 등)는 기본 문구
+ */
+const NOT_YET_BUBBLE: Partial<Record<ChatSessionType, string>> = {
+  morning: '아침에\n같이 이야기해요!',
+  lunch: '점심 먹고\n같이 이야기해요!',
+  evening: '저녁에\n같이 이야기해요!',
+  night: '자기 전에\n같이 이야기해요!',
+  assessment: '저녁에\n같이 이야기해요!',
+  intake: '진료 전에\n먼저 이야기해요!',
+};
+
 export function getCounselCardCopy(access: CounselAccess): CounselCardCopy {
   switch (access.state) {
     case 'active':
@@ -57,7 +71,7 @@ export function getCounselCardCopy(access: CounselAccess): CounselCardCopy {
           ? `${formatDayTime(access.session.scheduledAt)}부터 참여할 수 있어요`
           : '아직 참여할 수 있는 시간이 아니에요',
         action: '상담 시작하기',
-        bubble: '조금만\n기다려 주세요',
+        bubble: NOT_YET_BUBBLE[access.session.sessionType] ?? '조금만\n기다려 주세요',
       };
     case 'expired':
       return {
