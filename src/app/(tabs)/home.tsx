@@ -45,6 +45,7 @@ export default function Home() {
         hasUnreadNotification={homeUser.hasUnreadNotification}
         onPressProfile={() => router.push('/mypage')}
         onPressNotification={() => router.push('/alarm')}
+        onPressMenu={() => router.push('/menu')}
       />
       <View className="h-4" />
       <CharacterCard
