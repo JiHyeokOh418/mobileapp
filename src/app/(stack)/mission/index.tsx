@@ -199,7 +199,7 @@ export default function Mission() {
           </Section>
         )}
 
-        {/* 다가오는 병원 일정이 없으면 섹션을 숨긴다. 일정 화면(화면-20)이 아직 없어 캘린더의 그날로 간다 */}
+        {/* 다가오는 병원 일정이 없으면 섹션을 숨긴다. 누르면 일정 화면(화면-20) */}
         {visit && (
           <Section title="다가오는 약속">
             <CareRow
@@ -210,7 +210,7 @@ export default function Mission() {
                 icon: 'calendar-check-outline',
               }}
               variant="link"
-              onPress={() => router.push({ pathname: '/record/calendar', params: { date: toDateKey(visit.startAt) } })}
+              onPress={() => router.push('/schedule')}
             />
           </Section>
         )}
