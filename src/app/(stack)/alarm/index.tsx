@@ -4,10 +4,11 @@ import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AppNotification, NotificationType } from '@/apis/notification.api';
+import { TextButton } from '@/components/common/Buttons';
 import { Card, IconTile, type IconName } from '@/components/common/ListRow';
 import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
 import TitleBar from '@/components/layout/TitleBar';
-import { useNotifications, useReadNotification } from '@/hooks/useNotifications';
+import { useNotifications, useReadAllNotifications, useReadNotification } from '@/hooks/useNotifications';
 import { goBack } from '@/lib/navigation';
 import { isSameDay, formatMeridiemTime } from '@/lib/time';
 import { cn } from '@/lib/utils';
@@ -22,15 +23,21 @@ const ICONS: Record<NotificationType, IconName> = {
   system: 'notifications-outline',
 };
 
-/**
- * 누르면 갈 곳. 알림에 대상 id(요청·예약)가 없어 id 가 필요 없는 화면만 연결한다.
- * TODO: 예약 확정(appointment) 알림은 예약 id 가 오면 /care/confirm/[id] 로
- */
-const TARGETS: Partial<Record<NotificationType, Href>> = {
-  request: '/care/waiting',
-  chat: '/care/waiting',
-  schedule: '/record/calendar',
-};
+/** 누르면 갈 곳 (대상 id 가 없는 진료 알림은 연락 대기 화면으로) */
+function targetOf(n: AppNotification): Href | null {
+  switch (n.notificationType) {
+    case 'appointment':
+      return n.appointmentId ? { pathname: '/care/confirm/[id]', params: { id: n.appointmentId } } : '/care/waiting';
+    case 'chat':
+      return n.requestId ? { pathname: '/care/chat/[id]', params: { id: n.requestId } } : '/care/waiting';
+    case 'request':
+      return '/care/waiting';
+    case 'schedule':
+      return '/record/calendar';
+    default:
+      return null;
+  }
+}
 
 const yesterday = () => {
   const d = new Date();
@@ -91,6 +98,8 @@ export default function Notifications() {
   const insets = useSafeAreaInsets();
   const query = useNotifications();
   const read = useReadNotification();
+  const readAll = useReadAllNotifications();
+  const unreadCount = query.data?.pages[0]?.unreadCount ?? 0;
 
   const groups = useMemo(() => {
     const out: { label: string; items: AppNotification[] }[] = [];
@@ -105,15 +114,24 @@ export default function Notifications() {
 
   const open = (n: AppNotification) => {
     if (n.readAt == null) read.mutate(n.notificationId);
-    const target = TARGETS[n.notificationType];
+    const target = targetOf(n);
     if (target) router.push(target);
   };
 
   return (
     <View className="flex-1 bg-app">
       <View className="px-4" style={{ paddingTop: insets.top + layout.screenPaddingTop }}>
-        {/* TODO: "모두 읽음" — 백엔드 API 가 없어 버튼을 숨김 (한 건씩 반복 호출은 쓰지 않음) */}
-        <TitleBar title="알림" onPressBack={() => goBack('/home')} />
+        <TitleBar
+          title="알림"
+          onPressBack={() => goBack('/home')}
+          right={
+            <TextButton
+              label="모두 읽음"
+              onPress={() => readAll.mutate()}
+              disabled={unreadCount === 0 || readAll.isPending}
+            />
+          }
+        />
       </View>
       {query.isPending ? (
         <LoadingView />
