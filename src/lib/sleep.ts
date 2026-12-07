@@ -22,6 +22,12 @@ export function resolveSleep(wakeDay: Date, sleepTime: Date, wakeTime: Date): { 
   return { sleepAt, wakeAt };
 }
 
+/** 새 기록의 기본 "일어난 날": 오늘 그 시각이 아직 오지 않았으면(예: 오전 7시 전) 어제 */
+export function defaultWakeDay(wakeTime: Date, now = new Date()): Date {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return at(today, wakeTime) > now ? new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1) : today;
+}
+
 export const minutesBetween = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 60000);
 
 const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'] as const;

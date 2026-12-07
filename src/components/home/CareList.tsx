@@ -22,16 +22,18 @@ export default function CareList({ items, onPressViewAll }: CareListProps) {
           <Text className="font-noto-bold text-17 text-ink">오늘의 작은 돌봄</Text>
           <Text className="font-noto text-12 text-ink-sub">하나만 해도 충분해요</Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="오늘의 작은 돌봄 전체 보기"
-          onPress={onPressViewAll}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          className="h-10 flex-row items-center gap-0.5"
-        >
-          <Text className="font-noto-medium text-12 text-ink">전체 보기</Text>
-          <Ionicons name="chevron-forward" size={14} color={colors.ink} />
-        </Pressable>
+        {onPressViewAll && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="오늘의 작은 돌봄 전체 보기"
+            onPress={onPressViewAll}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            className="h-10 flex-row items-center gap-0.5"
+          >
+            <Text className="font-noto-medium text-12 text-ink">전체 보기</Text>
+            <Ionicons name="chevron-forward" size={14} color={colors.ink} />
+          </Pressable>
+        )}
       </View>
 
       {/* 일일목표 5개 남짓의 짧은 목록이라 ScrollView 안에서 map 으로 렌더링 (FlatList 중첩 경고 방지) */}

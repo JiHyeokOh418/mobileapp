@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
+import { AppState } from "react-native";
 
 interface ReactQueryProviderProps {
     children: ReactNode
@@ -18,7 +19,23 @@ export const queryClient = new QueryClient({
     }
 });
 
+/**
+ * 앱이 다시 활성화되면(백그라운드에서 돌아옴) 실패해 있던 쿼리를 다시 불러온다.
+ * 네트워크가 끊겼다 돌아온 뒤 오류 화면에 머무르지 않게 하기 위함 (refetchOnWindowFocus 는 꺼 둠).
+ * ponytail: 앱을 켠 채로 네트워크만 돌아오는 경우는 감지하지 못한다. 필요하면 expo-network + onlineManager 로 바꾼다
+ */
+function useRefetchFailedOnActive() {
+    useEffect(() => {
+        const sub = AppState.addEventListener("change", (state) => {
+            if (state !== "active") return;
+            void queryClient.refetchQueries({ type: "active", predicate: (q) => q.state.status === "error" });
+        });
+        return () => sub.remove();
+    }, []);
+}
+
 export default function ReactQueryProvider({children}: ReactQueryProviderProps) {
+    useRefetchFailedOnActive();
     return (
         <QueryClientProvider client={queryClient}>
             {children}

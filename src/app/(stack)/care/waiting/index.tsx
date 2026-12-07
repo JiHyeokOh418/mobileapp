@@ -1,15 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { Alert, Image, Linking, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { REQUEST_TYPE_LABEL, type CareRequest } from '@/apis/careRequest.api';
+import { REQUEST_TYPE_LABEL, type CareRequest, type LatestCareRequest } from '@/apis/careRequest.api';
 import { PrimaryButton, SecondaryButton } from '@/components/common/Buttons';
 import { Card, IconTile } from '@/components/common/ListRow';
 import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
 import TitleBar from '@/components/layout/TitleBar';
-import { useCancelCareRequest, useMyCareRequest } from '@/hooks/useCareRequest';
+import { useCancelCareRequest, useLatestCareRequest } from '@/hooks/useCareRequest';
 import { goBack } from '@/lib/navigation';
 import { formatDateTime, formatMeridiemTime } from '@/lib/time';
 import { cn } from '@/lib/utils';
@@ -17,6 +17,11 @@ import { colors, layout } from '@/theme';
 
 const MASCOT = require('@/assets/images/mypage/mascot-default.png');
 const STEPS = ['요청됨', '연락 중', '연결됨'] as const;
+/** [가정] 끝난 요청(만료·취소·예약)은 만든 지 이 기간 안에만 결과로 보여 준다 */
+const RESULT_VISIBLE_DAYS = 7;
+
+const isRecent = (request: CareRequest) =>
+  Date.now() - new Date(request.createdAt).getTime() <= RESULT_VISIBLE_DAYS * 86_400_000;
 
 function Stepper({ current }: { current: 0 | 1 | 2 }) {
   return (
@@ -136,6 +141,30 @@ function Connected({ request }: { request: CareRequest }) {
   );
 }
 
+/** 예약 확정 */
+function Booked({ request }: { request: LatestCareRequest }) {
+  const appointment = request.appointment;
+  return (
+    <>
+      <View className="flex-1 items-center justify-center">
+        <Mascot />
+        <Text className="mt-4 text-center font-noto-bold text-17 text-ink">진료 예약이 확정됐어요</Text>
+        <Text className="mt-1 text-center font-noto text-13 text-ink-sub">
+          {[request.hospital?.name, appointment && formatDateTime(appointment.scheduledAt)].filter(Boolean).join(' · ')}
+        </Text>
+      </View>
+      {appointment ? (
+        <PrimaryButton
+          label="예약 보기"
+          onPress={() =>
+            router.push({ pathname: '/care/confirm/[id]', params: { id: appointment.appointmentId } })
+          }
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** (c) 만료·취소 */
 function Ended({ message }: { message: string }) {
   return (
@@ -149,19 +178,11 @@ function Ended({ message }: { message: string }) {
   );
 }
 
-// 화면-25 병원 연락 대기 (S7)
+// 화면-25 병원 연락 대기 (S7): 가장 최근 요청(GET /care-requests/me/latest)의 상태대로 보여 준다
 export default function CareWaiting() {
   const insets = useSafeAreaInsets();
-  const query = useMyCareRequest(true);
+  const query = useLatestCareRequest();
   const cancel = useCancelCareRequest();
-  /**
-   * /me 는 진행 중인 요청만 주므로, 끝난 뒤(null)에는 마지막으로 본 요청으로 상태를 짐작한다.
-   * - 내가 취소함 → 취소됨 / 마감 시각이 지남 → 만료됨 / 그 밖(예약됨 등)은 알 수 없음
-   */
-  const [lastSeen, setLastSeen] = useState<CareRequest | null>(null);
-  const [cancelled, setCancelled] = useState(false);
-  // 렌더 중 갱신 (effect 로 하면 한 번 더 그린다)
-  if (query.data && query.data !== lastSeen) setLastSeen(query.data);
 
   const confirmCancel = (request: CareRequest) =>
     Alert.alert('요청을 취소할까요?', '연락 중인 병원에도 취소가 전해져요', [
@@ -171,7 +192,6 @@ export default function CareWaiting() {
         style: 'destructive',
         onPress: () =>
           cancel.mutate(request.requestId, {
-            onSuccess: () => setCancelled(true),
             onError: () => {
               Alert.alert('잠시 취소하지 못했어요', '요청 상태가 바뀌었을 수 있어요. 화면을 다시 확인해 주세요');
               void query.refetch();
@@ -181,21 +201,24 @@ export default function CareWaiting() {
     ]);
 
   const request = query.data;
+  const noRequest = (
+    <EmptyView message="진행 중인 진료 요청이 없어요" actionLabel="진료 요청하기" onAction={() => router.replace('/care/request')} />
+  );
   let body;
-  if (cancelled) body = <Ended message="요청을 취소했어요" />;
-  else if (query.isPending) body = <LoadingView />;
+  if (query.isPending) body = <LoadingView />;
   else if (query.isError) body = <ErrorView onRetry={() => query.refetch()} />;
-  else if (request?.status === 'connected') body = <Connected request={request} />;
-  else if (request) body = <Contacting request={request} onCancel={() => confirmCancel(request)} cancelling={cancel.isPending} />;
-  else if (lastSeen?.expiresAt && new Date(lastSeen.expiresAt) <= new Date() && lastSeen.status !== 'connected')
-    body = <Ended message="이번에는 연락 가능한 병원을 찾지 못했어요" />;
-  else if (lastSeen)
-    // 연결 뒤 사라진 요청은 예약 확정일 가능성이 크지만 /me 로는 알 수 없다
-    body = <EmptyView message="요청 상태가 바뀌었어요. 알림에서 확인해 주세요" actionLabel="알림 보기" onAction={() => router.replace('/alarm')} />;
+  else if (!request) body = noRequest;
+  else if (request.status === 'requested' || request.status === 'contacting')
+    body = <Contacting request={request} onCancel={() => confirmCancel(request)} cancelling={cancel.isPending} />;
+  else if (request.status === 'connected') body = <Connected request={request} />;
+  else if (!isRecent(request)) body = noRequest;
+  else if (request.status === 'expired') body = <Ended message="이번에는 연락 가능한 병원을 찾지 못했어요" />;
+  else if (request.status === 'cancelled') body = <Ended message="요청을 취소했어요" />;
+  else if (request.status === 'booked') body = <Booked request={request} />;
   else
-    // TODO(crisis): 요청이 status=crisis 로 만들어지면 /me 가 null 을 줘서 여기("진행 중인 진료 요청이 없어요")로 떨어진다.
-    //   위기 대응 화면은 명세 미정(판단-07)이라 팀 결정 전까지 보류. 정해지면 S6·S11 의 생성 응답 status 로 분기할 것
-    body = <EmptyView message="진행 중인 진료 요청이 없어요" actionLabel="진료 요청하기" onAction={() => router.replace('/care/request')} />;
+    // TODO(crisis): status=crisis 인 요청은 위기 대응 화면이 명세 미정(판단-07)이라 팀 결정 전까지 보류.
+    //   지금은 진행 중인 요청이 없는 것처럼 보여 준다
+    body = noRequest;
 
   return (
     <View className="flex-1 bg-app">

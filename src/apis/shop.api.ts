@@ -1,9 +1,7 @@
 /**
  * 마이룸 상점 API (.claude/rule/backend_api.md [myroom] GET /myroom/shop, POST /myroom/shop/purchase).
- * EXPO_PUBLIC_USE_MOCK_API 가 'false' 가 아니면 mock(src/mocks/shop.ts)을 쓴다.
  */
 import { apiRequest } from '@/apis/client';
-import { mockShopApi } from '@/mocks/shop';
 
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter' | 'common';
 export type ItemCategory = 'furniture' | 'background' | 'snack' | 'care';
@@ -59,11 +57,11 @@ export interface ShopApi {
   purchase: (request: PurchaseRequest) => Promise<PurchaseResponse>;
 }
 
-const realShopApi: ShopApi = {
+export const shopApi: ShopApi = {
   getShop: () => apiRequest<ShopResponse>('/myroom/shop'),
   purchase: (request) => apiRequest<PurchaseResponse>('/myroom/shop/purchase', { method: 'POST', body: request }),
 };
 
-const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
-
-export const shopApi: ShopApi = USE_MOCK ? mockShopApi : realShopApi;
+/** 구매 수량 범위 (PurchaseCreateDTO.quantity) */
+export const PURCHASE_QUANTITY_MIN = 1;
+export const PURCHASE_QUANTITY_MAX = 99;

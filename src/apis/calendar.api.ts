@@ -1,5 +1,5 @@
 /**
- * 개인 일정 API (S13). 새 화면용이라 mock 없이 실제 API만 쓴다.
+ * 개인 일정 API (S13).
  * - 수정은 PUT 이지만 보낸 값만 바뀐다 (null 을 보내면 지움)
  * - 병원 일정(정기 상담·진료 예약·검사)은 editable=false 라 고칠 수 없다
  */
@@ -17,6 +17,49 @@ export interface CalendarSchedule {
   editable: boolean;
 }
 
+export type MoodLevel = 'good' | 'neutral' | 'bad';
+
+/** GET /calendar 의 하루 칸 */
+export interface CalendarDaySummary {
+  date: string;
+  moodScore: number | null;
+  moodLevel: MoodLevel | null;
+  hasDiary: boolean;
+  goalCompleted: number;
+  goalTotal: number;
+  hasHospitalVisit: boolean;
+  scheduleCount: number;
+}
+
+export interface CalendarMonth {
+  /** YYYY-MM */
+  month: string;
+  /** 서버 기준 오늘 YYYY-MM-DD */
+  today: string;
+  days: CalendarDaySummary[];
+}
+
+export interface CalendarGoal {
+  missionId: number;
+  name: string;
+  description: string | null;
+  rewardPoint: number;
+  targetCount: number;
+  progressCount: number;
+  completed: boolean;
+  completedAt: string | null;
+}
+
+/** GET /calendar/days/{day} */
+export interface CalendarDayDetail {
+  date: string;
+  isToday: boolean;
+  mood: { score: number; level: MoodLevel; tag: string | null } | null;
+  goals: { completed: number; total: number; items: CalendarGoal[] };
+  diary: { diaryId: number; preview: string; updatedAt: string | null } | null;
+  schedules: CalendarSchedule[];
+}
+
 export interface ScheduleInput {
   /** 필수, 100자 */
   title: string;
@@ -32,7 +75,8 @@ export const SCHEDULE_MEMO_MAX = 255;
 
 export const calendarApi = {
   /** 하루 일정 (S9 예약 시각 찾기에도 사용) */
-  getDay: (day: string) => apiRequest<{ date: string; schedules: CalendarSchedule[] }>(`/calendar/days/${day}`),
+  getMonth: (month: string) => apiRequest<CalendarMonth>('/calendar', { query: { month } }),
+  getDay: (day: string) => apiRequest<CalendarDayDetail>(`/calendar/days/${day}`),
   create: (input: ScheduleInput) => apiRequest<CalendarSchedule>('/calendar/schedules', { method: 'POST', body: input }),
   update: (id: number, input: ScheduleInput) =>
     apiRequest<CalendarSchedule>(`/calendar/schedules/${id}`, { method: 'PUT', body: input }),

@@ -1,10 +1,11 @@
 /**
  * 일일목표 API (.claude/rule/backend_api.md [care-tasks] GET /care-tasks/today).
  * 완료 처리는 서버가 각 기능(접속·상담·마음 기록·일기·놀아주기)에서 자동으로 하므로 조회만 있다.
- * EXPO_PUBLIC_USE_MOCK_API 가 'false' 가 아니면 mock(src/mocks/careTask.ts)을 쓴다.
  */
 import { apiRequest } from '@/apis/client';
-import { mockCareTaskApi } from '@/mocks/careTask';
+
+/** 서버가 id 로 자동 완료하는 미션 (backapp app/enums/mission_enum.py) */
+export const MISSION_ID = { login: 1, chat: 2, emotion: 3, diary: 4, play: 5 } as const;
 
 export type MissionCategory = 'body' | 'habit' | 'mind';
 
@@ -39,10 +40,6 @@ export interface CareTaskApi {
   getToday: () => Promise<TodayCareTask>;
 }
 
-const realCareTaskApi: CareTaskApi = {
+export const careTaskApi: CareTaskApi = {
   getToday: () => apiRequest<TodayCareTask>('/care-tasks/today'),
 };
-
-const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
-
-export const careTaskApi: CareTaskApi = USE_MOCK ? mockCareTaskApi : realCareTaskApi;

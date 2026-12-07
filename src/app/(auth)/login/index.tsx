@@ -6,7 +6,7 @@ import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import MascotImage from '@/components/auth/MascotImage';
 import SocialLoginButtons, { type SocialProvider } from '@/components/auth/SocialLoginButtons';
 import { useSocialLogin } from '@/hooks/useSocialLogin';
-import { MASCOT_SOURCE } from '@/mocks/auth';
+import { MASCOT_SOURCE } from '@/constants/auth';
 import { colors } from '@/theme';
 
 // 화면-02 로그인(소셜)

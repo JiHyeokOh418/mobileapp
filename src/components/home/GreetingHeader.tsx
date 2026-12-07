@@ -5,7 +5,8 @@ import { Pressable, Text, View } from 'react-native';
 import { colors } from '@/theme';
 
 interface GreetingHeaderProps {
-  nickname: string;
+  /** 모르면(불러오는 중·미설정) null */
+  nickname: string | null;
   hasUnreadNotification: boolean;
   onPressProfile?: () => void;
   onPressNotification?: () => void;
@@ -56,7 +57,7 @@ export default function GreetingHeader({
       </Pressable>
       <View className="ml-3 flex-1">
         <Text className="font-noto-bold text-20 text-ink" numberOfLines={1}>
-          안녕하세요, {nickname}님
+          {nickname ? `안녕하세요, ${nickname}님` : '안녕하세요'}
         </Text>
         <Text className="mt-0.5 font-noto text-12 text-ink-sub">오늘도 와줘서 반가워요</Text>
       </View>
