@@ -6,7 +6,7 @@ export interface DiaryDTO {
     diaryDate: string; // "YYYY-MM-DD"
     content: string;
     createdAt: string;
-    updatedAt: string | null; // 일기는 수정할 수 없어 항상 null
+    updatedAt: string | null; // 한 번도 수정하지 않았으면 null
 }
 
 export interface DiaryPageDTO {

@@ -124,6 +124,14 @@ export const mockCreateDiary = (dto: DiaryCreateRequestDTO): DiaryCreateResponse
     }
 }
 
+export const mockUpdateDiary = (diaryId: number, content: string): DiaryItemDTO => {
+    const list = ensureDiaries()
+    const index = list.findIndex((diary) => diary.diaryId === diaryId)
+    if (index < 0) throw new ApiError(404, "일기를 찾을 수 없습니다.")
+    list[index] = { ...list[index], content, updatedAt: new Date().toISOString() }
+    return list[index]
+}
+
 // ---- 마음 기록 (마음 날씨 + 키워드) ----
 
 export const mockMoodRecord = (day: string): MoodRecordDetailDTO => ({ record: records.get(day) ?? null, doneMissions: [] })

@@ -8,7 +8,7 @@ import { ApiError } from "@/lib/api";
 
 const MAX_LENGTH = 5000
 
-// 일기 작성 (작성 완료만 있다. 일기는 분석에 쓰는 기록이라 저장한 뒤에는 고치거나 지울 수 없다)
+// 일기 작성 (저장한 일기는 상세 화면에서 고친다)
 export default function DiaryWrite({ date, children }: { date: string, children?: ReactNode }) {
 
     const queryClient = useQueryClient()

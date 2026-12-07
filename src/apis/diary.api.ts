@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api"
-import { mockCreateDiary, mockDiaries, mockDiary, mockDiaryHome } from "@/constants/diary.mock"
+import { mockCreateDiary, mockDiaries, mockDiary, mockDiaryHome, mockUpdateDiary } from "@/constants/diary.mock"
 import { withDevMock } from "@/constants/withDevMock"
 import {
     DiaryCreateRequestDTO,
@@ -37,4 +37,11 @@ export const createDiaryApi = (dto: DiaryCreateRequestDTO) =>
         () => mockCreateDiary(dto)
     )
 
-// 분석에 쓰는 기록이라 일기 수정·삭제 API는 만들지 않는다
+// 일기 수정 (내용만 바뀐다)
+export const updateDiaryApi = (diaryId: number, content: string) =>
+    withDevMock(
+        () => apiFetch<DiaryDTO>(`/diaries/${diaryId}`, { method: "PATCH", body: JSON.stringify({ content }) }),
+        () => mockUpdateDiary(diaryId, content)
+    )
+
+// 일기 삭제 API는 만들지 않는다

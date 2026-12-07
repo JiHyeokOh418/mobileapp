@@ -8,7 +8,7 @@ import Loading from "@/components/common/Loading";
 import SproutCharacter from "@/components/common/SproutCharacter";
 import DiaryCard from "@/components/diary/DiaryCard";
 import BottomNav from "@/components/common/BottomNav";
-import DiaryHeader,{ ROUND_BUTTON_CLASS } from "@/components/diary/DiaryHeader";
+import DiaryHeader from "@/components/diary/DiaryHeader";
 import DiaryScreen from "@/components/diary/DiaryScreen";
 import WeekRecord from "@/components/diary/WeekRecord";
 
@@ -34,24 +34,12 @@ export default function DiaryHomeScreen() {
     })
     const recentDiaries = recent?.items ?? []
 
-    // 하루 1개라서 오늘 일기가 이미 있으면 그 일기를 보여준다 (수정 불가)
+    // 하루 1개라서 오늘 일기가 이미 있으면 그 일기를 보여준다 (거기서 수정할 수 있다)
     const writeHref: Href = home?.todayDiaryId ? `/diaries/${home.todayDiaryId}` : "/diaries/new"
 
     return (
         <DiaryScreen footer={<BottomNav active="record" />}>
-            <DiaryHeader
-                title="마음 일기"
-                backHref="/"
-                action={
-                    <Pressable
-                        accessibilityLabel="전체 일기 보기"
-                        className={ROUND_BUTTON_CLASS}
-                        onPress={() => router.push("/diaries/all")}
-                    >
-                        <Ionicons name="chevron-forward" size={20} color="#2f66e8" />
-                    </Pressable>
-                }
-            />
+            <DiaryHeader title="마음 일기" backHref="/" />
 
             {/* 쓰기 버튼은 조회 결과와 상관없이 항상 맨 위에서 누를 수 있다 */}
             <View className="gap-4 rounded-3xl border border-slate-200 bg-white p-5">
