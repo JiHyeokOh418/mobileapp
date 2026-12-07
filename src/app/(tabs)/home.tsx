@@ -10,6 +10,7 @@ import PointSummary from '@/components/home/PointSummary';
 import WeekCard, { type WeekDay } from '@/components/home/WeekCard';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
+import { usePendingFollowup } from '@/hooks/useCareRequest';
 import { TODAY_CARE_TASK_QUERY_KEY, useTodayCareTasks } from '@/hooks/useCareTask';
 import { useCharacter } from '@/hooks/useCharacter';
 import { ME_QUERY_KEY, useMe } from '@/hooks/useMe';
@@ -58,6 +59,8 @@ export default function Home() {
   const summary = useMypageSummary().data;
   const unreadCount = useNotifications().data?.pages[0]?.unreadCount ?? 0;
   const weekDays = useWeekDays();
+  // 진료가 끝나고 선택(S10)이 남은 예약이 있으면 시트를 띄운다
+  usePendingFollowup();
 
   // 탭 화면은 다른 화면에 다녀와도 다시 마운트되지 않고 캐시(5분)도 남아 있어서,
   // 상담·마음 기록·일기 등에서 미션을 달성하고 돌아와도 예전 값이 보인다.

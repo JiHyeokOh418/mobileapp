@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
 
 import { careRequestApi, type CareRequest, type CareRequestStatus } from '@/apis/careRequest.api';
 import { ApiError } from '@/apis/client';
 import { PROFILE_QUERY_KEY } from '@/hooks/useMypage';
 import { NOTIFICATIONS_QUERY_KEY } from '@/hooks/useNotifications';
+import useAuthStore from '@/stores/useAuthStore';
 
 export const MY_CARE_REQUEST_QUERY_KEY = ['care-requests', 'me'] as const;
 export const LATEST_CARE_REQUEST_QUERY_KEY = ['care-requests', 'me', 'latest'] as const;
@@ -97,8 +100,50 @@ export function useRegisterDoctor() {
   return useMutation({
     mutationFn: ({ appointmentId, choice }: { appointmentId: number; choice: 'register' | 'once' }) =>
       careRequestApi.register(appointmentId, choice),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ['care-requests', 'appointments'] });
+    },
   });
+}
+
+/** 이미 진료 후 선택을 한 예약 (409 중 '이미 선택한 예약입니다.') */
+export const isAlreadyChosen = (error: unknown) =>
+  error instanceof ApiError && error.status === 409 && error.detail.includes('이미 선택');
+
+/** 이번 앱 실행 중 이미 띄운 예약 (같은 예약으로 다시 띄우지 않는다) */
+const shownFollowups = new Set<number>();
+
+/**
+ * 진료 후 선택(S10) 시트 띄우기: 이 훅을 쓰는 화면(홈)이 보일 때와 앱이 다시 활성화될 때
+ * GET /care-requests/appointments/pending-followup 을 확인하고, 있으면 /care/after/{id} 를 띄운다.
+ * 로그인 전·가입(필수 동의) 중에는 부르지 않는다.
+ */
+export function usePendingFollowup() {
+  const check = useCallback(() => {
+    const { isLoggedIn, needsConsent } = useAuthStore.getState();
+    if (!isLoggedIn || needsConsent) return;
+    careRequestApi
+      .pendingFollowup()
+      .then((a) => {
+        if (!a || shownFollowups.has(a.appointmentId)) return;
+        shownFollowups.add(a.appointmentId);
+        router.push({
+          pathname: '/care/after/[id]',
+          params: { id: a.appointmentId, doctor: `${a.doctor.name} 선생님`, hospital: a.hospital.name },
+        });
+      })
+      .catch((error: unknown) => console.warn('[usePendingFollowup] check failed', error));
+  }, []);
+
+  useFocusEffect(check);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    return () => sub.remove();
+  }, [check]);
 }
 
 /** 환자용 예약 상세 (S9). 404 는 다시 시도하지 않는다 */

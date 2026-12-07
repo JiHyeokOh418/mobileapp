@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '@/apis/client';
 import { PrimaryButton } from '@/components/common/Buttons';
 import { CheckCircle } from '@/components/common/Chip';
-import { useRegisterDoctor } from '@/hooks/useCareRequest';
+import { isAlreadyChosen, useRegisterDoctor } from '@/hooks/useCareRequest';
 import { cn } from '@/lib/utils';
 
 const OPTIONS = [
@@ -24,7 +24,7 @@ function errorMessage(error: unknown) {
 /**
  * 화면-28 진료 후 선택 (S10) — 뒤 화면 위에 뜨는 바텀시트 (care/_layout 에서 transparentModal)
  * id = 예약(appointment) id. params.doctor·hospital 이 오면 부제로 보여 준다.
- * TODO: '진료 완료 후 앱을 열었을 때' 띄우려면 선택이 남은 예약을 알려 주는 API 가 필요하다
+ * 홈이 보이거나 앱이 다시 열릴 때 usePendingFollowup 이 선택이 남은 예약으로 띄운다.
  */
 export default function AfterVisit() {
   const insets = useSafeAreaInsets();
@@ -41,7 +41,13 @@ export default function AfterVisit() {
   const submit = () =>
     register.mutate(
       { appointmentId: Number(id), choice },
-      { onSuccess: () => (choice === 'register' ? router.replace('/my-doctor') : close()) },
+      {
+        onSuccess: () => (choice === 'register' ? router.replace('/my-doctor') : close()),
+        // 이미 고른 예약이면 조용히 닫는다
+        onError: (error) => {
+          if (isAlreadyChosen(error)) close();
+        },
+      },
     );
 
   const subtitle = [doctor, hospital].filter(Boolean).join(' · ');
@@ -86,7 +92,7 @@ export default function AfterVisit() {
           })}
         </View>
 
-        {register.isError ? <Text className="mt-3 font-noto text-13 text-danger">{errorMessage(register.error)}</Text> : null}
+        {register.isError && !isAlreadyChosen(register.error) ? <Text className="mt-3 font-noto text-13 text-danger">{errorMessage(register.error)}</Text> : null}
         <PrimaryButton label="선택 완료" onPress={submit} loading={register.isPending} className="mt-4" />
         <Text className="mt-3 text-center font-noto text-12 text-ink-muted">나중에 내 담당 의사 화면에서 바꿀 수 있어요</Text>
       </Animated.View>
