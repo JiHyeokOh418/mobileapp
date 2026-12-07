@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useEffect, useRef } from 'react';
 
 import { careRequestApi, type CareRequest, type CareRequestStatus } from '@/apis/careRequest.api';
+import { ApiError } from '@/apis/client';
 import { PROFILE_QUERY_KEY } from '@/hooks/useMypage';
 import { NOTIFICATIONS_QUERY_KEY } from '@/hooks/useNotifications';
 
@@ -97,5 +98,15 @@ export function useRegisterDoctor() {
     mutationFn: ({ appointmentId, choice }: { appointmentId: number; choice: 'register' | 'once' }) =>
       careRequestApi.register(appointmentId, choice),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY }),
+  });
+}
+
+/** 환자용 예약 상세 (S9). 404 는 다시 시도하지 않는다 */
+export function useCareAppointment(appointmentId: number) {
+  return useQuery({
+    queryKey: ['care-requests', 'appointments', appointmentId],
+    queryFn: () => careRequestApi.appointment(appointmentId),
+    enabled: Number.isFinite(appointmentId),
+    retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
   });
 }
