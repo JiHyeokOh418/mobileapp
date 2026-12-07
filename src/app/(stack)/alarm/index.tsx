@@ -1,134 +1,167 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { Fragment, useMemo } from 'react';
+import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import RoundIconButton from '@/components/layout/RoundIconButton';
-import ScreenContainer from '@/components/layout/ScreenContainer';
-import CategoryChips from '@/components/notification/CategoryChips';
-import NotificationRow from '@/components/notification/NotificationRow';
-import {
-  groupNotifications,
-  matchesCategory,
-  NOTIFICATION_CATEGORIES,
-  NOTIFICATION_KEEP_DAYS,
-  type NotificationCategory,
-} from '@/components/notification/notificationView';
-import { useNotifications, useOpenNotification, useReadAllNotificationsMutation } from '@/hooks/useNotifications';
+import type { AppNotification, NotificationType } from '@/apis/notification.api';
+import { TextButton } from '@/components/common/Buttons';
+import { Card, IconTile, type IconName } from '@/components/common/ListRow';
+import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
+import TitleBar from '@/components/layout/TitleBar';
+import { useNotifications, useReadAllNotifications, useReadNotification } from '@/hooks/useNotifications';
+import { goBack } from '@/lib/navigation';
+import { isSameDay, formatMeridiemTime } from '@/lib/time';
 import { cn } from '@/lib/utils';
-import { colors } from '@/theme';
+import { colors, layout } from '@/theme';
 
-// 화면-18 알림 목록
-export default function AlarmScreen() {
-  const notificationsQuery = useNotifications();
-  const readAllMutation = useReadAllNotificationsMutation();
-  const openNotification = useOpenNotification();
-  const [category, setCategory] = useState<NotificationCategory>('all');
+const ICONS: Record<NotificationType, IconName> = {
+  schedule: 'calendar-outline',
+  notice: 'megaphone-outline',
+  request: 'medkit-outline',
+  appointment: 'calendar-number-outline',
+  chat: 'chatbubble-outline',
+  system: 'notifications-outline',
+};
 
-  // 홈 팝오버에서 본 캐시가 남아 있어도, 화면에 들어올 때마다 새 알림을 다시 불러온다
-  const { refetch } = notificationsQuery;
-  useFocusEffect(
-    useCallback(() => {
-      void refetch();
-    }, [refetch]),
+/** 누르면 갈 곳 (대상 id 가 없는 진료 알림은 연락 대기 화면으로) */
+function targetOf(n: AppNotification): Href | null {
+  switch (n.notificationType) {
+    case 'appointment':
+      return n.appointmentId ? { pathname: '/care/confirm/[id]', params: { id: n.appointmentId } } : '/care/waiting';
+    case 'chat':
+      return n.requestId ? { pathname: '/care/chat/[id]', params: { id: n.requestId } } : '/care/waiting';
+    case 'request':
+      return '/care/waiting';
+    case 'schedule':
+      return '/record/calendar';
+    default:
+      return null;
+  }
+}
+
+const yesterday = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d;
+};
+
+function groupLabel(iso: string) {
+  if (isSameDay(iso, new Date())) return '오늘';
+  if (isSameDay(iso, yesterday())) return '어제';
+  return '이전';
+}
+
+function timeLabel(iso: string) {
+  const d = new Date(iso);
+  return groupLabel(iso) === '이전' ? `${d.getMonth() + 1}월 ${d.getDate()}일` : formatMeridiemTime(iso);
+}
+
+function NotificationRow({ item, onPress }: { item: AppNotification; onPress: () => void }) {
+  const unread = item.readAt == null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${unread ? '안 읽은 알림, ' : ''}${item.title}, ${item.content ?? ''}`}
+      onPress={onPress}
+      className={cn('flex-row gap-3 px-4 py-3.5 active:opacity-70', unread && 'bg-selected/60')}
+    >
+      {unread && <View className="absolute left-4 top-3 z-10 h-2 w-2 rounded-full bg-noti-dot" />}
+      <View className={unread ? undefined : 'opacity-70'}>
+        <IconTile icon={ICONS[item.notificationType] ?? 'notifications-outline'} />
+      </View>
+      <View className="flex-1">
+        <View className="flex-row items-center gap-2">
+          <Text className={cn('flex-1 font-noto-medium text-15', unread ? 'text-ink' : 'text-ink-sub')} numberOfLines={1}>
+            {item.title}
+          </Text>
+          <Text className="font-noto text-12 text-ink-muted">{timeLabel(item.createdAt)}</Text>
+        </View>
+        {item.content ? (
+          <Text className="mt-0.5 font-noto text-12 text-ink-muted" numberOfLines={1}>
+            {item.content}
+          </Text>
+        ) : null}
+        {item.schedule ? (
+          <View className="mt-1.5 self-start rounded-full bg-today px-2.5 py-1">
+            <Text className="font-noto text-11 text-ink-sub">
+              {item.schedule.title} · {`${new Date(item.schedule.startAt).getMonth() + 1}월 ${new Date(item.schedule.startAt).getDate()}일 ${formatMeridiemTime(item.schedule.startAt)}`}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
   );
+}
 
-  const items = useMemo(() => notificationsQuery.data?.items ?? [], [notificationsQuery.data]);
-  const sections = useMemo(
-    () => groupNotifications(items.filter((item) => matchesCategory(item, category))),
-    [items, category],
-  );
-  const unreadIds = items.filter((item) => item.readAt === null).map((item) => item.notificationId);
-  const canReadAll = unreadIds.length > 0 && !readAllMutation.isPending;
+// 화면-18 알림 목록 (S5)
+export default function Notifications() {
+  const insets = useSafeAreaInsets();
+  const query = useNotifications();
+  const read = useReadNotification();
+  const readAll = useReadAllNotifications();
+  const unreadCount = query.data?.pages[0]?.unreadCount ?? 0;
 
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/home');
+  const groups = useMemo(() => {
+    const out: { label: string; items: AppNotification[] }[] = [];
+    for (const n of query.data?.pages.flatMap((p) => p.items) ?? []) {
+      const label = groupLabel(n.createdAt);
+      const last = out[out.length - 1];
+      if (last?.label === label) last.items.push(n);
+      else out.push({ label, items: [n] });
+    }
+    return out;
+  }, [query.data]);
+
+  const open = (n: AppNotification) => {
+    if (n.readAt == null) read.mutate(n.notificationId);
+    const target = targetOf(n);
+    if (target) router.push(target);
   };
 
-  const categoryLabel = NOTIFICATION_CATEGORIES.find((c) => c.id === category)?.label ?? '';
-
   return (
-    <ScreenContainer>
-      <View className="h-12 flex-row items-center justify-between">
-        {/* 제목은 좌우 버튼 폭과 상관없이 화면 가운데 */}
-        <Text
-          className="absolute inset-x-0 text-center font-noto-bold text-18 text-ink"
-          accessibilityRole="header"
-          pointerEvents="none"
-        >
-          알림
-        </Text>
-        <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={goBack} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="모두 읽음"
-          accessibilityState={{ disabled: !canReadAll }}
-          disabled={!canReadAll}
-          onPress={() => readAllMutation.mutate(unreadIds)}
-          hitSlop={8}
-          className="active:opacity-60"
-        >
-          <Text className={cn('font-noto text-13', canReadAll ? 'text-ink-sub' : 'text-ink-faint')} numberOfLines={1}>
-            모두 읽음
-          </Text>
-        </Pressable>
+    <View className="flex-1 bg-app">
+      <View className="px-4" style={{ paddingTop: insets.top + layout.screenPaddingTop }}>
+        <TitleBar
+          title="알림"
+          onPressBack={() => goBack('/home')}
+          right={
+            <TextButton
+              label="모두 읽음"
+              onPress={() => readAll.mutate()}
+              disabled={unreadCount === 0 || readAll.isPending}
+            />
+          }
+        />
       </View>
-
-      <View className="mt-4">
-        <CategoryChips value={category} onChange={setCategory} />
-      </View>
-
-      {readAllMutation.isError && (
-        <Text className="mt-3 font-noto text-13 text-danger" accessibilityLiveRegion="polite">
-          일부 알림을 읽음 처리하지 못했어요. 다시 시도해 주세요.
-        </Text>
-      )}
-
-      {notificationsQuery.isPending ? (
-        <View className="h-40 items-center justify-center">
-          <ActivityIndicator color={colors.primary} />
-        </View>
-      ) : notificationsQuery.isError ? (
-        <View className="h-40 items-center justify-center gap-3">
-          <Text className="font-noto text-14 text-ink-sub">알림을 불러오지 못했어요</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void notificationsQuery.refetch()}
-            className="h-9 justify-center rounded-full border border-divider bg-surface px-4 active:opacity-70"
-          >
-            <Text className="font-noto-bold text-13 text-accent-blue">다시 시도</Text>
-          </Pressable>
-        </View>
-      ) : sections.length === 0 ? (
-        <View className="h-40 items-center justify-center">
-          <Text className="font-noto text-14 text-ink-sub">
-            {category === 'all' ? '아직 알림이 없어요' : `아직 ${categoryLabel} 알림이 없어요`}
-          </Text>
-        </View>
+      {query.isPending ? (
+        <LoadingView />
+      ) : query.isError ? (
+        <ErrorView onRetry={() => query.refetch()} />
       ) : (
-        sections.map((section) => (
-          <View key={section.title} className="mt-6">
-            <Text className="mb-2.5 font-noto-bold text-15 text-ink" accessibilityRole="header">
-              {section.title}
-            </Text>
-            <View className="overflow-hidden rounded-card-lg bg-surface">
-              {section.items.map((item, index) => (
-                <NotificationRow
-                  key={item.notificationId}
-                  notification={item}
-                  onPress={openNotification}
-                  showDivider={index > 0}
-                />
-              ))}
+        <FlatList
+          data={groups}
+          keyExtractor={(g) => g.label}
+          contentContainerClassName="grow px-4"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+          renderItem={({ item: group }) => (
+            <View>
+              <Text className="mb-2 mt-4 font-noto text-12 text-ink-muted">{group.label}</Text>
+              <Card className="overflow-hidden">
+                {group.items.map((n, i) => (
+                  <Fragment key={n.notificationId}>
+                    {i > 0 && <View className="mx-4 h-px bg-line" />}
+                    <NotificationRow item={n} onPress={() => open(n)} />
+                  </Fragment>
+                ))}
+              </Card>
             </View>
-          </View>
-        ))
+          )}
+          ListEmptyComponent={<EmptyView message="새 알림이 없어요" />}
+          onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && query.fetchNextPage()}
+          onEndReachedThreshold={0.4}
+          ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator className="py-4" color={colors.primary} /> : undefined}
+        />
       )}
-
-      <View className="min-h-6 flex-1" />
-      <Text className="mt-6 text-center font-noto text-12 text-ink-faint">
-        {NOTIFICATION_KEEP_DAYS}일이 지난 알림은 자동으로 정리돼요
-      </Text>
-    </ScreenContainer>
+    </View>
   );
 }

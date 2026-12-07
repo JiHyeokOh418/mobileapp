@@ -1,7 +1,12 @@
 import { Fragment } from 'react';
 import { Text, View } from 'react-native';
 
-import type { CounselStat } from '@/mocks/counsel';
+
+export interface CounselStat {
+  key: string;
+  value: string;
+  label: string;
+}
 
 interface CounselStatsCardProps {
   stats: CounselStat[];

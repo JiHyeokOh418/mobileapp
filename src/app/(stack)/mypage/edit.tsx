@@ -1,21 +1,21 @@
-import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Image, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { MyProfile, MyProfileUpdate, UserGender } from '@/apis/mypage.api';
+import type { MyProfile } from '@/apis/mypage.api';
+import { ErrorView, LoadingView } from '@/components/common/StateView';
 import CenterTitleBar from '@/components/layout/CenterTitleBar';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import LoadState from '@/components/mypage/LoadState';
-import { fromDotDate, GENDER_LABEL, toDotDate, toSaveErrorMessage } from '@/components/mypage/myPageView';
-import { useMyProfile, useUpdateProfileMutation } from '@/hooks/useMypage';
+import { MYPAGE_IMAGES, NICKNAME_MAX, type Gender } from '@/constants/mypage';
+import { useProfile, useUpdateProfile } from '@/hooks/useMypage';
+import { goBack } from '@/lib/navigation';
+import { parseBirth } from '@/lib/time';
 import { cn } from '@/lib/utils';
-import { MYPAGE_IMAGES, NICKNAME_MAX } from '@/mocks/mypage';
 import { colors } from '@/theme';
 
-const GENDERS: { id: UserGender; label: string }[] = [
-  { id: 'female', label: GENDER_LABEL.female },
-  { id: 'male', label: GENDER_LABEL.male },
+const GENDERS: { id: Gender; label: string }[] = [
+  { id: 'female', label: '여성' },
+  { id: 'male', label: '남성' },
 ];
 
 function Field({ label, hint, children, className }: { label: string; hint?: string; children: ReactNode; className?: string }) {
@@ -30,65 +30,49 @@ function Field({ label, hint, children, className }: { label: string; hint?: str
 
 const INPUT = 'flex-1 font-noto text-16 text-ink';
 
-const goBack = () => {
-  if (router.canGoBack()) router.back();
-  else router.replace('/mypage/profile');
-};
+const close = () => goBack('/mypage/profile');
 
-// 03 내 정보 수정
-export default function EditProfile() {
-  const profileQuery = useMyProfile();
-  const profile = profileQuery.data;
-
+// 03 내 정보 수정 (GET·PATCH /mypage/profile)
+export default function EditProfileScreen() {
+  const profile = useProfile();
+  if (profile.isSuccess) return <EditProfile profile={profile.data} />;
   return (
     <ScreenContainer className="bg-surface">
-      <CenterTitleBar title="내 정보 수정" left={{ icon: 'chevron-back', accessibilityLabel: '뒤로가기', onPress: goBack }} />
-      {profile ? (
-        <EditForm profile={profile} />
-      ) : (
-        <LoadState
-          isError={profileQuery.isError}
-          errorText="내 정보를 불러오지 못했어요"
-          onRetry={() => void profileQuery.refetch()}
-          className="mt-7"
-        />
-      )}
+      <CenterTitleBar title="내 정보 수정" left={{ icon: 'chevron-back', accessibilityLabel: '뒤로가기', onPress: close }} />
+      {profile.isPending ? <LoadingView /> : <ErrorView onRetry={() => profile.refetch()} />}
     </ScreenContainer>
   );
 }
 
-/** 불러온 내 정보를 처음 값으로 쓰는 입력 폼. 저장할 때는 바뀐 값만 보낸다 */
-function EditForm({ profile }: { profile: MyProfile }) {
+function EditProfile({ profile }: { profile: MyProfile }) {
   const insets = useSafeAreaInsets();
-  const updateMutation = useUpdateProfileMutation();
-
-  const initialBirth = toDotDate(profile.birthDate);
+  const update = useUpdateProfile();
   const [nickname, setNickname] = useState(profile.nickname ?? '');
   const [name, setName] = useState(profile.name ?? '');
-  const [birth, setBirth] = useState(initialBirth);
-  const [gender, setGender] = useState<UserGender | null>(profile.gender);
+  const [birth, setBirth] = useState(profile.birthDate?.replaceAll('-', '.') ?? '');
+  const [gender, setGender] = useState<Gender | null>(profile.gender);
 
-  const birthIso = birth.trim() ? fromDotDate(birth) : null;
-  const birthInvalid = birth.trim() !== '' && birthIso === null;
-  const canSave = nickname.trim().length >= 2 && !birthInvalid && !updateMutation.isPending;
+  const birthDate = birth.trim() ? parseBirth(birth) : null;
+  const birthInvalid = birth.trim() !== '' && birthDate === null;
+  const canSave = nickname.trim().length >= 2 && !birthInvalid && !update.isPending;
 
   const onSave = () => {
-    const request: MyProfileUpdate = {};
-    if (nickname.trim() !== (profile.nickname ?? '')) request.nickname = nickname.trim();
-    // 이름·생년월일은 서버가 비우기를 지원하지 않아서, 빈 값이면 보내지 않는다
-    if (name.trim() && name.trim() !== (profile.name ?? '')) request.name = name.trim();
-    if (birthIso && birthIso !== profile.birthDate) request.birthDate = birthIso;
-    if (gender && gender !== profile.gender) request.gender = gender;
-
-    if (Object.keys(request).length === 0) {
-      goBack();
-      return;
-    }
-    updateMutation.mutate(request, { onSuccess: goBack });
+    if (!canSave) return;
+    update.mutate(
+      {
+        nickname: nickname.trim(),
+        ...(name.trim() ? { name: name.trim() } : {}),
+        ...(gender ? { gender } : {}),
+        ...(birthDate ? { birthDate } : {}),
+      },
+      { onSuccess: close, onError: () => Alert.alert('저장하지 못했어요', '잠시 후 다시 시도해 주세요.') },
+    );
   };
 
   return (
-    <>
+    <ScreenContainer className="bg-surface">
+      <CenterTitleBar title="내 정보 수정" left={{ icon: 'chevron-back', accessibilityLabel: '뒤로가기', onPress: close }} />
+
       <View className="mt-7 items-center">
         <View className="h-[88px] w-[88px] items-center justify-center rounded-full border border-primary bg-selected">
           <Image
@@ -114,7 +98,7 @@ function EditForm({ profile }: { profile: MyProfile }) {
       </Field>
 
       <Field label="이름" className="mt-6">
-        <TextInput value={name} onChangeText={setName} maxLength={50} accessibilityLabel="이름" className={INPUT} />
+        <TextInput value={name} onChangeText={setName} accessibilityLabel="이름" className={INPUT} />
       </Field>
 
       <Field label="이메일" hint="이메일은 바꿀 수 없어요" className="mt-[22px]">
@@ -126,12 +110,8 @@ function EditForm({ profile }: { profile: MyProfile }) {
         />
       </Field>
 
-      <Field
-        label="생년월일"
-        hint={birthInvalid ? 'YYYY.MM.DD 형식으로 입력해 주세요' : undefined}
-        className="mt-[22px]"
-      >
-        {/* TODO: 날짜 선택기 여부는 팀 결정 후 — 지금은 YYYY.MM.DD 직접 입력 */}
+      <Field label="생년월일" hint={birthInvalid ? 'YYYY.MM.DD 형식으로 적어 주세요' : undefined} className="mt-[22px]">
+        {/* TODO(팀 확인): 날짜 선택기 여부는 팀 결정 후 — 지금은 YYYY.MM.DD 직접 입력 */}
         <TextInput
           value={birth}
           onChangeText={setBirth}
@@ -169,22 +149,16 @@ function EditForm({ profile }: { profile: MyProfile }) {
 
       <View className="min-h-8 flex-1" />
 
-      {updateMutation.isError && (
-        <Text className="mb-3 text-center font-noto text-13 text-danger" accessibilityLiveRegion="polite">
-          {toSaveErrorMessage(updateMutation.error)}
-        </Text>
-      )}
-
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: !canSave, busy: updateMutation.isPending }}
+        accessibilityState={{ disabled: !canSave }}
         disabled={!canSave}
         onPress={onSave}
         className={cn('h-12 items-center justify-center rounded-card bg-primary active:opacity-80', !canSave && 'opacity-40')}
         style={{ marginBottom: insets.bottom }}
       >
-        <Text className="font-noto-bold text-14 text-on-primary">{updateMutation.isPending ? '저장 중…' : '저장하기'}</Text>
+        <Text className="font-noto-bold text-14 text-on-primary">저장하기</Text>
       </Pressable>
-    </>
+    </ScreenContainer>
   );
 }

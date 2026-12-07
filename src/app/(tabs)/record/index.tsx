@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
 import RecordMenuCard from '@/components/record/RecordMenuCard';
-import { recordMenus } from '@/mocks/record';
+import { recordMenus } from '@/constants/record';
 
 // 화면-08 기록 탭: 일기 / 캘린더 메뉴 카드
 export default function Record() {

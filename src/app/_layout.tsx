@@ -90,6 +90,8 @@ export default function RootLayout() {
                 <Stack.Screen name="(tabs)" options={{ title: "뒤로" }} />
                 {/* 약관 화면의 뒤로 가기는 로그아웃이라 iOS 스와이프 뒤로 가기를 막는다 (버튼·하드웨어 뒤로 가기는 화면에서 처리) */}
                 <Stack.Screen name="(auth)/signup/terms/index" options={{ gestureEnabled: false }} />
+                {/* 메뉴 위젯(S12)은 홈 위에 뜨는 바텀시트 */}
+                <Stack.Screen name="(stack)/menu/index" options={{ presentation: "transparentModal", animation: "fade" }} />
             </Stack>
             {!isSplashDone && <AppSplash tasks={BOOT_TASKS} onFinish={finishSplash} />}
         </ReactQueryProvider>

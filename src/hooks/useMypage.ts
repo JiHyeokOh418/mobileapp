@@ -1,70 +1,77 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { mypageApi, type MyProfile, type MyProfileUpdate, type MypageSummary, type UserSetting, type UserSettingUpdate } from '@/apis/mypage.api';
+import { clearSession, goToEntry } from '@/apis/client';
+import { mypageApi, type MySettings, type MypageSummary } from '@/apis/mypage.api';
 import { ME_QUERY_KEY } from '@/hooks/useMe';
 
+export const SETTINGS_QUERY_KEY = ['mypage', 'settings'] as const;
+export const PROFILE_QUERY_KEY = ['mypage', 'profile'] as const;
 export const MYPAGE_SUMMARY_QUERY_KEY = ['mypage', 'summary'] as const;
-export const MY_PROFILE_QUERY_KEY = ['mypage', 'profile'] as const;
 
-/** 마이페이지 메인 요약 (GET /mypage): 프로필 카드 + 설정 */
+/** 마이페이지 메인 (GET /mypage): 닉네임·함께한 날·설정 */
 export function useMypageSummary() {
   return useQuery({ queryKey: MYPAGE_SUMMARY_QUERY_KEY, queryFn: mypageApi.getSummary });
 }
 
-/** 내 정보 (GET /mypage/profile): 기본 정보 + 연결된 진료 + 공유 설정 */
-export function useMyProfile() {
-  return useQuery({ queryKey: MY_PROFILE_QUERY_KEY, queryFn: mypageApi.getProfile });
+export function useSettings() {
+  return useQuery({ queryKey: SETTINGS_QUERY_KEY, queryFn: mypageApi.getSettings });
 }
 
-/**
- * 내 정보 수정 (PATCH /mypage/profile, 보낸 값만 수정).
- * 응답으로 내 정보 캐시를 바로 바꾸고, 닉네임을 쓰는 마이페이지 메인·홈(내 정보)은 다시 불러온다.
- */
-export function useUpdateProfileMutation() {
+/** 토글 하나 바꾸기: 화면에 먼저 반영하고, 실패하면 되돌린다 */
+export function useUpdateSettings() {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationFn: (request: MyProfileUpdate) => mypageApi.updateProfile(request),
-    onSuccess: (result) => {
-      queryClient.setQueryData<MyProfile>(MY_PROFILE_QUERY_KEY, result);
+    mutationFn: mypageApi.updateSettings,
+    onMutate: async (patch: Partial<MySettings>) => {
+      await queryClient.cancelQueries({ queryKey: SETTINGS_QUERY_KEY });
+      const prev = queryClient.getQueryData<MySettings>(SETTINGS_QUERY_KEY);
+      if (prev) queryClient.setQueryData<MySettings>(SETTINGS_QUERY_KEY, { ...prev, ...patch });
+      // 마이페이지 메인 토글도 같은 값을 쓴다
+      const prevSummary = queryClient.getQueryData<MypageSummary>(MYPAGE_SUMMARY_QUERY_KEY);
+      if (prevSummary) {
+        queryClient.setQueryData<MypageSummary>(MYPAGE_SUMMARY_QUERY_KEY, {
+          ...prevSummary,
+          setting: { ...prevSummary.setting, ...patch },
+        });
+      }
+      return { prev, prevSummary };
+    },
+    onError: (_e, _patch, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(SETTINGS_QUERY_KEY, ctx.prev);
+      if (ctx?.prevSummary) queryClient.setQueryData(MYPAGE_SUMMARY_QUERY_KEY, ctx.prevSummary);
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(SETTINGS_QUERY_KEY, data);
+      void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: MYPAGE_SUMMARY_QUERY_KEY });
+    },
+  });
+}
+
+export function useProfile() {
+  return useQuery({ queryKey: PROFILE_QUERY_KEY, queryFn: mypageApi.getProfile });
+}
+
+/** 내 정보 수정: 성공하면 프로필·마이페이지·홈 이름을 다시 불러온다 */
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: mypageApi.updateProfile,
+    onSuccess: (data) => {
+      queryClient.setQueryData(PROFILE_QUERY_KEY, data);
       void queryClient.invalidateQueries({ queryKey: MYPAGE_SUMMARY_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
     },
   });
 }
 
-/**
- * 설정 수정 (PATCH /mypage/settings, 보낸 값만 수정).
- * 토글이 바로 반응하도록 두 캐시(메인 요약·내 정보)의 설정을 먼저 바꾸고, 실패하면 되돌린다.
- */
-export function useUpdateSettingsMutation() {
-  const queryClient = useQueryClient();
-
-  const patchSetting = (patch: (prev: UserSetting) => UserSetting) => {
-    queryClient.setQueryData<MypageSummary>(MYPAGE_SUMMARY_QUERY_KEY, (prev) =>
-      prev ? { ...prev, setting: patch(prev.setting) } : prev,
-    );
-    queryClient.setQueryData<MyProfile>(MY_PROFILE_QUERY_KEY, (prev) =>
-      prev ? { ...prev, setting: patch(prev.setting) } : prev,
-    );
-  };
-
+/** 회원 탈퇴 → 앱 세션 정리 → 진입점(로그인) */
+export function useWithdraw() {
   return useMutation({
-    mutationFn: (request: UserSettingUpdate) => mypageApi.updateSettings(request),
-    onMutate: async (request) => {
-      await queryClient.cancelQueries({ queryKey: ['mypage'] });
-      const previous = {
-        summary: queryClient.getQueryData<MypageSummary>(MYPAGE_SUMMARY_QUERY_KEY),
-        profile: queryClient.getQueryData<MyProfile>(MY_PROFILE_QUERY_KEY),
-      };
-      patchSetting((prev) => ({ ...prev, ...request }));
-      return previous;
+    mutationFn: mypageApi.withdraw,
+    onSuccess: async () => {
+      await clearSession();
+      goToEntry();
     },
-    onError: (_error, _request, previous) => {
-      if (!previous) return;
-      queryClient.setQueryData(MYPAGE_SUMMARY_QUERY_KEY, previous.summary);
-      queryClient.setQueryData(MY_PROFILE_QUERY_KEY, previous.profile);
-    },
-    onSuccess: (result) => patchSetting(() => result),
   });
 }

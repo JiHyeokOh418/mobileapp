@@ -1,9 +1,7 @@
 /**
  * AI 상담 채팅 API (.claude/rule/backend_api.md [chat]).
- * EXPO_PUBLIC_USE_MOCK_API 가 'false' 가 아니면 mock(src/mocks/counselChat.ts)을 쓴다.
  */
 import { apiRequest } from '@/apis/client';
-import { mockChatApi } from '@/mocks/counselChat';
 
 export type ChatSessionStatus = 'scheduled' | 'active' | 'ended' | 'abandoned' | 'missed' | 'cancelled';
 export type ChatSessionType = 'counseling' | 'intake';
@@ -62,7 +60,7 @@ export interface ChatApi {
   sendMessage: (sessionId: number, request: SendMessageRequest) => Promise<SendMessageResponse>;
 }
 
-const realChatApi: ChatApi = {
+export const chatApi: ChatApi = {
   getMainSession: () => apiRequest<MainSession | null>('/chat/sessions/main'),
   startSession: (sessionId) => apiRequest<ChatSession>(`/chat/sessions/${sessionId}/start`, { method: 'POST' }),
   endSession: (sessionId) => apiRequest<ChatSession>(`/chat/sessions/${sessionId}/end`, { method: 'POST' }),
@@ -72,6 +70,21 @@ const realChatApi: ChatApi = {
     apiRequest<SendMessageResponse>(`/chat/sessions/${sessionId}/messages`, { method: 'POST', body: request }),
 };
 
-const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
 
-export const chatApi: ChatApi = USE_MOCK ? mockChatApi : realChatApi;
+/** 상담이 끝난 이유: completed 만 끝까지 마친 상담, 나머지는 '중간 종료' */
+export type ChatEndReason = 'user' | 'completed' | 'timeout' | 'safety';
+
+export interface PastSession extends Omit<ChatSession, 'sessionType'> {
+  /** 서버 값: morning·lunch·evening·night·assessment·intake·counseling */
+  sessionType: string;
+  endReason?: ChatEndReason | null;
+}
+
+/**
+ * 지난 상담 기록 (S1·S2).
+ * - history: 페이지 나누기 없이 전체 목록, 최근 시작 순
+ */
+export const chatHistoryApi = {
+  getHistory: () => apiRequest<PastSession[]>('/chat/sessions/history'),
+  getMessages: chatApi.getMessages,
+};

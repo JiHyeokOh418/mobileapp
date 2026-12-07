@@ -1,10 +1,8 @@
 /**
  * 캐릭터 상호작용 API (.claude/rule/backend_api.md [myroom] POST /myroom/interactions/use-item, /play).
- * EXPO_PUBLIC_USE_MOCK_API 가 'false' 가 아니면 mock(src/mocks/interaction.ts)을 쓴다.
  */
 import type { FlowerSummary } from '@/apis/character.api';
 import { apiRequest } from '@/apis/client';
-import { mockInteractionApi } from '@/mocks/interaction';
 
 /** ItemUseCreateDTO */
 export interface ItemUseRequest {
@@ -47,12 +45,8 @@ export interface InteractionApi {
   play: () => Promise<InteractionResponse>;
 }
 
-const realInteractionApi: InteractionApi = {
+export const interactionApi: InteractionApi = {
   useItem: (request) =>
     apiRequest<InteractionResponse>('/myroom/interactions/use-item', { method: 'POST', body: request }),
   play: () => apiRequest<InteractionResponse>('/myroom/interactions/play', { method: 'POST' }),
 };
-
-const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
-
-export const interactionApi: InteractionApi = USE_MOCK ? mockInteractionApi : realInteractionApi;

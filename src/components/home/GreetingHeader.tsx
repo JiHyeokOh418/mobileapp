@@ -2,38 +2,32 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
 interface GreetingHeaderProps {
-  nickname: string;
+  /** 모르면(불러오는 중·미설정) null */
+  nickname: string | null;
   hasUnreadNotification: boolean;
-  /** 알림 팝오버가 열려 있으면 종 버튼 테두리를 강조한다 */
-  isNotificationOpen?: boolean;
   onPressProfile?: () => void;
   onPressNotification?: () => void;
-  onPressSearch?: () => void;
+  /** 메뉴 위젯(바로가기) 열기 */
+  onPressMenu?: () => void;
 }
 
 interface CircleButtonProps {
   icon: ComponentProps<typeof Ionicons>['name'];
   accessibilityLabel: string;
   showDot?: boolean;
-  highlighted?: boolean;
   onPress?: () => void;
 }
 
-function CircleButton({ icon, accessibilityLabel, showDot = false, highlighted = false, onPress }: CircleButtonProps) {
+function CircleButton({ icon, accessibilityLabel, showDot = false, onPress }: CircleButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ expanded: highlighted }}
       onPress={onPress}
-      className={cn(
-        'h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-70 ios:shadow-card android:elevation-card',
-        highlighted && 'border-2 border-primary',
-      )}
+      className="h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-70 ios:shadow-card android:elevation-card"
     >
       <Ionicons name={icon} size={22} color={colors.ink} />
       {showDot && (
@@ -47,10 +41,9 @@ function CircleButton({ icon, accessibilityLabel, showDot = false, highlighted =
 export default function GreetingHeader({
   nickname,
   hasUnreadNotification,
-  isNotificationOpen = false,
   onPressProfile,
   onPressNotification,
-  onPressSearch,
+  onPressMenu,
 }: GreetingHeaderProps) {
   return (
     <View className="h-12 flex-row items-center">
@@ -64,7 +57,7 @@ export default function GreetingHeader({
       </Pressable>
       <View className="ml-3 flex-1">
         <Text className="font-noto-bold text-20 text-ink" numberOfLines={1}>
-          안녕하세요, {nickname}님
+          {nickname ? `안녕하세요, ${nickname}님` : '안녕하세요'}
         </Text>
         <Text className="mt-0.5 font-noto text-12 text-ink-sub">오늘도 와줘서 반가워요</Text>
       </View>
@@ -73,10 +66,10 @@ export default function GreetingHeader({
           icon="notifications-outline"
           accessibilityLabel={hasUnreadNotification ? '알림, 새 알림 있음' : '알림'}
           showDot={hasUnreadNotification}
-          highlighted={isNotificationOpen}
           onPress={onPressNotification}
         />
-        <CircleButton icon="search-outline" accessibilityLabel="검색" onPress={onPressSearch} />
+        {/* TODO(팀 확인): 피그마의 검색 아이콘을 메뉴 위젯(S12) 바로가기로 바꿈. 진입 위치가 명세·디자인에 없어 임시로 둠 */}
+        <CircleButton icon="grid-outline" accessibilityLabel="바로가기" onPress={onPressMenu} />
       </View>
     </View>
   );

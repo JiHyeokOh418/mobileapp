@@ -139,20 +139,14 @@ const colors = {
   /** 포인트 부족·구매 실패 안내 글자 */
   danger: '#D04A3B',
 
-  /* 알림 (화면-18 목록, 홈 팝오버) */
-  /** 안 읽은 알림 줄 배경 */
-  'noti-unread': '#F4F7FF',
-  /** 종류별 아이콘 (아이콘 색 / 동그라미 배경) */
-  'noti-growth': '#1FA37C',
-  'noti-growth-bg': '#E3F7EF',
-  'noti-care': '#3B6EF5',
-  'noti-care-bg': '#E8EFFE',
-  'noti-chat': '#7B5CE5',
-  'noti-chat-bg': '#EFEAFD',
-  'noti-collection': '#E8577E',
-  'noti-collection-bg': '#FDE8EE',
-  'noti-calendar': '#EE8A2B',
-  'noti-calendar-bg': '#FFF0DE',
+  /* 미디자인 화면 (2026-12-06) */
+  /** 연한 민트 배경 (완료·연결됨 안내) */
+  'mint-bg': '#E0F8F1',
+  /** 연한 민트 위 글자 — 대비 맞춤 색 */
+  'mint-text': '#157A5B',
+  /** 주황 안내 상자 (진행 중 요청 있음) */
+  'warn-bg': '#FFF3E8',
+  'warn-text': '#B4561C',
 };
 
 /** Noto Sans KR (src/app/_layout.tsx 에서 로드) */
