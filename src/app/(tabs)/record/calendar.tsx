@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import type { CalendarDaySummary, CalendarSchedule } from '@/apis/calendar.api';
-import CheckCircle from '@/components/common/CheckCircle';
+import { CheckCircle } from '@/components/common/Chip';
 import ListRow from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';

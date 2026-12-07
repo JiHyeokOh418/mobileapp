@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { CareTaskItem } from '@/apis/careTask.api';
-import CheckCircle from '@/components/common/CheckCircle';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
@@ -51,7 +50,14 @@ export default function CareList({ items, onPressViewAll }: CareListProps) {
                 done ? 'border-done' : 'border-line ios:shadow-card android:elevation-card',
               )}
             >
-              <CheckCircle checked={done} />
+              <View
+                className={cn(
+                  'h-6 w-6 items-center justify-center rounded-full',
+                  done ? 'bg-done' : 'border-[1.5px] border-unchecked',
+                )}
+              >
+                <Ionicons name="checkmark" size={15} color={done ? colors['on-primary'] : colors.unchecked} />
+              </View>
               <Text className="ml-3 flex-1 font-noto-medium text-15 text-ink" numberOfLines={1}>
                 {item.name}
               </Text>
