@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { calendarApi, type CalendarSchedule, type ScheduleInput } from '@/apis/calendar.api';
 import { shiftMonth, toDateKey, toMonthKey } from '@/lib/time';
@@ -56,4 +56,42 @@ export function useUpcomingHospitalVisit() {
       .filter((s) => HOSPITAL_TYPES.includes(s.scheduleType) && new Date(s.startAt) >= now)
       .sort((a, b) => a.startAt.localeCompare(b.startAt))[0] ?? null;
   return { visit, isPending: months.some((m) => m.isPending) || (!!visitDay && day.isPending) };
+}
+
+/** [가정] 일정 화면(화면-20) 조회 범위 (기간 목록 API 가 없어 달 단위로 모은다) */
+export const SCHEDULE_UPCOMING_MONTHS = 3; // 이번 달 + 다음 2개월
+export const SCHEDULE_PAST_MONTHS = 3; // 지난 3개월 (+ 이번 달의 지난 날)
+
+/**
+ * 일정 화면 목록: 달력(GET /calendar)에서 일정 있는 날만 골라 하루 상세(GET /calendar/days/{day})를 합친다.
+ * 같은 캐시 키를 써서 일정 추가·수정·삭제 때 캘린더와 함께 다시 불러온다.
+ * - upcoming: 지금 이후 시작, 빠른 순 / past: 지금 이전 시작, 최근 순
+ */
+export function useScheduleList() {
+  const thisMonth = toMonthKey(new Date());
+  const monthKeys = Array.from({ length: SCHEDULE_PAST_MONTHS + SCHEDULE_UPCOMING_MONTHS }, (_, i) =>
+    shiftMonth(thisMonth, i - SCHEDULE_PAST_MONTHS),
+  );
+  const months = useQueries({
+    queries: monthKeys.map((m) => ({ queryKey: [...CALENDAR_QUERY_KEY, 'month', m], queryFn: () => calendarApi.getMonth(m) })),
+  });
+  const dayKeys = months.flatMap((m) => m.data?.days ?? []).filter((d) => d.scheduleCount > 0).map((d) => d.date);
+  const days = useQueries({
+    queries: dayKeys.map((d) => ({ queryKey: [...CALENDAR_QUERY_KEY, 'day', d], queryFn: () => calendarApi.getDay(d) })),
+  });
+
+  const now = new Date();
+  const all = days.flatMap((d) => d.data?.schedules ?? []);
+  const upcoming = all.filter((s) => new Date(s.startAt) >= now).sort((a, b) => a.startAt.localeCompare(b.startAt));
+  const past = all.filter((s) => new Date(s.startAt) < now).sort((a, b) => b.startAt.localeCompare(a.startAt));
+  const queries = [...months, ...days];
+  return {
+    upcoming,
+    past,
+    /** [가정] 다음 진료: 다가오는 일정 중 진료 예약(appointment) 가장 빠른 것 */
+    nextVisit: upcoming.find((s) => s.scheduleType === 'appointment') ?? null,
+    isPending: queries.some((q) => q.isPending),
+    isError: queries.some((q) => q.isError),
+    refetch: () => queries.filter((q) => q.isError).forEach((q) => void q.refetch()),
+  };
 }
