@@ -44,7 +44,7 @@ export default function InventoryPanel({ items, onClose, onPressItem }: Inventor
       <View className="mt-4 flex-row items-start justify-between">
         <View className="flex-1">
           <Text className="font-noto-bold text-18 text-ink">보유 아이템</Text>
-          <Text className="font-noto text-12 text-ink-sub">간식을 주면 마음이의 배고픔이 채워져요</Text>
+          <Text className="font-noto text-12 text-ink-sub">간식을 주면 마음이의 포만감이 채워져요</Text>
         </View>
         <Pressable
           accessibilityRole="button"
