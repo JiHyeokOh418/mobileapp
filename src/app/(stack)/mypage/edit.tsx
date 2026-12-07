@@ -1,13 +1,16 @@
-import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Image, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { MyProfile } from '@/apis/mypage.api';
+import { ErrorView, LoadingView } from '@/components/common/StateView';
 import CenterTitleBar from '@/components/layout/CenterTitleBar';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import { cn } from '@/lib/utils';
 import { MYPAGE_IMAGES, NICKNAME_MAX, type Gender } from '@/constants/mypage';
-import { editProfileDefaults } from '@/mocks/mypage';
+import { useProfile, useUpdateProfile } from '@/hooks/useMypage';
+import { goBack } from '@/lib/navigation';
+import { parseBirth } from '@/lib/time';
+import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
 const GENDERS: { id: Gender; label: string }[] = [
@@ -27,29 +30,48 @@ function Field({ label, hint, children, className }: { label: string; hint?: str
 
 const INPUT = 'flex-1 font-noto text-16 text-ink';
 
-// 03 내 정보 수정
-export default function EditProfile() {
+const close = () => goBack('/mypage/profile');
+
+// 03 내 정보 수정 (GET·PATCH /mypage/profile)
+export default function EditProfileScreen() {
+  const profile = useProfile();
+  if (profile.isSuccess) return <EditProfile profile={profile.data} />;
+  return (
+    <ScreenContainer className="bg-surface">
+      <CenterTitleBar title="내 정보 수정" left={{ icon: 'chevron-back', accessibilityLabel: '뒤로가기', onPress: close }} />
+      {profile.isPending ? <LoadingView /> : <ErrorView onRetry={() => profile.refetch()} />}
+    </ScreenContainer>
+  );
+}
+
+function EditProfile({ profile }: { profile: MyProfile }) {
   const insets = useSafeAreaInsets();
-  const [nickname, setNickname] = useState(editProfileDefaults.nickname);
-  const [name, setName] = useState(editProfileDefaults.name);
-  const [birth, setBirth] = useState(editProfileDefaults.birth);
-  const [gender, setGender] = useState<Gender>(editProfileDefaults.gender);
+  const update = useUpdateProfile();
+  const [nickname, setNickname] = useState(profile.nickname ?? '');
+  const [name, setName] = useState(profile.name ?? '');
+  const [birth, setBirth] = useState(profile.birthDate?.replaceAll('-', '.') ?? '');
+  const [gender, setGender] = useState<Gender | null>(profile.gender);
 
-  const canSave = nickname.trim().length >= 2;
-
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/mypage/profile');
-  };
+  const birthDate = birth.trim() ? parseBirth(birth) : null;
+  const birthInvalid = birth.trim() !== '' && birthDate === null;
+  const canSave = nickname.trim().length >= 2 && !birthInvalid && !update.isPending;
 
   const onSave = () => {
-    // TODO: 내 정보 수정 API 연결
-    goBack();
+    if (!canSave) return;
+    update.mutate(
+      {
+        nickname: nickname.trim(),
+        ...(name.trim() ? { name: name.trim() } : {}),
+        ...(gender ? { gender } : {}),
+        ...(birthDate ? { birthDate } : {}),
+      },
+      { onSuccess: close, onError: () => Alert.alert('저장하지 못했어요', '잠시 후 다시 시도해 주세요.') },
+    );
   };
 
   return (
     <ScreenContainer className="bg-surface">
-      <CenterTitleBar title="내 정보 수정" left={{ icon: 'chevron-back', accessibilityLabel: '뒤로가기', onPress: goBack }} />
+      <CenterTitleBar title="내 정보 수정" left={{ icon: 'chevron-back', accessibilityLabel: '뒤로가기', onPress: close }} />
 
       <View className="mt-7 items-center">
         <View className="h-[88px] w-[88px] items-center justify-center rounded-full border border-primary bg-selected">
@@ -81,15 +103,15 @@ export default function EditProfile() {
 
       <Field label="이메일" hint="이메일은 바꿀 수 없어요" className="mt-[22px]">
         <TextInput
-          value={editProfileDefaults.email}
+          value={profile.email ?? ''}
           editable={false}
           accessibilityLabel="이메일, 바꿀 수 없음"
           className="flex-1 font-noto text-16 text-ink-faint"
         />
       </Field>
 
-      <Field label="생년월일" className="mt-[22px]">
-        {/* TODO: 날짜 선택기 여부는 팀 결정 후 — 지금은 YYYY.MM.DD 직접 입력 */}
+      <Field label="생년월일" hint={birthInvalid ? 'YYYY.MM.DD 형식으로 적어 주세요' : undefined} className="mt-[22px]">
+        {/* TODO(팀 확인): 날짜 선택기 여부는 팀 결정 후 — 지금은 YYYY.MM.DD 직접 입력 */}
         <TextInput
           value={birth}
           onChangeText={setBirth}

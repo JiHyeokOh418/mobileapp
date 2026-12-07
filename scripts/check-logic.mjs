@@ -1,6 +1,6 @@
 // 순수 로직 확인: node scripts/check-logic.mjs (Node 22.6+ 의 TS 타입 제거 실행 사용)
 import assert from 'node:assert/strict';
-import { formatDate, formatDateTime, formatDuration, shiftMonth, toDateKey, toMonthKey, weekDateKeys } from '../src/lib/time.ts';
+import { formatDate, formatDateTime, formatDuration, parseBirth, shiftMonth, toDateKey, toMonthKey, weekDateKeys } from '../src/lib/time.ts';
 
 assert.equal(formatDate('2026-12-09'), '12월 9일 (수)');
 assert.equal(formatDate('2026-11-10'), '11월 10일 (화)');
@@ -17,6 +17,13 @@ assert.deepEqual([weekDateKeys('2026-12-01')[0], weekDateKeys('2026-12-01')[6]],
 assert.equal(toMonthKey('2026-12-09'), '2026-12');
 assert.equal(shiftMonth('2026-12', 1), '2027-01');
 assert.equal(shiftMonth('2026-01', -1), '2025-12');
+// 생년월일 입력 → 서버 날짜
+const now = new Date(2026, 11, 7);
+assert.equal(parseBirth('2001.05.22', now), '2001-05-22');
+assert.equal(parseBirth(' 2001-05-22 ', now), '2001-05-22');
+assert.equal(parseBirth('2001.02.30', now), null);
+assert.equal(parseBirth('2001.5.22', now), null);
+assert.equal(parseBirth('2027.01.01', now), null);
 console.log('time ok');
 
 // 지난 상담 요약 (디자인 예시: 이번 달 2회 · 평균 18분 · 연속 완료 3회)

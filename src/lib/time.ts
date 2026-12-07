@@ -82,3 +82,13 @@ export function shiftMonth(monthKey: string, delta: number): string {
   const [y, m] = monthKey.split('-').map(Number);
   return toMonthKey(new Date(y, m - 1 + delta, 1));
 }
+
+/** 생년월일 입력 "2001.05.22" → 서버 날짜 "2001-05-22". 형식이 틀리거나 없는·미래 날짜면 null */
+export function parseBirth(text: string, now: Date = new Date()): string | null {
+  const m = /^(\d{4})[.-](\d{2})[.-](\d{2})$/.exec(text.trim());
+  if (!m) return null;
+  const [y, mo, d] = m.slice(1).map(Number);
+  const date = new Date(y, mo - 1, d);
+  if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d || date > now) return null;
+  return `${m[1]}-${m[2]}-${m[3]}`;
+}
