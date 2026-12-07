@@ -15,7 +15,7 @@ import { TODAY_CARE_TASK_QUERY_KEY, useTodayCareTasks } from '@/hooks/useCareTas
 import { useCharacter } from '@/hooks/useCharacter';
 import { ME_QUERY_KEY, useMe } from '@/hooks/useMe';
 import { MYPAGE_SUMMARY_QUERY_KEY, useMypageSummary } from '@/hooks/useMypage';
-import { useNotifications } from '@/hooks/useNotifications';
+import { NOTIFICATIONS_QUERY_KEY, useNotifications } from '@/hooks/useNotifications';
 import { CALENDAR_QUERY_KEY, useCalendarMonth } from '@/hooks/useSchedule';
 import { toDate, toDateKey, toMonthKey, weekDateKeys } from '@/lib/time';
 
@@ -77,6 +77,8 @@ export default function Home() {
       void queryClient.invalidateQueries({ queryKey: TODAY_CARE_TASK_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: MYPAGE_SUMMARY_QUERY_KEY });
+      // 홈 탭은 다시 마운트되지 않으므로 종 아이콘 점(안 읽은 알림 수)도 돌아올 때마다 다시 불러온다
+      void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
     }, [queryClient]),
   );
 

@@ -4,10 +4,14 @@ import { notificationApi, type NotificationPage } from '@/apis/notification.api'
 
 export const NOTIFICATIONS_QUERY_KEY = ['notifications'] as const;
 
-/** 알림 목록 (아래로 내리면 더 불러오기) */
+/**
+ * 알림 목록 (아래로 내리면 더 불러오기). 첫 페이지의 unreadCount 가 안 읽은 개수(홈 종 아이콘 점).
+ * 기본 staleTime(5분) 때문에 새 알림이 안 보이던 문제로, 이 쿼리를 쓰는 화면이 열릴 때마다 다시 불러온다.
+ */
 export function useNotifications() {
   return useInfiniteQuery({
     queryKey: NOTIFICATIONS_QUERY_KEY,
+    refetchOnMount: 'always',
     initialPageParam: 0,
     queryFn: ({ pageParam }) => notificationApi.list(pageParam),
     getNextPageParam: (last) => {
