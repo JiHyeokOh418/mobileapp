@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 import AuthPrimaryButton from '@/components/auth/AuthPrimaryButton';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import SignupHeader, { SIGNUP_TOTAL_STEPS } from '@/components/auth/SignupHeader';
-import { PET_NAME_MAX_LENGTH } from '@/mocks/auth';
+import { PET_NAME_MAX_LENGTH } from '@/constants/auth';
 import useSignupStore from '@/stores/useSignupStore';
 import { colors } from '@/theme';
 

@@ -1,11 +1,9 @@
 /**
  * 도감 API (.claude/rule/backend_api.md [myroom] GET /myroom/collections/flowers, /expressions, /snacks).
  * 세 도감 모두 전체 목록 + 모았는지(collected) + 모은 수/전체 수 구조다.
- * EXPO_PUBLIC_USE_MOCK_API 가 'false' 가 아니면 mock(src/mocks/collection.ts)을 쓴다.
  */
 import { apiRequest } from '@/apis/client';
 import type { Season } from '@/apis/shop.api';
-import { mockCollectionApi } from '@/mocks/collection';
 
 /** FlowerCollectionItemResponseDTO (못 모은 꽃도 온다) */
 export interface FlowerCollectionItem {
@@ -79,12 +77,8 @@ export interface CollectionApi {
   getSnacks: () => Promise<SnackCollectionResponse>;
 }
 
-const realCollectionApi: CollectionApi = {
+export const collectionApi: CollectionApi = {
   getFlowers: () => apiRequest<FlowerCollectionResponse>('/myroom/collections/flowers'),
   getExpressions: () => apiRequest<ExpressionCollectionResponse>('/myroom/collections/expressions'),
   getSnacks: () => apiRequest<SnackCollectionResponse>('/myroom/collections/snacks'),
 };
-
-const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
-
-export const collectionApi: CollectionApi = USE_MOCK ? mockCollectionApi : realCollectionApi;

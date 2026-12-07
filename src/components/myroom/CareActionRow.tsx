@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { cn } from '@/lib/utils';
-import type { CareAction, CareActionId } from '@/mocks/myroom';
+import type { CareAction, CareActionId } from '@/constants/myroom';
 import { colors } from '@/theme';
 
 const TILE_ICON_SIZE = 28;

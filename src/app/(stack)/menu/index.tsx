@@ -11,7 +11,7 @@ import { colors } from '@/theme';
 const WIDGETS: { label: string; icon: IconName; href: () => Href }[] = [
   { label: '일기 쓰기', icon: 'book-outline', href: () => ({ pathname: '/record/diary/[date]', params: { date: toDateKey(new Date()) } }) },
   { label: '수면 기록', icon: 'moon-outline', href: () => '/record/sleep' },
-  { label: '운동 기록', icon: 'barbell-outline', href: () => '/record/exercise' },
+  // 운동 기록(화면-11)은 백엔드 API 가 없어 숨김
   { label: '감정 기록', icon: 'happy-outline', href: () => '/record/emotion' },
   { label: '캘린더', icon: 'calendar-outline', href: () => '/record/calendar' },
   { label: '내 정보', icon: 'person-outline', href: () => '/mypage/profile' },
@@ -42,7 +42,7 @@ export default function MenuWidget() {
         <Text className="mb-4 mt-1 font-noto-bold text-20 text-ink" accessibilityRole="header">
           바로가기
         </Text>
-        <View className="flex-row flex-wrap justify-between gap-y-3" style={{ paddingBottom: insets.bottom + 24 }}>
+        <View className="flex-row flex-wrap gap-x-[2.75%] gap-y-3" style={{ paddingBottom: insets.bottom + 24 }}>
           {WIDGETS.map((w) => (
             <Pressable
               key={w.label}

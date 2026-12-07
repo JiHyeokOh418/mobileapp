@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { onboardingFeatures } from '@/mocks/auth';
+import { onboardingFeatures } from '@/constants/auth';
 
 interface OnboardingFeaturesProps {
   onPressSkip: () => void;

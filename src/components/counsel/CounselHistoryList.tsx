@@ -1,12 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
-import type { CounselHistoryItem } from '@/mocks/counsel';
 import { colors } from '@/theme';
+
+export interface CounselHistoryItem {
+  id: number;
+  dateLabel: string;
+  preview: string;
+}
 
 interface CounselHistoryListProps {
   items: CounselHistoryItem[];
-  onPressItem?: (id: string) => void;
+  onPressItem?: (id: number) => void;
   onPressViewAll?: () => void;
 }
 
@@ -30,6 +35,7 @@ export default function CounselHistoryList({ items, onPressItem, onPressViewAll 
 
       {/* 화면 전체가 함께 스크롤되도록 ScreenContainer(ScrollView) 안에서 map 으로 렌더링 */}
       <View className="mt-3 gap-3">
+        {items.length === 0 && <Text className="py-4 text-center font-noto text-13 text-ink-muted">아직 지난 상담이 없어요</Text>}
         {items.map((item) => (
           <Pressable
             key={item.id}

@@ -9,7 +9,7 @@ import OnboardingFeatures from '@/components/auth/OnboardingFeatures';
 import OnboardingGrowth from '@/components/auth/OnboardingGrowth';
 import OnboardingWelcome from '@/components/auth/OnboardingWelcome';
 import PageDots from '@/components/auth/PageDots';
-import { ONBOARDING_PAGE_COUNT } from '@/mocks/auth';
+import { ONBOARDING_PAGE_COUNT } from '@/constants/auth';
 
 const PAGES = Array.from({ length: ONBOARDING_PAGE_COUNT }, (_, index) => index);
 

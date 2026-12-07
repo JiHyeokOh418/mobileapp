@@ -15,20 +15,32 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import WeatherPicker from '@/components/mypage/WeatherPicker';
 import { cn } from '@/lib/utils';
-import { NOTE_MAX, type MoodRecord } from '@/mocks/mood';
-import { emotions, type Emotion, type WeatherId } from '@/mocks/mypage';
+import { emotions, MOOD_NOTE_MAX, type Emotion, type WeatherId } from '@/constants/mypage';
 import { colors } from '@/theme';
 
 /** 디자인 배치: 1줄 4개 / 2줄 4개 / 3줄 2개 */
 const EMOTION_ROWS = [emotions.slice(0, 4), emotions.slice(4, 8), emotions.slice(8)];
 
+/** 시트에서 고르는 값 (서버 moodScore·moodTag·memo 로 바꿔 저장) */
+export interface MoodDraft {
+  weather: WeatherId;
+  emotion: Emotion | null;
+  note: string;
+}
+
 interface MoodRecordSheetProps {
   visible: boolean;
+  /** 기본 '오늘 마음 기록' */
+  title?: string;
   dateLabel: string;
   /** 시트를 열 때 채워 둘 값 (05·06 에서 누른 날씨, 기존 기록) */
-  initial: Partial<MoodRecord> | null;
+  initial: Partial<MoodDraft> | null;
+  /** 받을 포인트 (이미 받았거나 모르면 null → 버튼에 표시 안 함) */
+  rewardPoint?: number | null;
+  /** 저장 중이면 버튼을 막는다 */
+  submitting?: boolean;
   onClose: () => void;
-  onSubmit: (record: Omit<MoodRecord, 'time'>) => void;
+  onSubmit: (record: MoodDraft) => void;
 }
 
 /** 07 오늘 마음 기록 바텀시트. 열릴 때마다 본문을 새로 마운트해 initial 값으로 채운다 */
@@ -40,7 +52,15 @@ export default function MoodRecordSheet({ visible, ...props }: MoodRecordSheetPr
   );
 }
 
-function SheetBody({ dateLabel, initial, onClose, onSubmit }: Omit<MoodRecordSheetProps, 'visible'>) {
+function SheetBody({
+  title = '오늘 마음 기록',
+  dateLabel,
+  initial,
+  rewardPoint = null,
+  submitting = false,
+  onClose,
+  onSubmit,
+}: Omit<MoodRecordSheetProps, 'visible'>) {
   const insets = useSafeAreaInsets();
   const [weather, setWeather] = useState<WeatherId | null>(initial?.weather ?? null);
   const [emotion, setEmotion] = useState<Emotion | null>(initial?.emotion ?? null);
@@ -57,8 +77,7 @@ function SheetBody({ dateLabel, initial, onClose, onSubmit }: Omit<MoodRecordShe
   }, [slide]);
 
   const submit = () => {
-    if (!weather) return;
-    // TODO: 마음 기록 저장 API 연결
+    if (!weather || submitting) return;
     onSubmit({ weather, emotion, note: note.trim() });
   };
 
@@ -91,7 +110,7 @@ function SheetBody({ dateLabel, initial, onClose, onSubmit }: Omit<MoodRecordShe
           >
             <View className="flex-row items-center justify-between">
               <Text className="font-noto-bold text-17 text-ink" accessibilityRole="header">
-                오늘 마음 기록
+                {title}
               </Text>
               <Text className="font-noto text-13 text-ink-sub">{dateLabel}</Text>
             </View>
@@ -142,14 +161,14 @@ function SheetBody({ dateLabel, initial, onClose, onSubmit }: Omit<MoodRecordShe
               <TextInput
                 value={note}
                 onChangeText={setNote}
-                maxLength={NOTE_MAX}
+                maxLength={MOOD_NOTE_MAX}
                 placeholder="오늘 마음을 한 줄로 남겨 보세요"
                 placeholderTextColor={colors['ink-faint']}
                 accessibilityLabel="한 줄 남기기"
                 className="font-noto text-15 text-ink"
               />
               <Text className="self-end font-noto text-12 text-ink-muted">
-                {note.length}/{NOTE_MAX}
+                {note.length}/{MOOD_NOTE_MAX}
               </Text>
             </View>
 
@@ -162,15 +181,15 @@ function SheetBody({ dateLabel, initial, onClose, onSubmit }: Omit<MoodRecordShe
 
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: !weather }}
-              disabled={!weather}
+              accessibilityState={{ disabled: !weather || submitting }}
+              disabled={!weather || submitting}
               onPress={submit}
               className={cn(
                 'mt-4 h-[52px] items-center justify-center rounded-card border border-accent-blue bg-primary active:opacity-80',
-                !weather && 'opacity-40',
+                (!weather || submitting) && 'opacity-40',
               )}
             >
-              <Text className="font-noto-bold text-15 text-on-primary">기록하기 · +30P</Text>
+              <Text className="font-noto-bold text-15 text-on-primary">{rewardPoint ? `기록하기 · +${rewardPoint}P` : '기록하기'}</Text>
             </Pressable>
           </ScrollView>
         </View>

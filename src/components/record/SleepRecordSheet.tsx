@@ -7,7 +7,7 @@ import BottomSheet from '@/components/common/BottomSheet';
 import { PrimaryButton, TextButton } from '@/components/common/Buttons';
 import DateTimeField from '@/components/common/DateTimeField';
 import { useSaveSleep } from '@/hooks/useSleep';
-import { minutesBetween, resolveSleep } from '@/lib/sleep';
+import { defaultWakeDay, minutesBetween, resolveSleep } from '@/lib/sleep';
 import { formatDuration, toDate, toDateKey } from '@/lib/time';
 import { cn } from '@/lib/utils';
 
@@ -36,9 +36,10 @@ export default function SleepRecordSheet({ visible, record, onClose }: SleepReco
 }
 
 function SheetForm({ record, onClose }: Omit<SleepRecordSheetProps, 'visible'>) {
-  const [wakeDay, setWakeDay] = useState(() => (record ? toDate(record.recordDate) : new Date()));
-  const [sleepTime, setSleepTime] = useState(() => (record ? new Date(record.sleepAt) : clock(23, 0)));
   const [wakeTime, setWakeTime] = useState(() => (record ? new Date(record.wakeAt) : clock(7, 0)));
+  // 오전 7시 전에 열면 오늘 7시는 미래라 서버가 400 을 준다 → 기본 일어난 날을 어제로
+  const [wakeDay, setWakeDay] = useState(() => (record ? toDate(record.recordDate) : defaultWakeDay(wakeTime)));
+  const [sleepTime, setSleepTime] = useState(() => (record ? new Date(record.sleepAt) : clock(23, 0)));
   const { create, update, remove } = useSaveSleep();
 
   const resolved = useMemo(() => resolveSleep(wakeDay, sleepTime, wakeTime), [wakeDay, sleepTime, wakeTime]);

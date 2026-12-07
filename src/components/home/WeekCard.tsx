@@ -2,12 +2,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
 import { cn } from '@/lib/utils';
-import type { WeekDay } from '@/mocks/home';
 import { colors } from '@/theme';
+
+export interface WeekDay {
+  key: string;
+  label: string;
+  date: number;
+  /** done: 그날 기록이 있음 / today: 오늘(아직 기록 없음) / upcoming: 기록 없음·지나지 않은 날 */
+  status: 'done' | 'today' | 'upcoming';
+  isSunday?: boolean;
+}
 
 interface WeekCardProps {
   days: WeekDay[];
-  daysTogether: number;
+  /** 모르면(불러오는 중) null */
+  daysTogether: number | null;
 }
 
 function DayCircle({ day }: { day: WeekDay }) {
@@ -31,7 +40,7 @@ export default function WeekCard({ days, daysTogether }: WeekCardProps) {
     <View className="h-[118px] justify-between rounded-card border border-line bg-surface px-4 pb-3 pt-3.5 ios:shadow-card android:elevation-card">
       <View className="flex-row items-center justify-between">
         <Text className="font-noto-bold text-15 text-ink">이번 주 함께한 날</Text>
-        <Text className="font-noto text-12 text-ink-sub">함께한 지 {daysTogether}일째</Text>
+        {daysTogether !== null && <Text className="font-noto text-12 text-ink-sub">함께한 지 {daysTogether}일째</Text>}
       </View>
 
       <View className="flex-row">

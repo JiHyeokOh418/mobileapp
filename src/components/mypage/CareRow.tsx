@@ -1,9 +1,17 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { cn } from '@/lib/utils';
-import type { CareItem } from '@/mocks/care';
 import { colors } from '@/theme';
+
+export interface CareItem {
+  id: string;
+  title: string;
+  /** '+10P · 저녁 약' 처럼 포인트와 설명을 합친 한 줄 */
+  desc: string;
+  icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
+}
 
 type CareRowVariant = 'todo' | 'done' | 'link';
 

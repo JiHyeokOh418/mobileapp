@@ -1,9 +1,7 @@
 /**
  * 캐릭터 API (.claude/rule/backend_api.md [myroom] GET /myroom/character).
- * EXPO_PUBLIC_USE_MOCK_API 가 'false' 가 아니면 mock(src/mocks/character.ts)을 쓴다.
  */
 import { apiRequest } from '@/apis/client';
-import { mockCharacterApi } from '@/mocks/character';
 
 /** FlowerSummaryResponseDTO */
 export interface FlowerSummary {
@@ -45,10 +43,6 @@ export interface CharacterApi {
   getCharacter: () => Promise<CharacterResponse>;
 }
 
-const realCharacterApi: CharacterApi = {
+export const characterApi: CharacterApi = {
   getCharacter: () => apiRequest<CharacterResponse>('/myroom/character'),
 };
-
-const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
-
-export const characterApi: CharacterApi = USE_MOCK ? mockCharacterApi : realCharacterApi;

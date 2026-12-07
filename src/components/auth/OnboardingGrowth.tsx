@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import MascotImage from '@/components/auth/MascotImage';
 import { cn } from '@/lib/utils';
-import { growthLevels, growthPromises, MASCOT_SOURCE } from '@/mocks/auth';
+import { growthLevels, growthPromises, MASCOT_SOURCE } from '@/constants/auth';
 import { colors } from '@/theme';
 
 /** 온보딩 3쪽: "돌볼수록 예뻐져요" / 레벨별 마음이 / 약속 칩 */
