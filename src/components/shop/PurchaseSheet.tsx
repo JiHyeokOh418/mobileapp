@@ -3,6 +3,7 @@ import { ActivityIndicator, Animated, Modal, Pressable, Text, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PURCHASE_QUANTITY_MAX, PURCHASE_QUANTITY_MIN, type Season, type ShopItem } from '@/apis/shop.api';
+import { STAT_LABELS } from '@/components/character/characterProfile';
 import ShopItemThumb from '@/components/shop/ShopItemThumb';
 import { formatPoint, getShopItemImage, SEASON_LABEL, withObjectParticle } from '@/components/shop/shopItemView';
 import { cn } from '@/lib/utils';
@@ -163,7 +164,7 @@ function ConfirmContent({
   );
 
   const meta = isSnack
-    ? `${SEASON_LABEL[item.season ?? season]} 간식 · 배고픔 회복 +${item.hungerRestore ?? 0}`
+    ? `${SEASON_LABEL[item.season ?? season]} 간식 · ${STAT_LABELS.fullness} +${item.hungerRestore ?? 0}`
     : `${SEASON_LABEL[item.season ?? 'common']} 가구`;
 
   return (

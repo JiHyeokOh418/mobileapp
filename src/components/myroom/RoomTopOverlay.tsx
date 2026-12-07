@@ -38,6 +38,8 @@ function RoomMenuButton({ label, iconSource, onPress }: RoomMenuButtonProps) {
 interface RoomTopOverlayProps {
   /** 보유 포인트 (불러오는 중이면 null) */
   points: number | null;
+  /** 계정 레벨 (불러오는 중이면 null → 칩을 숨긴다) */
+  accountLevel: number | null;
   /** 캐릭터 정보 (불러오는 중이면 null → 정보 카드 자리만 비워 둔다) */
   mascot: CharacterProfile | null;
   shopIconSource: ImageSourcePropType | null;
@@ -49,12 +51,13 @@ interface RoomTopOverlayProps {
 
 /**
  * 방 장면 위 상단 오버레이. 위치 기준은 대화/기록 탭(ScreenContainer + TitleBar)과 같다.
- * - 1행(높이 48, 상단 인셋 + 12 에서 시작, 좌우 16): 뒤로가기 / 포인트 칩
+ * - 1행(높이 48, 상단 인셋 + 12 에서 시작, 좌우 16): 뒤로가기 / 계정 레벨 칩 + 포인트 칩
  * - 2행(1행 아래 간격 12): 마음이 정보 카드 / 상점·도감 버튼
  * 빈 영역의 터치는 아래 방 장면으로 통과시킨다(pointerEvents="box-none").
  */
 export default function RoomTopOverlay({
   points,
+  accountLevel,
   mascot,
   shopIconSource,
   bookIconSource,
@@ -75,16 +78,27 @@ export default function RoomTopOverlay({
       <View pointerEvents="box-none" className="h-12 flex-row items-center justify-between">
         <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={onPressBack} />
 
-        <View
-          accessible
-          accessibilityLabel={`보유 포인트 ${pointLabel}`}
-          className="h-9 flex-row items-center gap-1.5 rounded-full bg-surface pl-2 pr-3 ios:shadow-card android:elevation-card"
-        >
-          {/* 코인 (주황 그라데이션의 단색 근사) */}
-          <View className="h-5 w-5 items-center justify-center rounded-full bg-coin">
-            <View className="h-3 w-3 rounded-full border-2 border-coin-inner" />
+        <View pointerEvents="box-none" className="flex-row items-center gap-2">
+          {accountLevel !== null && (
+            <View
+              accessible
+              accessibilityLabel={`계정 레벨 ${accountLevel}`}
+              className="h-9 justify-center rounded-full border border-level-line bg-level-bg px-3 ios:shadow-card android:elevation-card"
+            >
+              <Text className="font-noto-bold text-13 text-level-text">Lv.{accountLevel}</Text>
+            </View>
+          )}
+          <View
+            accessible
+            accessibilityLabel={`보유 포인트 ${pointLabel}`}
+            className="h-9 flex-row items-center gap-1.5 rounded-full bg-surface pl-2 pr-3 ios:shadow-card android:elevation-card"
+          >
+            {/* 코인 (주황 그라데이션의 단색 근사) */}
+            <View className="h-5 w-5 items-center justify-center rounded-full bg-coin">
+              <View className="h-3 w-3 rounded-full border-2 border-coin-inner" />
+            </View>
+            <Text className="font-noto-bold text-13 text-ink">{pointLabel}</Text>
           </View>
-          <Text className="font-noto-bold text-13 text-ink">{pointLabel}</Text>
         </View>
       </View>
 

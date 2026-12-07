@@ -19,6 +19,21 @@ export interface CharacterProfile extends CharacterLayerParams {
   dirtiness: number;
 }
 
+/** 앱에 보이는 상태 이름. 서버 값(hunger·dirtiness)은 높을수록 나쁘지만, 화면에서는 뒤집어 높을수록 좋게 보여 준다 */
+export const STAT_LABELS = { fullness: '포만감', cleanliness: '청결도' } as const;
+
+const clampStat = (value: number) => Math.min(Math.max(Math.round(value), 0), 100);
+
+/** 포만감 = 100 - 배고픔 */
+export function toFullness(hunger: number): number {
+  return clampStat(100 - hunger);
+}
+
+/** 청결도 = 100 - 꼬질함 */
+export function toCleanliness(dirtiness: number): number {
+  return clampStat(100 - dirtiness);
+}
+
 /** 마지막 글자에 받침이 있으면 '이', 없으면 '가' */
 export function subjectParticle(word: string): '이' | '가' {
   const code = word.charCodeAt(word.length - 1) - 0xac00;
