@@ -53,6 +53,24 @@ const messages: ChatMessage[] = [
     expression: 'sad',
     createdAt: todayAt(9, 21),
   },
+  { id: 7, seq: 7, role: 'user', content: '삼 일째 못 잤어요', createdAt: todayAt(9, 21) },
+  {
+    id: 8,
+    seq: 8,
+    role: 'assistant',
+    content: '삼 일째라니, 많이 힘들었겠어요.\n낮에도 졸린가요?',
+    expression: 'sad',
+    createdAt: todayAt(9, 21),
+  },
+  { id: 9, seq: 9, role: 'user', content: '삼 일째 못 잤어요', createdAt: todayAt(9, 21) },
+  {
+    id: 10,
+    seq: 10,
+    role: 'assistant',
+    content: '삼 일째라니, 많이 힘들었겠어요.\n낮에도 졸린가요?',
+    expression: 'sad',
+    createdAt: todayAt(9, 21),
+  },
 ];
 
 /** 보낸 메시지와 상관없이 돌아가며 답한다 */
