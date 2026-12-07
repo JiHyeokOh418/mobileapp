@@ -19,7 +19,7 @@ const SHORTCUTS: { label: string; icon: IconName; href: Href; hasDot?: boolean }
   { label: '캘린더', icon: 'calendar', href: '/mypage/calendar', hasDot: true },
   { label: '마음 일기', icon: 'book', href: '/mypage/diary' },
   { label: '마음 돌아보기', icon: 'partly-sunny', href: '/mypage/review' },
-  { label: '진료 연결', icon: 'chatbubble-ellipses', href: '/care/hospitals' },
+  { label: '진료 연결', icon: 'chatbubble-ellipses', href: '/my-doctor' },
 ];
 
 function IconCircle({ icon }: { icon: IconName }) {
@@ -83,6 +83,7 @@ export default function MyPage() {
       </Text>
       <View className="mt-3 rounded-card-lg border border-line bg-surface py-1">
         <LinkRow icon="person-outline" label="내 정보" onPress={() => router.push('/mypage/profile')} />
+        <LinkRow icon="settings-outline" label="앱 설정" onPress={() => router.push('/settings')} />
         <View className="h-[52px] flex-row items-center gap-3 px-4">
           <IconCircle icon="eye-off-outline" />
           <Text className="flex-1 font-noto text-15 text-ink">숫자·기록 현황 숨기기</Text>

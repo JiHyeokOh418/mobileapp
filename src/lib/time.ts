@@ -9,7 +9,7 @@ export function formatClock(iso: string): string {
 }
 
 /** "오전 9:12" */
-export function formatMeridiemTime(iso: string): string {
+export function formatMeridiemTime(iso: string | Date): string {
   const date = new Date(iso);
   const hours = date.getHours();
   const meridiem = hours < 12 ? '오전' : '오후';
@@ -25,4 +25,44 @@ export function formatDayTime(iso: string): string {
     date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
   const day = isToday ? '오늘' : `${date.getMonth() + 1}월 ${date.getDate()}일`;
   return `${day} ${formatMeridiemTime(iso)}`;
+}
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
+
+/** "12월 9일 (수)" — 요일은 날짜에서 계산. "2026-12-09" 같은 날짜만 문자열은 로컬 자정으로 본다 */
+export function formatDate(value: string | Date): string {
+  const date = toDate(value);
+  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAYS[date.getDay()]})`;
+}
+
+/** "12월 9일 (수) 오후 2:00" */
+export function formatDateTime(value: string | Date): string {
+  return `${formatDate(value)} ${formatMeridiemTime(toDate(value))}`;
+}
+
+/** 분 → "7시간 20분" / "40분" / "7시간" */
+export function formatDuration(minutes: number): string {
+  const m = Math.max(0, Math.round(minutes));
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  if (h === 0) return `${rest}분`;
+  return rest === 0 ? `${h}시간` : `${h}시간 ${rest}분`;
+}
+
+/** 로컬 날짜 키 "2026-12-09" */
+export function toDateKey(value: string | Date): string {
+  const date = toDate(value);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** 같은 로컬 날짜인지 */
+export function isSameDay(a: string | Date, b: string | Date): boolean {
+  return toDateKey(a) === toDateKey(b);
+}
+
+/** Date 또는 문자열을 Date 로. 날짜만 있는 "YYYY-MM-DD" 는 UTC 가 아니라 로컬 자정으로 해석 */
+export function toDate(value: string | Date): Date {
+  if (value instanceof Date) return value;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
 }

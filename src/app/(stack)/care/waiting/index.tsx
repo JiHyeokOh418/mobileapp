@@ -1,10 +1,211 @@
-import { Text, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { Fragment, useState } from 'react';
+import { Alert, Image, Linking, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-// 화면-25 병원 연락 대기·응답 확인
-export default function index() {
-    return (
-        <View>
-            <Text>병원 연락 대기·응답 확인</Text>
+import { REQUEST_TYPE_LABEL, type CareRequest } from '@/apis/careRequest.api';
+import { PrimaryButton, SecondaryButton } from '@/components/common/Buttons';
+import { Card, IconTile } from '@/components/common/ListRow';
+import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
+import TitleBar from '@/components/layout/TitleBar';
+import { useCancelCareRequest, useMyCareRequest } from '@/hooks/useCareRequest';
+import { goBack } from '@/lib/navigation';
+import { formatDateTime, formatMeridiemTime } from '@/lib/time';
+import { cn } from '@/lib/utils';
+import { colors, layout } from '@/theme';
+
+const MASCOT = require('@/assets/images/mypage/mascot-default.png');
+const STEPS = ['요청됨', '연락 중', '연결됨'] as const;
+
+function Stepper({ current }: { current: 0 | 1 | 2 }) {
+  return (
+    <View className="mt-6 px-6">
+      <View className="flex-row items-center">
+        {STEPS.map((_, i) => (
+          <Fragment key={i}>
+            {i > 0 && <View className={cn('h-0.5 flex-1', i <= current ? 'bg-primary' : 'bg-divider')} />}
+            <View
+              className={cn(
+                'items-center justify-center rounded-full',
+                i === current ? 'h-5 w-5 bg-primary/25' : 'h-3 w-3',
+                i < current && 'bg-primary',
+                i > current && 'bg-divider',
+              )}
+            >
+              {i === current && <View className="h-3 w-3 rounded-full bg-primary" />}
+            </View>
+          </Fragment>
+        ))}
+      </View>
+      <View className="-mx-6 mt-2 flex-row justify-between">
+        {STEPS.map((label, i) => (
+          <Text
+            key={label}
+            className={cn('w-20 text-center text-13', i === current ? 'font-noto-bold text-primary' : 'font-noto text-ink')}
+          >
+            {label}
+          </Text>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="flex-row py-2">
+      <Text className="w-24 font-noto text-14 text-ink-sub">{label}</Text>
+      <Text className="flex-1 font-noto text-15 text-ink">{value}</Text>
+    </View>
+  );
+}
+
+function Mascot() {
+  return <Image source={MASCOT} className="h-[96px] w-[96px] self-center" resizeMode="contain" accessibilityLabel="마음이" />;
+}
+
+/** (a) 연락 중 */
+function Contacting({ request, onCancel, cancelling }: { request: CareRequest; onCancel: () => void; cancelling: boolean }) {
+  const direct = request.requestMode === 'direct';
+  const sub = direct
+    ? '선생님이 확인하면 알려 드려요'
+    : request.contactCount > 0
+      ? `병원 ${request.contactCount}곳에 연락했어요${request.expiresAt ? ` · ${formatMeridiemTime(request.expiresAt)}까지 기다려요` : ''}`
+      : '가까운 병원을 찾고 있어요';
+  return (
+    <>
+      <View className="mt-4">
+        <Mascot />
+        <Text className="mt-4 text-center font-noto-bold text-18 text-ink">
+          {direct ? '담당 선생님께 요청을 보냈어요' : '가까운 병원에 요청을 보냈어요'}
+        </Text>
+        <Text className="mt-1 text-center font-noto text-13 text-ink-sub">{sub}</Text>
+      </View>
+      <Stepper current={request.status === 'requested' ? 0 : 1} />
+      <Text className="mb-2 mt-6 font-noto text-12 text-ink-muted">요청 내용</Text>
+      <Card className="px-4 py-2">
+        <InfoRow label="종류" value={REQUEST_TYPE_LABEL[request.requestType]} />
+        {request.preferredTime ? <InfoRow label="희망 시간대" value={request.preferredTime} /> : null}
+        {request.memo ? <InfoRow label="남긴 말" value={request.memo} /> : null}
+        <InfoRow label="보낸 시각" value={formatDateTime(request.createdAt)} />
+      </Card>
+      <View className="flex-1" />
+      <SecondaryButton label="요청 취소하기" onPress={onCancel} loading={cancelling} className="mt-6" />
+    </>
+  );
+}
+
+/** (b) 연결됨 */
+function Connected({ request }: { request: CareRequest }) {
+  const hospital = request.hospital;
+  return (
+    <>
+      <Stepper current={2} />
+      <View className="mt-5 flex-row items-center gap-2 rounded-card bg-mint-bg px-4 py-3">
+        <Ionicons name="checkmark" size={20} color={colors['mint-text']} />
+        <Text className="font-noto-bold text-15 text-mint-text">병원이 연락 가능해요</Text>
+      </View>
+      <Card className="mt-3 p-4">
+        <View className="flex-row items-center gap-3">
+          <IconTile icon="medkit-outline" />
+          <View className="flex-1">
+            <Text className="font-noto-bold text-15 text-ink">{hospital?.name ?? '연결된 병원'}</Text>
+            {hospital?.address ? <Text className="mt-0.5 font-noto text-12 text-ink-sub">{hospital.address}</Text> : null}
+          </View>
         </View>
-    )
+        {hospital?.phone ? (
+          <View className="mt-3 flex-row items-center gap-2">
+            <Ionicons name="call-outline" size={16} color={colors['ink-sub']} />
+            <Text className="font-noto text-14 text-ink">{hospital.phone}</Text>
+          </View>
+        ) : null}
+        <View className="mt-4 flex-row gap-2">
+          {hospital?.phone ? (
+            <SecondaryButton label="전화하기" onPress={() => void Linking.openURL(`tel:${hospital.phone}`)} className="flex-1" />
+          ) : null}
+          <PrimaryButton
+            label="채팅하기"
+            onPress={() => router.push({ pathname: '/care/chat/[id]', params: { id: request.requestId } })}
+            className="flex-1"
+          />
+        </View>
+      </Card>
+      <Text className="mt-4 text-center font-noto text-13 text-ink-sub">전화나 채팅으로 진료 날짜를 정하면 예약이 확정돼요</Text>
+    </>
+  );
+}
+
+/** (c) 만료·취소 */
+function Ended({ message }: { message: string }) {
+  return (
+    <>
+      <View className="flex-1 items-center justify-center">
+        <Mascot />
+        <Text className="mt-4 text-center font-noto-bold text-17 text-ink">{message}</Text>
+      </View>
+      <PrimaryButton label="다시 요청하기" onPress={() => router.replace('/care/request')} />
+    </>
+  );
+}
+
+// 화면-25 병원 연락 대기 (S7)
+export default function CareWaiting() {
+  const insets = useSafeAreaInsets();
+  const query = useMyCareRequest(true);
+  const cancel = useCancelCareRequest();
+  /**
+   * /me 는 진행 중인 요청만 주므로, 끝난 뒤(null)에는 마지막으로 본 요청으로 상태를 짐작한다.
+   * - 내가 취소함 → 취소됨 / 마감 시각이 지남 → 만료됨 / 그 밖(예약됨 등)은 알 수 없음
+   */
+  const [lastSeen, setLastSeen] = useState<CareRequest | null>(null);
+  const [cancelled, setCancelled] = useState(false);
+  // 렌더 중 갱신 (effect 로 하면 한 번 더 그린다)
+  if (query.data && query.data !== lastSeen) setLastSeen(query.data);
+
+  const confirmCancel = (request: CareRequest) =>
+    Alert.alert('요청을 취소할까요?', '연락 중인 병원에도 취소가 전해져요', [
+      { text: '아니요', style: 'cancel' },
+      {
+        text: '취소하기',
+        style: 'destructive',
+        onPress: () =>
+          cancel.mutate(request.requestId, {
+            onSuccess: () => setCancelled(true),
+            onError: () => {
+              Alert.alert('잠시 취소하지 못했어요', '요청 상태가 바뀌었을 수 있어요. 화면을 다시 확인해 주세요');
+              void query.refetch();
+            },
+          }),
+      },
+    ]);
+
+  const request = query.data;
+  let body;
+  if (cancelled) body = <Ended message="요청을 취소했어요" />;
+  else if (query.isPending) body = <LoadingView />;
+  else if (query.isError) body = <ErrorView onRetry={() => query.refetch()} />;
+  else if (request?.status === 'connected') body = <Connected request={request} />;
+  else if (request) body = <Contacting request={request} onCancel={() => confirmCancel(request)} cancelling={cancel.isPending} />;
+  else if (lastSeen?.expiresAt && new Date(lastSeen.expiresAt) <= new Date() && lastSeen.status !== 'connected')
+    body = <Ended message="이번에는 연락 가능한 병원을 찾지 못했어요" />;
+  else if (lastSeen)
+    // 연결 뒤 사라진 요청은 예약 확정일 가능성이 크지만 /me 로는 알 수 없다
+    body = <EmptyView message="요청 상태가 바뀌었어요. 알림에서 확인해 주세요" actionLabel="알림 보기" onAction={() => router.replace('/alarm')} />;
+  else
+    // TODO(crisis): 요청이 status=crisis 로 만들어지면 /me 가 null 을 줘서 여기("진행 중인 진료 요청이 없어요")로 떨어진다.
+    //   위기 대응 화면은 명세 미정(판단-07)이라 팀 결정 전까지 보류. 정해지면 S6·S11 의 생성 응답 status 로 분기할 것
+    body = <EmptyView message="진행 중인 진료 요청이 없어요" actionLabel="진료 요청하기" onAction={() => router.replace('/care/request')} />;
+
+  return (
+    <View className="flex-1 bg-app">
+      <ScrollView
+        contentContainerClassName="grow px-4"
+        contentContainerStyle={{ paddingTop: insets.top + layout.screenPaddingTop, paddingBottom: insets.bottom + 24 }}
+      >
+        <TitleBar title="진료 요청" onPressBack={() => goBack('/home')} />
+        {body}
+      </ScrollView>
+    </View>
+  );
 }
