@@ -1,28 +1,55 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/apis/client';
-import { CARE_MESSAGE_MAX, type CareMessage } from '@/apis/careRequest.api';
+import { CARE_MESSAGE_MAX, type CareMessage, type LatestCareRequest } from '@/apis/careRequest.api';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import RoundIconButton from '@/components/layout/RoundIconButton';
-import { useCareMessages, useMyCareRequest, useSendCareMessage } from '@/hooks/useCareRequest';
+import { useCareMessages, useLatestCareRequest, useSendCareMessage } from '@/hooks/useCareRequest';
 import { goBack } from '@/lib/navigation';
-import { formatDate, formatMeridiemTime, isSameDay } from '@/lib/time';
+import { formatDate, formatDateTime, formatMeridiemTime, isSameDay } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { colors, layout } from '@/theme';
 
-function Bubble({ message, showDate }: { message: CareMessage; showDate: boolean }) {
+type Appointment = NonNullable<LatestCareRequest['appointment']>;
+/** 채팅 목록 한 줄: 메시지 또는 예약 확정 카드 */
+type ChatRow = { kind: 'message'; message: CareMessage; createdAt: string } | { kind: 'booked'; appointment: Appointment; createdAt: string };
+
+function DateChip({ iso }: { iso: string }) {
+  return (
+    <View className="my-2 self-center rounded-full bg-today px-3 py-1">
+      <Text className="font-noto text-12 text-ink-sub">{formatDate(iso)}</Text>
+    </View>
+  );
+}
+
+/** 예약 확정 카드 (누르면 S9) */
+function BookedCard({ appointment }: { appointment: Appointment }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`진료 예약이 확정됐어요, ${formatDateTime(appointment.scheduledAt)}, 예약 보기`}
+      onPress={() => router.push({ pathname: '/care/confirm/[id]', params: { id: appointment.appointmentId } })}
+      className="flex-row items-center gap-3 self-center rounded-card border border-line-mint bg-mint-bg px-4 py-3 active:opacity-80"
+    >
+      <Ionicons name="calendar-outline" size={20} color={colors['mint-text']} />
+      <View>
+        <Text className="font-noto-bold text-14 text-mint-text">진료 예약이 확정됐어요</Text>
+        <Text className="mt-0.5 font-noto text-12 text-ink-sub">{formatDateTime(appointment.scheduledAt)}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors['ink-sub']} />
+    </Pressable>
+  );
+}
+
+function Bubble({ message, senderLabel }: { message: CareMessage; senderLabel: string | null }) {
   const mine = message.senderRole === 'patient';
   return (
     <View>
-      {showDate && (
-        <View className="my-2 self-center rounded-full bg-today px-3 py-1">
-          <Text className="font-noto text-12 text-ink-sub">{formatDate(message.createdAt)}</Text>
-        </View>
-      )}
+      {!mine && senderLabel ? <Text className="mb-1 font-noto text-12 text-ink-sub">{senderLabel}</Text> : null}
       <View className={cn('flex-row items-end gap-1.5', mine && 'justify-end')}>
         {mine && (
           <View className="items-end">
@@ -57,13 +84,22 @@ export default function BookingChat() {
   const requestId = Number(id);
   const messages = useCareMessages(requestId);
   const send = useSendCareMessage(requestId);
-  // 병원 이름·전화번호는 /me(연결됨)에서만 알 수 있다. 예약 확정 뒤에는 비어 있다
-  const request = useMyCareRequest().data;
-  const hospital = request?.requestId === requestId ? request.hospital : null;
+  // 병원 이름·전화번호·예약은 가장 최근 요청이 이 채팅일 때만 안다 (연결됨·예약됨이면 병원이 있다)
+  const latest = useLatestCareRequest().data;
+  const request = latest?.requestId === requestId ? latest : null;
+  const hospital = request?.hospital ?? null;
   const [text, setText] = useState('');
-  const listRef = useRef<FlatList<CareMessage>>(null);
+  const listRef = useRef<FlatList<ChatRow>>(null);
 
-  const count = messages.data?.length ?? 0;
+  // 예약 확정 카드는 예약이 만들어진 시각 위치에 끼워 넣는다 (취소된 예약은 넣지 않음)
+  const appointment = request?.appointment && request.appointment.status !== 'cancelled' ? request.appointment : null;
+  const rows: ChatRow[] = (messages.data ?? []).map((m) => ({ kind: 'message', message: m, createdAt: m.createdAt }));
+  if (appointment) {
+    const at = rows.findIndex((r) => new Date(r.createdAt) > new Date(appointment.createdAt));
+    rows.splice(at === -1 ? rows.length : at, 0, { kind: 'booked', appointment, createdAt: appointment.createdAt });
+  }
+
+  const count = rows.length;
   useEffect(() => {
     if (count) setTimeout(() => listRef.current?.scrollToEnd({ animated: false }), 0);
   }, [count]);
@@ -96,11 +132,18 @@ export default function BookingChat() {
       ) : (
         <FlatList
           ref={listRef}
-          data={messages.data}
-          keyExtractor={(m) => String(m.messageId)}
+          data={rows}
+          keyExtractor={(r) => (r.kind === 'message' ? String(r.message.messageId) : `booked-${r.appointment.appointmentId}`)}
           contentContainerClassName="grow gap-3 px-4 py-4"
           renderItem={({ item, index }) => (
-            <Bubble message={item} showDate={index === 0 || !isSameDay(messages.data[index - 1].createdAt, item.createdAt)} />
+            <View>
+              {(index === 0 || !isSameDay(rows[index - 1].createdAt, item.createdAt)) && <DateChip iso={item.createdAt} />}
+              {item.kind === 'message' ? (
+                <Bubble message={item.message} senderLabel={item.message.senderName ?? hospital?.name ?? null} />
+              ) : (
+                <BookedCard appointment={item.appointment} />
+              )}
+            </View>
           )}
           ListEmptyComponent={
             <Text className="mt-10 text-center font-noto text-14 text-ink-sub">병원에 편하게 먼저 인사를 건네도 괜찮아요</Text>
