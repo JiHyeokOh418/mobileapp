@@ -4,7 +4,12 @@
 import { apiRequest } from '@/apis/client';
 
 export type ChatSessionStatus = 'scheduled' | 'active' | 'ended' | 'abandoned' | 'missed' | 'cancelled';
-export type ChatSessionType = 'counseling' | 'intake';
+/**
+ * 서버 chat_sessions.session_type
+ * - morning·lunch·evening·night: 하루 4번 시간대 세션 / assessment: 척도 검사(PHQ-9, 저녁 시간대)
+ * - intake: 초진 전 사전 문진 / counseling: 예전 하루 1회 상담 (서버에서 제거 예정)
+ */
+export type ChatSessionType = 'morning' | 'lunch' | 'evening' | 'night' | 'assessment' | 'intake' | 'counseling';
 export type MessageRole = 'user' | 'assistant';
 export type ChatExpression = 'default' | 'smile' | 'big_smile' | 'sad';
 
