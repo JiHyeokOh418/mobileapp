@@ -1,10 +1,8 @@
 /**
  * 가방 API (.claude/rule/backend_api.md [myroom] GET /myroom/bag).
- * EXPO_PUBLIC_USE_MOCK_API 가 'false' 가 아니면 mock(src/mocks/bag.ts)을 쓴다.
  */
 import { apiRequest } from '@/apis/client';
 import type { ItemCategory, Season } from '@/apis/shop.api';
-import { mockBagApi } from '@/mocks/bag';
 
 /** BagItemResponseDTO */
 export interface BagItem {
@@ -35,10 +33,6 @@ export interface BagApi {
   getBag: () => Promise<BagResponse>;
 }
 
-const realBagApi: BagApi = {
+export const bagApi: BagApi = {
   getBag: () => apiRequest<BagResponse>('/myroom/bag'),
 };
-
-const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
-
-export const bagApi: BagApi = USE_MOCK ? mockBagApi : realBagApi;

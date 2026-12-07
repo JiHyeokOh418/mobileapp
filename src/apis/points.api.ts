@@ -1,9 +1,7 @@
 /**
- * 포인트 API (.claude/rule/backend_api.md [points] GET /points).
- * EXPO_PUBLIC_USE_MOCK_API 가 'false' 가 아니면 mock(src/mocks/points.ts)을 쓴다.
+ * 포인트 API (.claude/rule/backend_api.md [points] GET /points, /points/histories).
  */
 import { apiRequest } from '@/apis/client';
-import { mockPointsApi } from '@/mocks/points';
 
 /** PointSummaryResponseDTO */
 export interface PointSummary {
@@ -12,14 +10,32 @@ export interface PointSummary {
   earnedThisMonth: number;
 }
 
-export interface PointsApi {
-  getSummary: () => Promise<PointSummary>;
+export type PointHistoryTab = 'all' | 'earn' | 'spend';
+
+export interface PointHistory {
+  historyId: number;
+  /** cancel = 사용 취소(되돌려 받음) */
+  historyType: 'earn' | 'spend' | 'cancel';
+  /** 쓴 포인트도 양수로 온다 */
+  amount: number;
+  balanceAfter: number;
+  reason: string | null;
+  missionId: number | null;
+  itemId: number | null;
+  createdAt: string;
 }
 
-const realPointsApi: PointsApi = {
+export interface PointHistoryPage {
+  items: PointHistory[];
+  /** 더 없으면 null */
+  nextCursor: number | null;
+}
+
+export const POINT_HISTORY_PAGE_SIZE = 20;
+
+export const pointsApi = {
   getSummary: () => apiRequest<PointSummary>('/points'),
+  /** 최신순, 커서 방식 */
+  getHistories: (type: PointHistoryTab, cursor?: number) =>
+    apiRequest<PointHistoryPage>('/points/histories', { query: { type, cursor, size: POINT_HISTORY_PAGE_SIZE } }),
 };
-
-const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
-
-export const pointsApi: PointsApi = USE_MOCK ? mockPointsApi : realPointsApi;

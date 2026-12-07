@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
 import { cn } from '@/lib/utils';
-import { weathers, type WeatherId } from '@/mocks/mypage';
+import { weathers, type WeatherId } from '@/constants/mypage';
 import { colors } from '@/theme';
 
 const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];

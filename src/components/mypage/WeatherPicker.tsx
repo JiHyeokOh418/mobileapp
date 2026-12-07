@@ -1,7 +1,7 @@
 import { Image, Pressable, Text, View } from 'react-native';
 
 import { cn } from '@/lib/utils';
-import { weathers, type WeatherId } from '@/mocks/mypage';
+import { weathers, type WeatherId } from '@/constants/mypage';
 
 interface WeatherPickerProps {
   value: WeatherId | null;

@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api"
-import { mockCreateDiary, mockDiaries, mockDiary, mockDiaryHome } from "@/mocks/diary.mock"
-import { withDevMock } from "@/mocks/withDevMock"
+import { mockCreateDiary, mockDiaries, mockDiary, mockDiaryHome } from "@/constants/diary.mock"
+import { withDevMock } from "@/constants/withDevMock"
 import {
     DiaryCreateRequestDTO,
     DiaryCreateResponseDTO,

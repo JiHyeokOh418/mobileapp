@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api"
-import { mockCreateMood, mockMoodRecord, mockUpdateMood } from "@/mocks/diary.mock"
-import { withDevMock } from "@/mocks/withDevMock"
+import { mockCreateMood, mockMoodRecord, mockUpdateMood } from "@/constants/diary.mock"
+import { withDevMock } from "@/constants/withDevMock"
 import { MoodRecordDetailDTO, MoodRecordDTO, MoodRecordSaveDTO } from "@/types/mood.type"
 
 // 날짜별 마음 기록

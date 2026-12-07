@@ -1,8 +1,8 @@
 /**
- * 알림 API (S5). 새 화면용이라 mock 없이 실제 API만 쓴다.
+ * 알림 API (S5).
  * - 위기(crisis) 알림은 서버가 환자에게 보내지 않는다.
  * - 목록을 받아도 읽음 처리되지 않는다. 한 건씩 POST /{id}/read (여러 번 불러도 처음 읽은 시각 유지)
- * - "모두 읽음" API 는 없다.
+ * - 모두 읽음: POST /read-all
  */
 import { apiRequest } from '@/apis/client';
 import type { Page } from '@/apis/page';
@@ -18,6 +18,10 @@ export interface AppNotification {
   /** null 이면 안 읽음 */
   readAt: string | null;
   schedule: { scheduleId: number; title: string; startAt: string } | null;
+  /** 진료 요청 알림(request·chat)일 때 */
+  requestId: number | null;
+  /** 예약 알림(appointment)일 때 */
+  appointmentId: number | null;
 }
 
 export interface NotificationPage extends Page<AppNotification> {
@@ -31,4 +35,5 @@ export const notificationApi = {
   list: (offset: number) =>
     apiRequest<NotificationPage>('/notifications', { query: { offset, limit: NOTIFICATION_PAGE_SIZE } }),
   read: (id: number) => apiRequest<AppNotification>(`/notifications/${id}/read`, { method: 'POST' }),
+  readAll: () => apiRequest<{ updatedCount: number; unreadCount: number }>('/notifications/read-all', { method: 'POST' }),
 };

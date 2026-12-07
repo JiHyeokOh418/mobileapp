@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
-import { pointsApi } from '@/apis/points.api';
+import { pointsApi, type PointHistoryTab } from '@/apis/points.api';
 
 export const POINT_SUMMARY_QUERY_KEY = ['points', 'summary'] as const;
 
@@ -10,4 +10,14 @@ export const POINT_SUMMARY_QUERY_KEY = ['points', 'summary'] as const;
  */
 export function usePointSummary() {
   return useQuery({ queryKey: POINT_SUMMARY_QUERY_KEY, queryFn: pointsApi.getSummary });
+}
+
+/** 포인트 내역 (최신순, 아래로 내리면 더 불러오기) */
+export function usePointHistories(type: PointHistoryTab) {
+  return useInfiniteQuery({
+    queryKey: [...POINT_SUMMARY_QUERY_KEY, 'histories', type],
+    initialPageParam: undefined as number | undefined,
+    queryFn: ({ pageParam }) => pointsApi.getHistories(type, pageParam),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
 }
