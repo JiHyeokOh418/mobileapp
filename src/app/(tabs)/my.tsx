@@ -17,6 +17,7 @@ import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
 import { useBagQuery } from '@/hooks/useBag';
 import { CHARACTER_QUERY_KEY, useCharacter } from '@/hooks/useCharacter';
 import { getInteractionErrorMessage, useItemUseMutation, usePlayMutation } from '@/hooks/useInteraction';
+import { toFurniturePlacements, usePlacementsQuery } from '@/hooks/usePlacement';
 import { usePointSummary } from '@/hooks/usePoints';
 import { useRoomSheet } from '@/hooks/useRoomSheet';
 import { useShopQuery } from '@/hooks/useShop';
@@ -58,6 +59,7 @@ export default function My() {
   const allBagItems = useBagQuery().data?.items ?? [];
   // 기본 씻기기·먹이기(id 1, 2)와 다 쓴(0개) 아이템은 가방에 표시하지 않는다
   const bagItems = allBagItems.filter((item) => !isBasicItem(item.itemId) && item.quantity > 0);
+  const furnitures = toFurniturePlacements(usePlacementsQuery().data?.placements ?? []);
   const itemUse = useItemUseMutation();
   const play = usePlayMutation();
   const isRequesting = itemUse.isPending || play.isPending;
@@ -146,11 +148,18 @@ export default function My() {
     play.reset();
   };
 
+  // 가구는 시트를 닫고 배치 화면으로 (탭바·시트 없이 방 장면만)
+  const onPlaceFurniture = (item: BagItem) => {
+    closeSheet();
+    router.push({ pathname: '/furniture-place', params: { itemId: String(item.itemId) } });
+  };
+
   return (
     <FullBleedContainer>
       <RoomStage
         mascotName={character?.name ?? DEFAULT_CHARACTER_NAME}
         character={character ?? DEFAULT_CHARACTER_LAYERS}
+        furnitures={furnitures}
         offsetY={stageOffset}
       />
 
@@ -195,6 +204,7 @@ export default function My() {
         }
         onClose={closeSheet}
         onConfirm={() => sheet?.target.kind === 'item' && requestItemUse(sheet.target.item)}
+        onPlaceFurniture={onPlaceFurniture}
       />
     </FullBleedContainer>
   );

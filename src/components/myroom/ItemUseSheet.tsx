@@ -14,7 +14,7 @@ import {
   toFullness,
   type CharacterProfile,
 } from '@/components/character/characterProfile';
-import { getItemImage, isBasicItem } from '@/components/item/itemAssets';
+import { getFurnitureKey, getItemImage, isBasicItem } from '@/components/item/itemAssets';
 import ShopItemThumb from '@/components/shop/ShopItemThumb';
 import { SEASON_LABEL, withObjectParticle } from '@/components/shop/shopItemView';
 import { cn } from '@/lib/utils';
@@ -40,6 +40,8 @@ interface ItemUseSheetProps {
   errorMessage: string | null;
   onClose: () => void;
   onConfirm: () => void;
+  /** 가구: "가구 배치하기" → 배치 화면으로 */
+  onPlaceFurniture: (item: BagItem) => void;
 }
 
 /**
@@ -143,11 +145,21 @@ function SheetButton({
 
 type ConfirmContentProps = Omit<SheetBodyProps, 'step' | 'target' | 'result' | 'levelBefore'> & { item: BagItem };
 
-function ConfirmContent({ item, character, isUsing, errorMessage, onClose, onConfirm }: ConfirmContentProps) {
+function ConfirmContent({
+  item,
+  character,
+  isUsing,
+  errorMessage,
+  onClose,
+  onConfirm,
+  onPlaceFurniture,
+}: ConfirmContentProps) {
   const basic = isBasicItem(item.itemId);
   const isSnack = item.category === 'snack';
   const isCare = item.category === 'care';
   const usable = isSnack || isCare;
+  // 앱에 그림이 있는 가구만 배치할 수 있다
+  const placeable = item.category === 'furniture' && getFurnitureKey(item.itemId) !== null;
 
   const title = isSnack
     ? `${withObjectParticle(item.name)} 줄까요?`
@@ -186,7 +198,8 @@ function ConfirmContent({ item, character, isUsing, errorMessage, onClose, onCon
         {!basic && <InfoRow label="보유 개수" value={`${item.quantity}개`} />}
         {isSnack && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={statValue(character?.hunger, toFullness)} />}
         {isCare && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={statValue(character?.dirtiness, toCleanliness)} />}
-        {!usable && <Text className="font-noto text-14 text-ink-sub">방 꾸미기 기능이 생기면 배치할 수 있어요</Text>}
+        {placeable && <InfoRow label="마이룸" value={item.placed ? '놓여 있어요' : '아직 놓지 않았어요'} />}
+        {!usable && !placeable && <Text className="font-noto text-14 text-ink-sub">아직 쓸 수 없는 아이템이에요</Text>}
       </View>
 
       {errorMessage && (
@@ -197,13 +210,21 @@ function ConfirmContent({ item, character, isUsing, errorMessage, onClose, onCon
 
       <View className="mt-6 flex-row gap-4">
         <SheetButton label="닫기" variant="secondary" onPress={onClose} disabled={isUsing} />
-        <SheetButton
-          label={isSnack ? '주기' : isCare ? '쓰기' : '꾸미기는 준비 중이에요'}
-          variant="primary"
-          onPress={onConfirm}
-          disabled={!usable}
-          loading={isUsing}
-        />
+        {placeable ? (
+          <SheetButton
+            label={item.placed ? '위치 바꾸기' : '가구 배치하기'}
+            variant="primary"
+            onPress={() => onPlaceFurniture(item)}
+          />
+        ) : (
+          <SheetButton
+            label={isSnack ? '주기' : isCare ? '쓰기' : '준비 중이에요'}
+            variant="primary"
+            onPress={onConfirm}
+            disabled={!usable}
+            loading={isUsing}
+          />
+        )}
       </View>
     </View>
   );
