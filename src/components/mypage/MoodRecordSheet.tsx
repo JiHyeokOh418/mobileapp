@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WeatherPicker from '@/components/mypage/WeatherPicker';
 import { cn } from '@/lib/utils';
 import { NOTE_MAX, type MoodRecord } from '@/mocks/mood';
-import { emotions, type Emotion, type WeatherId } from '@/mocks/mypage';
+import { emotions, type Emotion, type WeatherId } from '@/constants/mypage';
 import { colors } from '@/theme';
 
 /** 디자인 배치: 1줄 4개 / 2줄 4개 / 3줄 2개 */

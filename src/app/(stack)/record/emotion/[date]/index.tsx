@@ -9,7 +9,7 @@ import TitleBar from '@/components/layout/TitleBar';
 import EmotionTag from '@/components/mypage/EmotionTag';
 import Toggle from '@/components/mypage/Toggle';
 import { formatDateLabel, moodRecordDetails } from '@/mocks/mood';
-import { MYPAGE_IMAGES, weathers } from '@/mocks/mypage';
+import { MYPAGE_IMAGES, weathers } from '@/constants/mypage';
 import { colors } from '@/theme';
 
 function Card({ title, children }: { title: string; children: ReactNode }) {

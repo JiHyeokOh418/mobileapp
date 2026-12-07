@@ -22,7 +22,7 @@ import {
   type CareItem,
 } from '@/mocks/care';
 import { todayMoodRecord, type MoodRecord } from '@/mocks/mood';
-import { MYPAGE_IMAGES, type WeatherId } from '@/mocks/mypage';
+import { MYPAGE_IMAGES, type WeatherId } from '@/constants/mypage';
 import { colors } from '@/theme';
 
 function Section({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {

@@ -1,5 +1,5 @@
 /**
- * 마이페이지 설정·프로필 API (S4 설정, S11 내 담당 의사). 새 화면용이라 mock 없이 실제 API만 쓴다.
+ * 마이페이지 설정·프로필 API (S4 설정, S11 내 담당 의사).
  */
 import { apiRequest } from '@/apis/client';
 

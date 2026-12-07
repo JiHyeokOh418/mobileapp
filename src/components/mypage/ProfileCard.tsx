@@ -1,7 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image, Text, View } from 'react-native';
 
-import { MYPAGE_IMAGES, type MyPageUser } from '@/mocks/mypage';
+import { MYPAGE_IMAGES } from '@/constants/mypage';
+import type { MyPageUser } from '@/mocks/mypage';
 import { colors } from '@/theme';
 
 /** 01·02 상단 프로필 카드 (높이 97): 마음이 + 날짜 + 인사 + 단계 칩 + 함께한 날 */

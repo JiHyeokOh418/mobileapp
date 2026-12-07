@@ -7,7 +7,8 @@ import TitleBar from '@/components/layout/TitleBar';
 import { cn } from '@/lib/utils';
 import { diaries, DIARY_TODAY, diaryWeekDates, findDiary, type Diary, type DiaryTone } from '@/mocks/diary';
 import { formatDateLabel } from '@/mocks/mood';
-import { MYPAGE_IMAGES, myPageUser } from '@/mocks/mypage';
+import { MYPAGE_IMAGES } from '@/constants/mypage';
+import { myPageUser } from '@/mocks/mypage';
 import { colors } from '@/theme';
 
 const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];

@@ -1,4 +1,4 @@
-import type { Emotion, WeatherId } from '@/mocks/mypage';
+import type { Emotion, WeatherId } from '@/constants/mypage';
 
 /**
  * 09·10 마음 돌아보기 mock (PNG 값 그대로).

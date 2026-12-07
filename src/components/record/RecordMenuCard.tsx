@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import { cn } from '@/lib/utils';
-import type { RecordMenu, RecordMenuTone } from '@/mocks/record';
+import type { RecordMenu, RecordMenuTone } from '@/constants/record';
 import { colors } from '@/theme';
 
 const TONE: Record<RecordMenuTone, { border: string; iconBg: string; iconColor: string }> = {

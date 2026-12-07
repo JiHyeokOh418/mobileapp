@@ -10,7 +10,7 @@ import EmotionTag from '@/components/mypage/EmotionTag';
 import WeekMoodChart from '@/components/mypage/WeekMoodChart';
 import { cn } from '@/lib/utils';
 import { formatDateLabel } from '@/mocks/mood';
-import { MYPAGE_IMAGES, weathers, type WeatherId } from '@/mocks/mypage';
+import { MYPAGE_IMAGES, weathers, type WeatherId } from '@/constants/mypage';
 import {
   monthSummary,
   REVIEW_MONTH,

@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import AuthLogo from '@/components/auth/AuthLogo';
 import MascotImage from '@/components/auth/MascotImage';
-import { MASCOT_SOURCE } from '@/mocks/auth';
+import { MASCOT_SOURCE } from '@/constants/auth';
 
 interface OnboardingWelcomeProps {
   onPressSkip: () => void;

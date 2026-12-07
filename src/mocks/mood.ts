@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import type { Emotion, WeatherId } from '@/mocks/mypage';
+import type { Emotion, WeatherId } from '@/constants/mypage';
 
 /**
  * 기분 기록 mock (04 캘린더 PNG 값 그대로).

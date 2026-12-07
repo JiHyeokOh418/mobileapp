@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CenterTitleBar from '@/components/layout/CenterTitleBar';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import { cn } from '@/lib/utils';
-import { editProfileDefaults, MYPAGE_IMAGES, NICKNAME_MAX, type Gender } from '@/mocks/mypage';
+import { MYPAGE_IMAGES, NICKNAME_MAX, type Gender } from '@/constants/mypage';
+import { editProfileDefaults } from '@/mocks/mypage';
 import { colors } from '@/theme';
 
 const GENDERS: { id: Gender; label: string }[] = [
