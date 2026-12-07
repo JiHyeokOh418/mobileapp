@@ -47,7 +47,7 @@ assert.equal(items.find((i) => i.id === 3).stoppedEarly, true);
 console.log('counsel ok');
 
 // 수면 시각 계산 (디자인 예시)
-const { resolveSleep, minutesBetween, weekBars } = await import('../src/lib/sleep.ts');
+const { resolveSleep, minutesBetween, weekBars, defaultWakeDay } = await import('../src/lib/sleep.ts');
 const t = (h, m) => new Date(2000, 0, 1, h, m);
 const day = new Date(2026, 11, 6);
 const night = resolveSleep(day, t(23, 40), t(7, 0));
@@ -61,4 +61,8 @@ const week = weekBars([{ recordDate: '2026-11-30', sleepMinutes: 400 }, { record
 assert.deepEqual(week.bars.map((b) => b.minutes), [400, null, null, null, null, null, 440]);
 assert.equal(week.avg, 420);
 assert.equal(week.bars[6].isToday, true);
+// 기본 일어난 날: 오전 7시 전에 열면 어제, 지나면 오늘
+assert.equal(defaultWakeDay(t(7, 0), new Date(2026, 11, 7, 6, 30)).getDate(), 6);
+assert.equal(defaultWakeDay(t(7, 0), new Date(2026, 11, 7, 7, 0)).getDate(), 7);
+assert.equal(defaultWakeDay(t(7, 0), new Date(2026, 11, 1, 2, 0)).getMonth(), 10);
 console.log('sleep ok');
