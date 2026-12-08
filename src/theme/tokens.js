@@ -7,11 +7,13 @@
 
 const colors = {
   /** 모든 화면 공통 단색 배경 */
-  app: '#F7F8FA',
+  app: '#FFFFFF',
+  /** 흰 카드 안쪽의 연회색 칸 (목표 줄, 말풍선, 입력창 등). 화면 배경이 흰색이 되면서 따로 둔다 */
+  fill: '#F4F6FA',
   surface: '#FFFFFF',
-  ink: '#1B1F2A',
-  'ink-sub': '#5F6675',
-  line: '#ECEEF3',
+  ink: '#1F2A3D',
+  'ink-sub': '#6F7A90',
+  line: '#E2E5EA',
   divider: '#E5E8EE',
 
   primary: '#3B6EF5',

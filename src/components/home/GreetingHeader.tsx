@@ -39,7 +39,7 @@ function CircleButton({ icon, image, accessibilityLabel, showDot = false, onPres
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-70 ios:shadow-card android:elevation-card"
+      className="h-11 w-11 items-center justify-center rounded-full border border-line bg-surface active:opacity-70"
     >
       {image ? (
         <Image source={image} resizeMode="contain" className="h-6 w-6" accessibilityIgnoresInvertColors />

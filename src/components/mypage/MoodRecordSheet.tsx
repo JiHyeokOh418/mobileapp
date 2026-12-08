@@ -139,7 +139,7 @@ function SheetBody({
                           'h-[38px] min-w-14 items-center justify-center rounded-full border px-3.5',
                           selected
                             ? 'border-accent-blue bg-primary'
-                            : 'border-divider bg-surface ios:shadow-card android:elevation-card',
+                            : 'border-divider bg-surface',
                         )}
                       >
                         <Text
@@ -157,7 +157,7 @@ function SheetBody({
             <Text className="mt-[22px] font-noto-bold text-15 text-ink">
               한 줄 남기기 <Text className="font-noto text-12 text-ink-sub">쓰고 싶을 때만요</Text>
             </Text>
-            <View className="mt-3 h-[79px] justify-between rounded-card border border-divider bg-app px-4 pb-2.5 pt-3.5">
+            <View className="mt-3 h-[79px] justify-between rounded-card border border-divider bg-fill px-4 pb-2.5 pt-3.5">
               <TextInput
                 value={note}
                 onChangeText={setNote}

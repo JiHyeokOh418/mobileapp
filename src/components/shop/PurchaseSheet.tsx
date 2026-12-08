@@ -209,7 +209,7 @@ function ConfirmContent({
         </View>
       )}
 
-      <View className="mt-4 gap-2 rounded-card border border-line bg-app px-4 py-3">
+      <View className="mt-4 gap-2 rounded-card border border-line bg-fill px-4 py-3">
         <View className="flex-row items-center justify-between">
           <Text className="font-noto text-14 text-ink-sub">가격</Text>
           <Text className="font-noto-bold text-14 text-ink">{formatPoint(total)}</Text>

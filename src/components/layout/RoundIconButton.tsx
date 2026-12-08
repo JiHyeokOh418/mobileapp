@@ -17,7 +17,7 @@ export default function RoundIconButton({ icon, accessibilityLabel, onPress }: R
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-70 ios:shadow-card android:elevation-card"
+      className="h-11 w-11 items-center justify-center rounded-full border border-line bg-surface active:opacity-70"
     >
       <Ionicons name={icon} size={24} color={colors.primary} />
     </Pressable>

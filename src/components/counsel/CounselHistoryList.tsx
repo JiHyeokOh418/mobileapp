@@ -42,7 +42,7 @@ export default function CounselHistoryList({ items, onPressItem, onPressViewAll 
             accessibilityRole="button"
             accessibilityLabel={`${item.dateLabel} 상담 기록, ${item.preview}`}
             onPress={() => onPressItem?.(item.id)}
-            className="h-[72px] flex-row items-center rounded-card bg-surface px-4 active:opacity-85 ios:shadow-card android:elevation-card"
+            className="h-[72px] flex-row items-center rounded-card border border-line bg-surface px-4 active:opacity-85"
           >
             <View className="h-11 w-11 items-center justify-center rounded-full bg-soft-blue">
               <Ionicons name="chatbubble-outline" size={20} color={colors.primary} />

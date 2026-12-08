@@ -66,7 +66,7 @@ function Body({ schedule, onClose }: { schedule: CalendarSchedule; onClose: () =
       {schedule.memo ? (
         <View className="gap-1.5">
           <Text className="px-1 font-noto-medium text-12 text-ink-sub">메모</Text>
-          <View className="rounded-card bg-app px-4 py-3.5">
+          <View className="rounded-card bg-fill px-4 py-3.5">
             <Text className="font-noto text-15 leading-6 text-ink">{schedule.memo}</Text>
           </View>
         </View>

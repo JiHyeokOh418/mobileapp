@@ -47,7 +47,7 @@ export default function CareList({ items, onPressViewAll }: CareListProps) {
               accessibilityLabel={`${item.name}, ${item.rewardPoint}포인트, ${done ? '완료' : '미완료'}`}
               className={cn(
                 'h-[52px] flex-row items-center rounded-item border-[1.5px] bg-surface px-4',
-                done ? 'border-done' : 'border-line ios:shadow-card android:elevation-card',
+                done ? 'border-done' : 'border-line',
               )}
             >
               <View

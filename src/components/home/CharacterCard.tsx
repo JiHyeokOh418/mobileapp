@@ -38,7 +38,7 @@ export default function CharacterCard({ characterName, totalPoints, character, o
             accessibilityRole="button"
             accessibilityLabel="마음이와 대화하기"
             onPress={onPressChat}
-            className="mt-2.5 h-11 flex-row items-center justify-center gap-1 rounded-button bg-primary active:opacity-85 ios:shadow-card android:elevation-card"
+            className="mt-2.5 h-11 flex-row items-center justify-center gap-1 rounded-button bg-primary active:opacity-85"
           >
             <Text className="font-noto-bold text-14 text-on-primary">대화하기</Text>
             <Ionicons name="chevron-forward" size={16} color={colors['on-primary']} />

@@ -90,7 +90,7 @@ function DiaryForm({ date, diary }: { date: string; diary: Diary | null }) {
       </Text>
 
       <Text className="mt-[26px] font-noto-bold text-11 text-ink-sub">{isToday ? '오늘의 이야기' : '이날의 이야기'}</Text>
-      <View className="mt-2.5 h-[199px] justify-between rounded-tile border border-divider bg-surface px-[17px] pb-3.5 pt-[18px] ios:shadow-card android:elevation-card">
+      <View className="mt-2.5 h-[199px] justify-between rounded-tile border border-divider bg-surface px-[17px] pb-3.5 pt-[18px]">
         <TextInput
           value={content}
           onChangeText={setContent}

@@ -18,7 +18,7 @@ interface ProfileCardProps {
 export default function ProfileCard({ nickname, dateLabel, stageLabel, daysTogether }: ProfileCardProps) {
   return (
     <View className="h-[97px] flex-row items-center gap-[22px] rounded-card-lg border border-line bg-surface px-4">
-      <View className="h-[72px] w-[72px] items-center justify-center rounded-card-lg border-2 border-line-blue bg-app">
+      <View className="h-[72px] w-[72px] items-center justify-center rounded-card-lg border-2 border-line-blue bg-fill">
         <Image
           source={MYPAGE_IMAGES.mascotDefault}
           resizeMode="contain"
