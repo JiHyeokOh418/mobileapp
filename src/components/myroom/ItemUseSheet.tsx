@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { BagItem } from '@/apis/bag.api';
 import { PLAY_DAILY_LIMIT, type InteractionResponse } from '@/apis/interaction.api';
-import { getStageLabel } from '@/components/character/characterAssets';
+import { getStageLabel, isLevelUp } from '@/components/character/characterAssets';
 import {
   DEFAULT_CHARACTER_NAME,
   STAT_LABELS,
@@ -198,7 +198,7 @@ function ConfirmContent({
         {!basic && <InfoRow label="보유 개수" value={`${item.quantity}개`} />}
         {isSnack && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={statValue(character?.hunger, toFullness)} />}
         {isCare && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={statValue(character?.dirtiness, toCleanliness)} />}
-        {placeable && <InfoRow label="마이룸" value={item.placed ? '놓여 있어요' : '아직 놓지 않았어요'} />}
+        {placeable && <Text className="font-noto text-14 text-ink-sub">마이룸 바닥에 놓을 수 있어요</Text>}
         {!usable && !placeable && <Text className="font-noto text-14 text-ink-sub">아직 쓸 수 없는 아이템이에요</Text>}
       </View>
 
@@ -211,11 +211,8 @@ function ConfirmContent({
       <View className="mt-6 flex-row gap-4">
         <SheetButton label="닫기" variant="secondary" onPress={onClose} disabled={isUsing} />
         {placeable ? (
-          <SheetButton
-            label={item.placed ? '위치 바꾸기' : '가구 배치하기'}
-            variant="primary"
-            onPress={() => onPlaceFurniture(item)}
-          />
+          // 놓은 가구는 가방에 보이지 않는다 (옮기기·배치 해제는 마이룸에서 가구를 눌러서)
+          <SheetButton label="가구 배치하기" variant="primary" onPress={() => onPlaceFurniture(item)} />
         ) : (
           <SheetButton
             label={isSnack ? '주기' : isCare ? '쓰기' : '준비 중이에요'}
@@ -244,8 +241,12 @@ function CompleteContent({ target, result, levelBefore, character, onClose }: Co
         : `${nameWithParticle} 깨끗해졌어요`;
 
   const notices: string[] = [];
-  if (levelBefore !== null && result.characterLevel > levelBefore) {
-    notices.push(`${getStageLabel(result.characterLevel)} 단계로 자랐어요!`);
+  if (levelBefore !== null && isLevelUp(levelBefore, result.characterLevel)) {
+    notices.push(
+      result.characterLevel < levelBefore
+        ? '꽃이 지고 다시 새싹이 돋았어요!'
+        : `${getStageLabel(result.characterLevel)} 단계로 자랐어요!`,
+    );
   }
   const flowerName = result.currentFlower?.name;
   if (result.newFlowerRegistered && flowerName) {

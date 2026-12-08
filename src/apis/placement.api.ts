@@ -31,9 +31,14 @@ export interface PlacementRequest {
 export interface PlacementApi {
   getPlacements: () => Promise<PlacementListResponse>;
   place: (request: PlacementRequest) => Promise<Placement>;
+  /** 배치 해제 (DELETE /myroom/placements/{item_id}). 가방 아이템은 그대로, 놓여 있지 않으면 404 */
+  remove: (itemId: number) => Promise<void>;
 }
 
 export const placementApi: PlacementApi = {
   getPlacements: () => apiRequest<PlacementListResponse>('/myroom/placements'),
   place: (request) => apiRequest<Placement>('/myroom/placements', { method: 'PUT', body: request }),
+  remove: async (itemId) => {
+    await apiRequest<null>(`/myroom/placements/${itemId}`, { method: 'DELETE' });
+  },
 };

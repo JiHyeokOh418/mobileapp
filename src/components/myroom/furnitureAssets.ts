@@ -165,17 +165,39 @@ export interface FloorBox {
 /** 서버와 같은 비교 오차 (myroom_service.py EPSILON) */
 const EPSILON = 1e-6;
 
+/** 바닥 위 점 (바닥 1×1 기준 비율) */
+export interface FloorPoint {
+  x: number;
+  y: number;
+}
+
 /**
- * 마음이 바닥 판정 상자. 서버 CHARACTER_FOOTPRINT(0.1×0.1) 크기에,
- * RoomStage 가 마음이를 그리는 자리(발끝 = 바닥 한가운데)를 상자의 아래 가운데로 둔다.
+ * 마음이 바닥 판정 상자 크기 (서버 CHARACTER_FOOTPRINT 0.1×0.1).
+ * 마음이 발끝 = 상자의 아래 가운데. 서버 position 은 상자의 왼쪽 위다.
  */
-const MASCOT_FOOTPRINT = 0.1;
-export const MASCOT_FLOOR_BOX: FloorBox = {
-  x: 0.5 - MASCOT_FOOTPRINT / 2,
-  y: 0.5 - MASCOT_FOOTPRINT,
-  w: MASCOT_FOOTPRINT,
-  h: MASCOT_FOOTPRINT,
-};
+export const MASCOT_FOOTPRINT = 0.1;
+
+/** 상자가 바닥 밖으로 나가지 않게 왼쪽 위 위치를 붙잡는다 */
+export function clampBoxToFloor(x: number, y: number, w: number, h: number): FloorPoint {
+  return { x: Math.min(Math.max(x, 0), 1 - w), y: Math.min(Math.max(y, 0), 1 - h) };
+}
+
+/** 위치를 정한 적 없는 마음이의 자리: 발끝이 바닥 한가운데 */
+export function getCenteredMascotPosition(): FloorPoint {
+  return { x: 0.5 - MASCOT_FOOTPRINT / 2, y: 0.5 - MASCOT_FOOTPRINT };
+}
+
+/** 마음이 바닥 판정 상자. position 이 없으면 바닥 한가운데 (앱은 이때도 마음이를 장애물로 친다) */
+export function getMascotFloorBox(position: FloorPoint | null): FloorBox {
+  const { x, y } = position ?? getCenteredMascotPosition();
+  return { x, y, w: MASCOT_FOOTPRINT, h: MASCOT_FOOTPRINT };
+}
+
+/** 마음이 발끝(상자 아래 가운데)의 바닥 좌표 */
+export function getMascotFeet(position: FloorPoint | null): FloorPoint {
+  const box = getMascotFloorBox(position);
+  return { x: box.x + box.w / 2, y: box.y + box.h };
+}
 
 /** 가구의 바닥 판정 상자 */
 export function getFootprintBox(placement: FurniturePlacement): FloorBox {
@@ -193,11 +215,7 @@ export function boxesOverlap(a: FloorBox, b: FloorBox): boolean {
 /** 바닥 판정 상자가 바닥 밖으로 나가지 않게 위치를 붙잡는다 */
 export function clampToFloor(key: FurnitureKey, x: number, y: number): FurniturePlacement {
   const spec = FURNITURE_SPECS[key];
-  return {
-    key,
-    x: Math.min(Math.max(x, 0), 1 - spec.footprintW),
-    y: Math.min(Math.max(y, 0), 1 - spec.footprintH),
-  };
+  return { key, ...clampBoxToFloor(x, y, spec.footprintW, spec.footprintH) };
 }
 
 /** 바닥 한가운데에 놓은 배치 (배치 화면 첫 위치) */
@@ -221,6 +239,8 @@ export function getFurnitureFrame(
     top: baseBottomY - spec.anchorY * height,
     width,
     height,
+    /** 바닥 판정 상자의 가로 가운데 (선택 버튼 위치 기준) */
+    baseCenterX,
     /** 앞뒤 정렬 기준 (바닥 판정 상자의 아래 끝, 클수록 앞) */
     baseBottomY,
   };

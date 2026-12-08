@@ -6,18 +6,23 @@ import { Alert, View } from 'react-native';
 import type { BagItem } from '@/apis/bag.api';
 import type { InteractionResponse } from '@/apis/interaction.api';
 import { DEFAULT_CHARACTER_LAYERS, DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
-import { BASIC_ITEM_IDS, isBasicItem } from '@/components/item/itemAssets';
+import { BASIC_ITEM_IDS, getFurnitureKey, isBasicItem } from '@/components/item/itemAssets';
 import FullBleedContainer from '@/components/layout/FullBleedContainer';
 import CareActionRow from '@/components/myroom/CareActionRow';
 import CareSheet from '@/components/myroom/CareSheet';
 import InventoryPanel from '@/components/myroom/InventoryPanel';
 import ItemUseSheet, { type InteractionTarget, type ItemUseStep } from '@/components/myroom/ItemUseSheet';
-import RoomStage from '@/components/myroom/RoomStage';
+import RoomStage, { type RoomSelection } from '@/components/myroom/RoomStage';
 import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
 import { useBagQuery } from '@/hooks/useBag';
 import { CHARACTER_QUERY_KEY, useCharacter } from '@/hooks/useCharacter';
 import { getInteractionErrorMessage, useItemUseMutation, usePlayMutation } from '@/hooks/useInteraction';
-import { toFurniturePlacements, usePlacementsQuery } from '@/hooks/usePlacement';
+import {
+  isAlreadyRemovedError,
+  toFurniturePlacements,
+  usePlacementsQuery,
+  useRemoveFurnitureMutation,
+} from '@/hooks/usePlacement';
 import { usePointSummary } from '@/hooks/usePoints';
 import { useRoomSheet } from '@/hooks/useRoomSheet';
 import { useShopQuery } from '@/hooks/useShop';
@@ -57,13 +62,20 @@ export default function My() {
   // 불러오기 전에는 기본 모습만 그리고, 정보 카드는 숨긴다
   const character = useCharacter().data ?? null;
   const allBagItems = useBagQuery().data?.items ?? [];
-  // 기본 씻기기·먹이기(id 1, 2)와 다 쓴(0개) 아이템은 가방에 표시하지 않는다
-  const bagItems = allBagItems.filter((item) => !isBasicItem(item.itemId) && item.quantity > 0);
-  const furnitures = toFurniturePlacements(usePlacementsQuery().data?.placements ?? []);
+  // 기본 씻기기·먹이기(id 1, 2), 다 쓴(0개) 아이템, 방에 놓은 가구는 가방에 표시하지 않는다
+  // (놓은 가구는 사용자 흐름상 "소모"로 본다. 서버 수량은 그대로이고, 배치 해제하면 다시 보인다)
+  const bagItems = allBagItems.filter(
+    (item) => !isBasicItem(item.itemId) && item.quantity > 0 && !(item.category === 'furniture' && item.placed),
+  );
+  const placements = usePlacementsQuery().data?.placements ?? [];
+  const furnitures = toFurniturePlacements(placements);
   const itemUse = useItemUseMutation();
   const play = usePlayMutation();
+  const removeFurniture = useRemoveFurnitureMutation();
   const isRequesting = itemUse.isPending || play.isPending;
   const [sheet, setSheet] = useState<SheetState | null>(null);
+  // 방에서 터치로 고른 가구·마음이 (그 아래에 옮기기·배치 해제 버튼)
+  const [selection, setSelection] = useState<RoomSelection | null>(null);
   // 상점 구매 완료 → "마이룸에서 주기/꾸미기" 로 오면 bag=open
   const { bag } = useLocalSearchParams<{ bag?: string }>();
 
@@ -80,6 +92,9 @@ export default function My() {
       void queryClient.invalidateQueries({ queryKey: CHARACTER_QUERY_KEY });
     }, [queryClient]),
   );
+
+  // 다른 화면으로 나가면 선택을 푼다 (배치 화면에서 돌아왔을 때 버튼이 남아 있지 않게)
+  useFocusEffect(useCallback(() => () => setSelection(null), []));
 
   useEffect(() => {
     if (bag !== 'open') return;
@@ -154,13 +169,53 @@ export default function My() {
     router.push({ pathname: '/furniture-place', params: { itemId: String(item.itemId) } });
   };
 
+  // 가방을 열고 닫을 때는 선택을 푼다 (장면이 위로 밀려 버튼 위치가 어긋나지 않게)
+  const onToggleInventory = () => {
+    setSelection(null);
+    toggleInventory();
+  };
+
+  /** 고른 가구의 아이템 id (가구는 종류마다 1개뿐이라 에셋 키로 찾는다) */
+  const selectedItemId =
+    selection?.kind === 'furniture'
+      ? (placements.find((placement) => getFurnitureKey(placement.itemId) === selection.key)?.itemId ?? null)
+      : null;
+
+  // 초록 버튼: 배치 화면으로 (가구는 지금 자리에서, 마음이는 지금 위치에서 시작)
+  const onPressMove = () => {
+    if (selection?.kind === 'mascot') {
+      router.push({ pathname: '/furniture-place', params: { target: 'mascot' } });
+    } else if (selectedItemId !== null) {
+      router.push({ pathname: '/furniture-place', params: { itemId: String(selectedItemId) } });
+    }
+  };
+
+  // 빨강 버튼: 배치 해제 → 방에서 사라지고 가방에 다시 보인다. 이미 빠져 있으면(404) 조용히 넘어간다
+  const onPressRemove = () => {
+    if (selectedItemId === null) return;
+    removeFurniture.mutate(selectedItemId, {
+      onSuccess: () => setSelection(null),
+      onError: (error) => {
+        setSelection(null);
+        if (!isAlreadyRemovedError(error)) Alert.alert('가방에 넣지 못했어요', '잠시 후 다시 시도해 주세요.');
+      },
+    });
+  };
+
   return (
     <FullBleedContainer>
       <RoomStage
         mascotName={character?.name ?? DEFAULT_CHARACTER_NAME}
         character={character ?? DEFAULT_CHARACTER_LAYERS}
+        mascotPosition={character?.position ?? null}
         furnitures={furnitures}
         offsetY={stageOffset}
+        // 가방이 열려 있을 때는 방을 고를 수 없다 (가방 패널을 쓰는 중)
+        selection={isInventoryOpen ? null : selection}
+        onSelect={isInventoryOpen ? undefined : setSelection}
+        onPressMove={onPressMove}
+        onPressRemove={onPressRemove}
+        actionsDisabled={removeFurniture.isPending}
       />
 
       <RoomTopOverlay
@@ -179,7 +234,7 @@ export default function My() {
           actions={careActions}
           isInventoryOpen={isInventoryOpen}
           onPressAction={onPressCareAction}
-          onPressBag={toggleInventory}
+          onPressBag={onToggleInventory}
         />
         {/* 가방 패널은 항상 그려 두고(높이 측정·애니메이션용), 닫혀 있을 때는 화면 밖이라 스크린리더에서 숨긴다 */}
         <View
