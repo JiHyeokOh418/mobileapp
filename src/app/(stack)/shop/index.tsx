@@ -14,19 +14,10 @@ import { isVisibleInShop, SEASON_LABEL, type ShopTab } from '@/components/shop/s
 import { usePointSummary } from '@/hooks/usePoints';
 import { usePurchaseMutation, useShopQuery } from '@/hooks/useShop';
 import { colors } from '@/theme';
+import { goBack } from '@/lib/navigation';
+import { toRows } from '@/lib/utils';
 
 const COLUMNS = 2;
-
-/** 2개씩 행으로 나눈다. 마지막 행이 모자라면 빈 칸(null)으로 채워 칸 너비를 유지한다 */
-function toRows(items: ShopItem[]): (ShopItem | null)[][] {
-  const rows: (ShopItem | null)[][] = [];
-  for (let i = 0; i < items.length; i += COLUMNS) {
-    const row: (ShopItem | null)[] = items.slice(i, i + COLUMNS);
-    while (row.length < COLUMNS) row.push(null);
-    rows.push(row);
-  }
-  return rows;
-}
 
 // 화면 포인트샵 (마이룸 상점 버튼에서 진입). 시안: design/PointShop/*.png
 // 상품 수가 계절별 몇 개뿐이라 FlatList 대신 행 단위 map (ScreenContainer 의 ScrollView 안에 중첩 가상화 목록을 두지 않기 위해)
@@ -38,11 +29,6 @@ export default function Shop() {
   const shop = shopQuery.data;
   // 보유 포인트는 홈·마이룸과 같은 포인트 요약을 쓴다
   const pointBalance = usePointSummary().data?.pointBalance ?? null;
-
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/my');
-  };
 
   const openPurchase = (item: ShopItem) => {
     purchaseMutation.reset();
@@ -70,7 +56,7 @@ export default function Shop() {
 
   return (
     <ScreenContainer>
-      <TitleBar title="포인트샵" onPressBack={goBack} />
+      <TitleBar title="포인트샵" onPressBack={() => goBack('/my')} />
 
       <View className="mt-3">
         <PointBalanceCard points={pointBalance} onPressHistory={() => router.push('/points')} />
@@ -106,7 +92,7 @@ export default function Shop() {
             </Pressable>
           </View>
         ) : (
-          toRows(items).map((row, rowIndex) => (
+          toRows(items, COLUMNS).map((row, rowIndex) => (
             <View key={rowIndex} className="flex-row gap-4">
               {row.map((item, colIndex) =>
                 item ? (

@@ -10,9 +10,7 @@ export const MYPAGE_IMAGES = {
   mascotRest: require('@/assets/images/mypage/mascot-rest.png'),
   mascotCloudy: require('@/assets/images/mypage/mascot-cloudy.png'),
   mascotBlanket: require('@/assets/images/mypage/mascot-blanket.png'),
-  faceGood: require('@/assets/images/mypage/face-good.png'),
   faceNormal: require('@/assets/images/mypage/face-normal.png'),
-  faceLow: require('@/assets/images/mypage/face-low.png'),
   faceAvatarCircle: require('@/assets/images/mypage/face-avatar-circle.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
@@ -47,16 +45,6 @@ export const weathers: Weather[] = [
 
 export const scoreToWeather = (score: number): Weather => weathers[Math.min(5, Math.max(1, score)) - 1];
 export const weatherToScore = (id: WeatherId): number => weathers.findIndex((w) => w.id === id) + 1;
-
-/* ── 서버 moodLevel(good·neutral·bad) 얼굴 ── */
-
-export type MoodLevel = 'good' | 'neutral' | 'bad';
-
-export const MOOD_FACES: Record<MoodLevel, { label: string; image: ImageSourcePropType }> = {
-  good: { label: '기분 좋음', image: MYPAGE_IMAGES.faceGood },
-  neutral: { label: '기분 중간', image: MYPAGE_IMAGES.faceNormal },
-  bad: { label: '기분 별로', image: MYPAGE_IMAGES.faceLow },
-};
 
 /* ── 감정 10개 (서버 moodTag 와 같은 값, 시트: 4 / 4 / 2 배치) ── */
 

@@ -1,20 +1,20 @@
-import "@/global.css";
+import '@/global.css';
 
 import {
-    NotoSansKR_400Regular,
-    NotoSansKR_500Medium,
-    NotoSansKR_700Bold,
-    useFonts,
-} from "@expo-google-fonts/noto-sans-kr";
-import { hasRequiredConsents } from "@/apis/client";
-import AppSplash, { type BootTask } from "@/components/splash/AppSplash";
-import { tokenStorage } from "@/lib/tokenStorage";
-import ReactQueryProvider from "@/providers/ReactQueryProvider";
-import useAuthStore from "@/stores/useAuthStore";
-import { Stack } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useState } from "react";
+  NotoSansKR_400Regular,
+  NotoSansKR_500Medium,
+  NotoSansKR_700Bold,
+  useFonts,
+} from '@expo-google-fonts/noto-sans-kr';
+import { hasRequiredConsents } from '@/apis/client';
+import AppSplash, { type BootTask } from '@/components/splash/AppSplash';
+import { tokenStorage } from '@/lib/tokenStorage';
+import ReactQueryProvider from '@/providers/ReactQueryProvider';
+import useAuthStore from '@/stores/useAuthStore';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useState } from 'react';
 
 // 폰트 로딩이 끝날 때까지 네이티브 스플래시 유지 → 이후 AppSplash(애니메이션)로 이어진다
 SplashScreen.preventAutoHideAsync();
@@ -24,10 +24,10 @@ const BOOT_CONSENT_TIMEOUT_MS = 3000;
 
 /** 필수 동의 여부. 실패하거나 시간이 지나면 null */
 const checkConsentsForBoot = () =>
-    Promise.race([
-        hasRequiredConsents().catch(() => null),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), BOOT_CONSENT_TIMEOUT_MS)),
-    ]);
+  Promise.race([
+    hasRequiredConsents().catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), BOOT_CONSENT_TIMEOUT_MS)),
+  ]);
 
 /**
  * 저장된 로그인 토큰 + 필수 동의 확인 → useAuthStore (index.tsx 가 이 결과로 /login, /signup/terms, /home 분기)
@@ -37,17 +37,17 @@ const checkConsentsForBoot = () =>
  * - SecureStore 를 읽지 못해도 확인은 끝난 것으로 처리한다 (로그인 화면으로)
  */
 const checkSavedLogin: BootTask = async () => {
-    let accessToken: string | null = null;
-    try {
-        accessToken = await tokenStorage.getAccessToken();
-        if (accessToken) {
-            useAuthStore.getState().setNeedsConsent((await checkConsentsForBoot()) === false);
-            // 동의 확인 중 재발급에 실패했으면 client.ts 가 토큰을 지웠다 → 다시 읽는다
-            accessToken = await tokenStorage.getAccessToken();
-        }
-    } finally {
-        useAuthStore.getState().setLoggedIn(Boolean(accessToken));
+  let accessToken: string | null = null;
+  try {
+    accessToken = await tokenStorage.getAccessToken();
+    if (accessToken) {
+      useAuthStore.getState().setNeedsConsent((await checkConsentsForBoot()) === false);
+      // 동의 확인 중 재발급에 실패했으면 client.ts 가 토큰을 지웠다 → 다시 읽는다
+      accessToken = await tokenStorage.getAccessToken();
     }
+  } finally {
+    useAuthStore.getState().setLoggedIn(Boolean(accessToken));
+  }
 };
 
 /**
@@ -59,41 +59,41 @@ const BOOT_TASKS: readonly BootTask[] = [checkSavedLogin];
 // Slot == Outlet
 // 상태바 인셋은 각 화면의 ScreenContainer 에서 처리하므로 여기서는 SafeAreaView 로 감싸지 않는다.
 export default function RootLayout() {
-    const [fontsLoaded, fontError] = useFonts({
-        NotoSansKR_400Regular,
-        NotoSansKR_500Medium,
-        NotoSansKR_700Bold,
-    });
-    const [isSplashDone, setIsSplashDone] = useState(false);
+  const [fontsLoaded, fontError] = useFonts({
+    NotoSansKR_400Regular,
+    NotoSansKR_500Medium,
+    NotoSansKR_700Bold,
+  });
+  const [isSplashDone, setIsSplashDone] = useState(false);
 
-    const isReady = fontsLoaded || fontError !== null;
+  const isReady = fontsLoaded || fontError !== null;
 
-    useEffect(() => {
-        if (isReady) {
-            SplashScreen.hideAsync();
-        }
-    }, [isReady]);
-
-    const finishSplash = useCallback(() => setIsSplashDone(true), []);
-
-    if (!isReady) {
-        return null;
+  useEffect(() => {
+    if (isReady) {
+      SplashScreen.hideAsync();
     }
+  }, [isReady]);
 
-    return (
-        <ReactQueryProvider>
-            <StatusBar style="dark" />
-            {/* 화면은 스플래시 뒤에서 미리 그려 두고, 스플래시가 페이드 아웃되면 드러난다 */}
-            {/* Slot 은 포커스된 화면만 그려서, 스택 화면으로 갔다 돌아오면 탭 상태가 초기화된다 → Stack 으로 탭을 아래에 유지 */}
-            <Stack screenOptions={{ headerShown: false }}>
-                {/* 하위 Stack 헤더의 뒤로 버튼 라벨(iOS)에 그룹명 '(tabs)' 가 보이지 않게 */}
-                <Stack.Screen name="(tabs)" options={{ title: "뒤로" }} />
-                {/* 약관 화면의 뒤로 가기는 로그아웃이라 iOS 스와이프 뒤로 가기를 막는다 (버튼·하드웨어 뒤로 가기는 화면에서 처리) */}
-                <Stack.Screen name="(auth)/signup/terms/index" options={{ gestureEnabled: false }} />
-                {/* 메뉴 위젯(S12)은 홈 위에 뜨는 바텀시트 */}
-                <Stack.Screen name="(stack)/menu/index" options={{ presentation: "transparentModal", animation: "fade" }} />
-            </Stack>
-            {!isSplashDone && <AppSplash tasks={BOOT_TASKS} onFinish={finishSplash} />}
-        </ReactQueryProvider>
-    );
+  const finishSplash = useCallback(() => setIsSplashDone(true), []);
+
+  if (!isReady) {
+    return null;
+  }
+
+  return (
+    <ReactQueryProvider>
+      <StatusBar style="dark" />
+      {/* 화면은 스플래시 뒤에서 미리 그려 두고, 스플래시가 페이드 아웃되면 드러난다 */}
+      {/* Slot 은 포커스된 화면만 그려서, 스택 화면으로 갔다 돌아오면 탭 상태가 초기화된다 → Stack 으로 탭을 아래에 유지 */}
+      <Stack screenOptions={{ headerShown: false }}>
+        {/* 하위 Stack 헤더의 뒤로 버튼 라벨(iOS)에 그룹명 '(tabs)' 가 보이지 않게 */}
+        <Stack.Screen name="(tabs)" options={{ title: '뒤로' }} />
+        {/* 약관 화면의 뒤로 가기는 로그아웃이라 iOS 스와이프 뒤로 가기를 막는다 (버튼·하드웨어 뒤로 가기는 화면에서 처리) */}
+        <Stack.Screen name="(auth)/signup/terms/index" options={{ gestureEnabled: false }} />
+        {/* 메뉴 위젯(S12)은 홈 위에 뜨는 바텀시트 */}
+        <Stack.Screen name="(stack)/menu/index" options={{ presentation: 'transparentModal', animation: 'fade' }} />
+      </Stack>
+      {!isSplashDone && <AppSplash tasks={BOOT_TASKS} onFinish={finishSplash} />}
+    </ReactQueryProvider>
+  );
 }

@@ -1,6 +1,7 @@
 /** 시간 표시 유틸 (기기 로컬 시간 기준) */
 
-const pad = (value: number) => String(value).padStart(2, '0');
+/** 두 자리 숫자 (7 → "07") */
+export const pad = (value: number) => String(value).padStart(2, '0');
 
 /** "09:21" */
 export function formatClock(iso: string): string {

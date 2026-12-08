@@ -4,7 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import type { BagItem } from '@/apis/bag.api';
 import type { Season } from '@/apis/shop.api';
 import { getItemImage } from '@/components/item/itemAssets';
-import { cn } from '@/lib/utils';
+import { cn, toRows } from '@/lib/utils';
 import { colors } from '@/theme';
 
 const COLUMNS = 4;
@@ -16,17 +16,6 @@ const SEASON_BADGE: Partial<Record<Season, { label: string; className: string }>
   autumn: { label: '가을', className: 'bg-season-autumn' },
   winter: { label: '겨울', className: 'bg-season-winter' },
 };
-
-/** 4개씩 행으로 나눈다. 마지막 행이 모자라면 빈 칸(null)으로 채워 칸 너비를 유지한다 */
-function toRows(items: BagItem[]): (BagItem | null)[][] {
-  const rows: (BagItem | null)[][] = [];
-  for (let i = 0; i < items.length; i += COLUMNS) {
-    const row: (BagItem | null)[] = items.slice(i, i + COLUMNS);
-    while (row.length < COLUMNS) row.push(null);
-    rows.push(row);
-  }
-  return rows;
-}
 
 interface InventoryPanelProps {
   /** 표시할 가방 아이템 (기본 아이템은 화면에서 미리 걸러서 넘긴다) */
@@ -62,7 +51,7 @@ export default function InventoryPanel({ items, onClose, onPressItem }: Inventor
         </View>
       ) : (
         <View className="mt-3 gap-2">
-          {toRows(items).map((row, rowIndex) => (
+          {toRows(items, COLUMNS).map((row, rowIndex) => (
             <View key={rowIndex} className="flex-row gap-2">
               {row.map((item, colIndex) => {
                 if (!item) return <View key={`empty-${colIndex}`} className="flex-1" />;

@@ -13,7 +13,7 @@ import WeekMoodChart from '@/components/mypage/WeekMoodChart';
 import { MYPAGE_IMAGES, scoreToWeather, weathers, type WeatherId } from '@/constants/mypage';
 import { useMonthReflection, useWeekReflection } from '@/hooks/useRecord';
 import { goBack } from '@/lib/navigation';
-import { formatDate, shiftMonth, toDate, toDateKey, toMonthKey, weekDateKeys } from '@/lib/time';
+import { formatDate, pad, shiftMonth, toDate, toDateKey, toMonthKey, weekDateKeys } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
@@ -180,8 +180,6 @@ function WeekView({ data, today }: { data: WeekReflection; today: string }) {
     </>
   );
 }
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 function MonthView({ data, today }: { data: MonthReflection; today: string }) {
   const [year, month] = data.month.split('-').map(Number);

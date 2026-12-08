@@ -75,10 +75,6 @@ export interface UpdateConsentsRequest {
 export const exchangeMobileToken = (code: string) =>
   apiRequest<MobileTokenResponse>('/auth/mobile/token', { method: 'POST', body: { code } satisfies MobileTokenRequest });
 
-/** refreshToken → 새 accessToken (client.ts 가 401 처리에서도 같은 경로를 쓴다) */
-export const refreshAccessToken = (refreshToken: string) =>
-  apiRequest<RefreshResponse>('/auth/refresh', { method: 'POST', body: { refreshToken } satisfies RefreshRequest });
-
 /** 로그아웃: 서버에서 accessToken 블랙리스트 + refreshToken 삭제 (로컬 토큰 삭제는 호출한 쪽에서) */
 export const logout = () => apiRequest<null>('/auth/logout', { method: 'POST' });
 

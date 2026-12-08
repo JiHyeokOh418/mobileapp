@@ -1,9 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactNode, useEffect } from "react";
-import { AppState } from "react-native";
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactNode, useEffect } from 'react';
+import { AppState } from 'react-native';
 
 interface ReactQueryProviderProps {
-    children: ReactNode
+  children: ReactNode;
 }
 
 /**
@@ -11,12 +11,12 @@ interface ReactQueryProviderProps {
  * 로그아웃·세션 만료 때 화면 밖(src/apis/client.ts)에서도 캐시를 비울 수 있게 모듈에 둔다.
  */
 export const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: {
-            staleTime: 1000 * 60 * 5, // 캐싱 5분
-            refetchOnWindowFocus: false // 윈도우 포커스시 refetching false
-        }
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 캐싱 5분
+      refetchOnWindowFocus: false, // 윈도우 포커스시 refetching false
     }
+  }
 });
 
 /**
@@ -25,20 +25,20 @@ export const queryClient = new QueryClient({
  * ponytail: 앱을 켠 채로 네트워크만 돌아오는 경우는 감지하지 못한다. 필요하면 expo-network + onlineManager 로 바꾼다
  */
 function useRefetchFailedOnActive() {
-    useEffect(() => {
-        const sub = AppState.addEventListener("change", (state) => {
-            if (state !== "active") return;
-            void queryClient.refetchQueries({ type: "active", predicate: (q) => q.state.status === "error" });
-        });
-        return () => sub.remove();
-    }, []);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      void queryClient.refetchQueries({ type: 'active', predicate: (q) => q.state.status === 'error' });
+    });
+    return () => sub.remove();
+  }, []);
 }
 
 export default function ReactQueryProvider({children}: ReactQueryProviderProps) {
-    useRefetchFailedOnActive();
-    return (
-        <QueryClientProvider client={queryClient}>
-            {children}
-        </QueryClientProvider>
-    );
+  useRefetchFailedOnActive();
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+    </QueryClientProvider>
+  );
 }

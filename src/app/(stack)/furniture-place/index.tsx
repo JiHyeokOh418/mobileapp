@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Dimensions, PanResponder, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,17 +30,13 @@ import {
   usePlaceFurnitureMutation,
   usePlacementsQuery,
 } from '@/hooks/usePlacement';
+import { goBack } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { colors, layout } from '@/theme';
 
 const { floorHeight, sheetClosedHeight } = layout.room;
 
 const MASCOT_MOVE_ERROR_FALLBACK = '옮기지 못했어요. 잠시 후 다시 시도해 주세요.';
-
-const goBack = () => {
-  if (router.canGoBack()) router.back();
-  else router.replace('/my');
-};
 
 /** 옮기는 대상: 가구(아이템 id + 에셋 키) 또는 마음이 */
 type Subject = { kind: 'furniture'; itemId: number; key: FurnitureKey } | { kind: 'mascot' };
@@ -76,7 +72,7 @@ export default function FurniturePlace() {
                 {subject ? '방 정보를 불러오지 못했어요' : '놓을 수 없는 가구예요'}
               </Text>
               <View className="flex-row gap-2">
-                <ActionButton label="나가기" variant="secondary" onPress={goBack} />
+                <ActionButton label="나가기" variant="secondary" onPress={() => goBack('/my')} />
                 {subject && (
                   <ActionButton
                     label="다시 시도"
@@ -207,9 +203,9 @@ function PlacementEditor({
   const save = () => {
     if (blocked) return;
     if (subject.kind === 'furniture') {
-      placeMutation.mutate({ itemId: subject.itemId, ...position }, { onSuccess: goBack });
+      placeMutation.mutate({ itemId: subject.itemId, ...position }, { onSuccess: () => goBack('/my') });
     } else {
-      moveMutation.mutate(position, { onSuccess: goBack });
+      moveMutation.mutate(position, { onSuccess: () => goBack('/my') });
     }
   };
 
@@ -237,7 +233,7 @@ function PlacementEditor({
           </Text>
         )}
         <View className="flex-row gap-4">
-          <ActionButton label="나가기" variant="secondary" onPress={goBack} disabled={mutation.isPending} />
+          <ActionButton label="나가기" variant="secondary" onPress={() => goBack('/my')} disabled={mutation.isPending} />
           <ActionButton
             label="저장"
             variant="primary"
