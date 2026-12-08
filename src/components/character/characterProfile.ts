@@ -1,5 +1,9 @@
-import type { CharacterResponse } from '@/apis/character.api';
-import { CHARACTER_FLOWERS, type CharacterLayerParams } from '@/components/character/characterAssets';
+import type { CharacterPosition, CharacterResponse } from '@/apis/character.api';
+import {
+  CHARACTER_FLOWERS,
+  getLevelStartExp,
+  type CharacterLayerParams,
+} from '@/components/character/characterAssets';
 
 /** 서버가 이름을 주지 않을 때 쓰는 기본 캐릭터 이름 */
 export const DEFAULT_CHARACTER_NAME = '마음이';
@@ -17,6 +21,8 @@ export interface CharacterProfile extends CharacterLayerParams {
   progress: number;
   hunger: number;
   dirtiness: number;
+  /** 마이룸 바닥 위치 (바닥 상자의 왼쪽 위, 0~1). 아직 옮긴 적 없으면 null → 바닥 한가운데 */
+  position: CharacterPosition | null;
 }
 
 /** 앱에 보이는 상태 이름. 서버 값(hunger·dirtiness)은 높을수록 나쁘지만, 화면에서는 뒤집어 높을수록 좋게 보여 준다 */
@@ -60,8 +66,13 @@ export function toCharacterProfile(res: CharacterResponse): CharacterProfile {
   const flowerId = res.currentFlower?.flowerId ?? null;
   const flowerName =
     res.currentFlower?.name ?? CHARACTER_FLOWERS.find((f) => f.id === flowerId)?.name ?? null;
+  // exp·nextLevelExp 는 이번 꽃 누적값이라 현재 단계 시작값을 빼고 단계 안에서의 비율을 구한다
+  const levelStartExp = getLevelStartExp(res.level);
+  const levelSpan = res.nextLevelExp - levelStartExp;
   const progress =
-    res.nextLevelExp > 0 ? Math.min(Math.max(Math.round((res.exp / res.nextLevelExp) * 100), 0), 100) : 100;
+    levelSpan > 0
+      ? Math.min(Math.max(Math.round(((res.exp - levelStartExp) / levelSpan) * 100), 0), 100)
+      : 100;
 
   return {
     name,
@@ -72,5 +83,6 @@ export function toCharacterProfile(res: CharacterResponse): CharacterProfile {
     progress,
     hunger: res.hunger,
     dirtiness: res.dirtiness,
+    position: res.position ?? null,
   };
 }
