@@ -159,7 +159,7 @@ export default function CounselChat() {
               빈 곳을 누르면 키보드를 닫는다. 안쪽 버튼은 자기 터치를 먼저 처리한다. */}
           <Pressable onPress={Keyboard.dismiss} accessible={false} className="px-4">
             {/* 로그와 같이 스크롤되지 않도록 리스트 밖에 고정 */}
-            {logItems.length > 0 && <ChatChip label="현재 대화" className="mb-2.5" />}
+            {logItems.length > 0 && <ChatChip label="현재 대화" className="mb-2.5" withLines />}
             <View className="ml-7 self-start">{renderCurrentAssistant()}</View>
             <View className="flex-row items-end justify-end" style={{ height: layout.chat.mascotRowHeight }}>
               {shownUser && (
