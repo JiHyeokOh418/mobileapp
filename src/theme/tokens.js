@@ -7,7 +7,8 @@
 
 const colors = {
   /** 모든 화면 공통 단색 배경 */
-  app: '#FFFFFF',
+  /** 모든 화면 공통 배경: 연회색 유지 (흰색 #FFFFFF 과 비교 후 결정, 카드는 흰색 + 테두리) */
+  app: '#F7F8FA',
   /** 흰 카드 안쪽의 연회색 칸 (목표 줄, 말풍선, 입력창 등). 화면 배경이 흰색이 되면서 따로 둔다 */
   fill: '#F4F6FA',
   surface: '#FFFFFF',
@@ -33,7 +34,10 @@ const colors = {
   chevron: '#8A91A0',
 
   'tab-active': '#2F5BD9',
-  'tab-inactive': '#6B7280',
+  'tab-inactive': '#A3ABB8',
+  /** 홈 배지: 레벨(파랑) / 포인트(노랑) */
+  'badge-level': '#228FFF',
+  'badge-point': '#FFB700',
   /** 활성 탭 알약, 아이콘 원 배경 */
   'soft-blue': '#EAF1FF',
 

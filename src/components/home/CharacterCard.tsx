@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { CharacterLayerParams } from '@/components/character/characterAssets';
 import CharacterFigure from '@/components/character/CharacterFigure';
+import Emoji from '@/components/common/Emoji';
 import { colors } from '@/theme';
 
 interface CharacterCardProps {
@@ -19,21 +20,27 @@ export default function CharacterCard({ characterName, totalPoints, character, o
   return (
     <View className="px-4">
       <View className="h-7 flex-row items-center gap-2">
-        <View className="h-7 justify-center rounded-chip bg-chip px-3">
-          <Text className="font-noto-bold text-12 text-accent-blue">{characterName ?? '-'}</Text>
+        {/* 레벨 배지(파랑 + 새싹) / 포인트 배지(노랑 + 돈주머니) */}
+        <View className="h-[26px] flex-row items-center gap-1 rounded-full bg-badge-level pl-[7px] pr-2.5">
+          <Emoji name="seedling" size={16} />
+          <Text className="font-noto-bold text-12 text-on-primary">{characterName ?? '-'}</Text>
         </View>
-        <View className="h-7 justify-center rounded-chip bg-chip px-3">
-          <Text className="font-noto-bold text-12 text-accent-green">{totalPoints === null ? '-' : `${totalPoints.toLocaleString('ko-KR')}P`}</Text>
+        <View className="h-[26px] flex-row items-center gap-1 rounded-full bg-badge-point pl-[7px] pr-2.5">
+          <Emoji name="money_bag" size={16} />
+          <Text className="font-noto-bold text-12 text-on-primary">{totalPoints === null ? '-' : `${totalPoints.toLocaleString('ko-KR')}P`}</Text>
         </View>
       </View>
 
-      <View className="mt-2 h-[108px] flex-row items-center">
+      <View className="mt-5 h-[108px] flex-row items-center">
         <CharacterFigure {...character} className="h-[108px] w-[76px]" accessibilityLabel={characterName ? `${characterName} 캐릭터` : '캐릭터'} />
 
         <View className="ml-4 flex-1">
-          <Text className="font-noto-bold text-15 text-ink">
-            오늘 하루는 어떠셨나요?{'\n'}천천히 얘기해주세요
-          </Text>
+          <Text className="font-noto-bold text-15 text-ink">오늘 하루는 어떠셨나요?</Text>
+          {/* 둘째 줄 끝에 3D 하트 */}
+          <View className="flex-row items-center gap-1">
+            <Text className="font-noto-bold text-15 text-ink">천천히 얘기해주세요</Text>
+            <Emoji name="red_heart" size={16} />
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="마음이와 대화하기"

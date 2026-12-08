@@ -14,6 +14,7 @@ const EMOJI = {
   camera: require('@/assets/images/emoji/camera.png'),
   chart_increasing: require('@/assets/images/emoji/chart_increasing.png'),
   check_mark_button: require('@/assets/images/emoji/check_mark_button.png'),
+  check_mark_button_off: require('@/assets/images/emoji/check_mark_button_off.png'),
   cloud: require('@/assets/images/emoji/cloud.png'),
   cloud_with_lightning: require('@/assets/images/emoji/cloud_with_lightning.png'),
   cloud_with_lightning_and_rain: require('@/assets/images/emoji/cloud_with_lightning_and_rain.png'),
@@ -22,6 +23,7 @@ const EMOJI = {
   coin: require('@/assets/images/emoji/coin.png'),
   cookie: require('@/assets/images/emoji/cookie.png'),
   couch_and_lamp: require('@/assets/images/emoji/couch_and_lamp.png'),
+  couch_and_lamp_off: require('@/assets/images/emoji/couch_and_lamp_off.png'),
   crescent_moon: require('@/assets/images/emoji/crescent_moon.png'),
   cup_with_straw: require('@/assets/images/emoji/cup_with_straw.png'),
   door: require('@/assets/images/emoji/door.png'),
@@ -33,6 +35,7 @@ const EMOJI = {
   high_voltage: require('@/assets/images/emoji/high_voltage.png'),
   hospital: require('@/assets/images/emoji/hospital.png'),
   house: require('@/assets/images/emoji/house.png'),
+  house_off: require('@/assets/images/emoji/house_off.png'),
   hugging_face: require('@/assets/images/emoji/hugging_face.png'),
   light_bulb: require('@/assets/images/emoji/light_bulb.png'),
   locked: require('@/assets/images/emoji/locked.png'),
@@ -56,7 +59,9 @@ const EMOJI = {
   sparkles: require('@/assets/images/emoji/sparkles.png'),
   speech_balloon: require('@/assets/images/emoji/speech_balloon.png'),
   speech_balloon_blue: require('@/assets/images/emoji/speech_balloon_blue.png'),
+  speech_balloon_blue_off: require('@/assets/images/emoji/speech_balloon_blue_off.png'),
   spiral_calendar: require('@/assets/images/emoji/spiral_calendar.png'),
+  spiral_calendar_off: require('@/assets/images/emoji/spiral_calendar_off.png'),
   star: require('@/assets/images/emoji/star.png'),
   sun: require('@/assets/images/emoji/sun.png'),
   sun_behind_cloud: require('@/assets/images/emoji/sun_behind_cloud.png'),
@@ -74,6 +79,9 @@ const EMOJI = {
 } as const;
 
 export type EmojiName = keyof typeof EMOJI;
+
+/** 이미지 소스만 필요할 때 (예: source 를 받는 기존 버튼). *_off 는 꺼진 상태용 회색 버전 */
+export const emojiSource = (name: EmojiName) => EMOJI[name];
 
 interface EmojiProps {
   name: EmojiName;
