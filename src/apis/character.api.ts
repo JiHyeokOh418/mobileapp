@@ -41,8 +41,15 @@ export interface CharacterResponse {
 
 export interface CharacterApi {
   getCharacter: () => Promise<CharacterResponse>;
+  /**
+   * 캐릭터 위치 변경 (PUT /myroom/character/position). (x, y) 는 바닥 상자(footprint)의 왼쪽 위, 0~1 비율.
+   * 바닥 밖이거나 가구와 겹치면 422 (detail 에 이유)
+   */
+  moveCharacter: (position: CharacterPosition) => Promise<CharacterPosition>;
 }
 
 export const characterApi: CharacterApi = {
   getCharacter: () => apiRequest<CharacterResponse>('/myroom/character'),
+  moveCharacter: (position) =>
+    apiRequest<CharacterPosition>('/myroom/character/position', { method: 'PUT', body: position }),
 };
