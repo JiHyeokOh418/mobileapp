@@ -1,8 +1,9 @@
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
+import Emoji from '@/components/common/Emoji';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
@@ -142,8 +143,8 @@ export default function Profile() {
         accessibilityLabel={doctor ? `${doctor.hospitalName ?? ''}, ${doctor.name ?? ''} 선생님` : '연결된 선생님 없음, 진료 연결'}
         className="h-[67px] flex-row items-center gap-3 rounded-card-lg border border-line bg-surface px-4 active:opacity-70"
       >
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-soft-blue">
-          <MaterialCommunityIcons name="stethoscope" size={18} color={colors.primary} />
+        <View className="h-8 w-8 items-center justify-center">
+          <Emoji name="hospital" size={26} />
         </View>
         <View className="flex-1 gap-0.5">
           <Text className="font-noto-bold text-15 text-ink" numberOfLines={1}>

@@ -194,7 +194,7 @@ function ConfirmContent({
         </View>
       </View>
 
-      <View className="mt-4 gap-2 rounded-card border border-line bg-app px-4 py-3">
+      <View className="mt-4 gap-2 rounded-card border border-line bg-fill px-4 py-3">
         {!basic && <InfoRow label="보유 개수" value={`${item.quantity}개`} />}
         {isSnack && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={statValue(character?.hunger, toFullness)} />}
         {isCare && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={statValue(character?.dirtiness, toCleanliness)} />}
@@ -276,7 +276,7 @@ function CompleteContent({ target, result, levelBefore, character, onClose }: Co
         <Text className="mt-1 font-noto text-15 text-ink-sub">경험치 +{result.expGained}</Text>
       </View>
 
-      <View className="mt-4 gap-2 rounded-card border border-line bg-app px-4 py-3">
+      <View className="mt-4 gap-2 rounded-card border border-line bg-fill px-4 py-3">
         {kind !== 'care' && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={String(toFullness(result.hunger))} />}
         {kind !== 'snack' && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={String(toCleanliness(result.dirtiness))} />}
         {kind === 'play' && result.playCountToday !== null && result.playCountToday !== undefined && (

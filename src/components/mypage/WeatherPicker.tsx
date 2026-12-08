@@ -25,7 +25,7 @@ export default function WeatherPicker({ value, onChange }: WeatherPickerProps) {
           >
             <View
               className={cn(
-                'h-[52px] w-[52px] items-center justify-center rounded-card ios:shadow-card android:elevation-card',
+                'h-[52px] w-[52px] items-center justify-center rounded-card',
                 selected ? 'border-2 border-primary bg-soft-blue' : 'border border-divider bg-surface',
               )}
             >

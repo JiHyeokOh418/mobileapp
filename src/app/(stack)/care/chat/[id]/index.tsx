@@ -161,7 +161,7 @@ export default function BookingChat() {
           placeholderTextColor={colors['ink-faint']}
           accessibilityLabel="메시지 입력"
           multiline
-          className="max-h-24 min-h-[44px] flex-1 rounded-full bg-app px-4 py-2.5 font-noto text-ink"
+          className="max-h-24 min-h-[44px] flex-1 rounded-full bg-fill px-4 py-2.5 font-noto text-ink"
           style={{ fontSize: 15 }}
         />
         <Pressable
