@@ -81,7 +81,8 @@ export function useScheduleList() {
   });
 
   const now = new Date();
-  const all = days.flatMap((d) => d.data?.schedules ?? []);
+  // 여러 날 일정은 날마다 들어 있으므로 scheduleId 로 한 번만 남긴다
+  const all = [...new Map(days.flatMap((d) => d.data?.schedules ?? []).map((s) => [s.scheduleId, s])).values()];
   const upcoming = all.filter((s) => new Date(s.startAt) >= now).sort((a, b) => a.startAt.localeCompare(b.startAt));
   const past = all.filter((s) => new Date(s.startAt) < now).sort((a, b) => b.startAt.localeCompare(a.startAt));
   const queries = [...months, ...days];
@@ -93,5 +94,31 @@ export function useScheduleList() {
     isPending: queries.some((q) => q.isPending),
     isError: queries.some((q) => q.isError),
     refetch: () => queries.filter((q) => q.isError).forEach((q) => void q.refetch()),
+  };
+}
+
+/**
+ * 한 달 일정 목록 (캘린더 띠지용).
+ * [가정] 달력 응답(GET /calendar)에는 날짜별 일정 개수(scheduleCount)만 있어서,
+ * 일정이 있는 날만 골라 하루 상세(GET /calendar/days/{day})의 schedules 를 모은다.
+ * 같은 캐시 키를 써서 일정 추가·수정·삭제 때 달력과 함께 다시 불러온다.
+ * 참고: 일정 있는 날 수만큼 요청이 나간다. 백엔드가 달력 응답에 일정 목록을 넣어 주면 이 훅 안쪽만 바꾸면 된다
+ */
+export function useMonthSchedules(month: string) {
+  const monthQuery = useCalendarMonth(month);
+  const dayKeys = monthQuery.data?.days.filter((d) => d.scheduleCount > 0).map((d) => d.date) ?? [];
+  const days = useQueries({
+    queries: dayKeys.map((d) => ({ queryKey: [...CALENDAR_QUERY_KEY, 'day', d], queryFn: () => calendarApi.getDay(d) })),
+  });
+
+  // 여러 날에 걸친 일정이 날마다 들어 있어도 한 번만 남긴다
+  const byId = new Map<number, CalendarSchedule>();
+  days.forEach((d) => d.data?.schedules.forEach((s) => byId.set(s.scheduleId, s)));
+  const schedules = [...byId.values()].sort((a, b) => a.startAt.localeCompare(b.startAt));
+
+  return {
+    schedules,
+    isPending: monthQuery.isPending || days.some((d) => d.isPending),
+    isError: monthQuery.isError || days.some((d) => d.isError),
   };
 }
