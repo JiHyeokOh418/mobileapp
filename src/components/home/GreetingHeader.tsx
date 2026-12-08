@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { colors } from '@/theme';
 
@@ -14,14 +14,26 @@ interface GreetingHeaderProps {
   onPressMenu?: () => void;
 }
 
-interface CircleButtonProps {
-  icon: ComponentProps<typeof Ionicons>['name'];
+/** 홈 상단 아이콘 이미지 (@2x·@3x 는 기기 해상도에 맞춰 자동 선택) */
+const HOME_ICONS = {
+  /** 알림 없음: 종만 */
+  bell: require('@/assets/images/home/icon-bell.png'),
+  /** 알림 있음: 종 + 주황 동그라미 */
+  bellUnread: require('@/assets/images/home/icon-bell-unread.png'),
+  menu: require('@/assets/images/home/icon-menu.png'),
+};
+
+/** icon(벡터 아이콘 이름) 또는 image(이미지 파일) 중 하나만 받는다 */
+type CircleButtonProps = {
   accessibilityLabel: string;
   showDot?: boolean;
   onPress?: () => void;
-}
+} & (
+  | { icon: ComponentProps<typeof Ionicons>['name']; image?: never }
+  | { image: ImageSourcePropType; icon?: never }
+);
 
-function CircleButton({ icon, accessibilityLabel, showDot = false, onPress }: CircleButtonProps) {
+function CircleButton({ icon, image, accessibilityLabel, showDot = false, onPress }: CircleButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,7 +41,11 @@ function CircleButton({ icon, accessibilityLabel, showDot = false, onPress }: Ci
       onPress={onPress}
       className="h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-70 ios:shadow-card android:elevation-card"
     >
-      <Ionicons name={icon} size={22} color={colors.ink} />
+      {image ? (
+        <Image source={image} resizeMode="contain" className="h-6 w-6" accessibilityIgnoresInvertColors />
+      ) : (
+        <Ionicons name={icon} size={22} color={colors.ink} />
+      )}
       {showDot && (
         <View className="absolute right-2.5 top-[9px] h-2 w-2 rounded-full border-[1.5px] border-surface bg-noti-dot" />
       )}
@@ -62,14 +78,14 @@ export default function GreetingHeader({
         <Text className="mt-0.5 font-noto text-12 text-ink-sub">오늘도 와줘서 반가워요</Text>
       </View>
       <View className="flex-row gap-2">
+        {/* 알림이 있으면 주황 동그라미가 그려진 이미지로 바꾼다 (점이 이미지에 있어 showDot 은 넘기지 않음) */}
         <CircleButton
-          icon="notifications-outline"
+          image={hasUnreadNotification ? HOME_ICONS.bellUnread : HOME_ICONS.bell}
           accessibilityLabel={hasUnreadNotification ? '알림, 새 알림 있음' : '알림'}
-          showDot={hasUnreadNotification}
           onPress={onPressNotification}
         />
         {/* TODO(팀 확인): 피그마의 검색 아이콘을 메뉴 위젯(S12) 바로가기로 바꿈. 진입 위치가 명세·디자인에 없어 임시로 둠 */}
-        <CircleButton icon="grid-outline" accessibilityLabel="바로가기" onPress={onPressMenu} />
+        <CircleButton image={HOME_ICONS.menu} accessibilityLabel="바로가기" onPress={onPressMenu} />
       </View>
     </View>
   );
