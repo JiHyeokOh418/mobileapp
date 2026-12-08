@@ -77,11 +77,6 @@ export const calendarApi = {
   /** 하루 일정 (S9 예약 시각 찾기에도 사용) */
   getMonth: (month: string) => apiRequest<CalendarMonth>('/calendar', { query: { month } }),
   getDay: (day: string) => apiRequest<CalendarDayDetail>(`/calendar/days/${day}`),
-  /** 기간 일정 (start~end 포함, 최대 200일, 시작 시각순) */
-  getSchedules: (start: string, end: string) =>
-    apiRequest<CalendarSchedule[]>('/calendar/schedules', { query: { start, end } }),
-  /** 다가오는 병원 일정 1건 (정기 상담·진료 예약·검사, 없으면 null) */
-  getNextVisit: () => apiRequest<CalendarSchedule | null>('/calendar/schedules/next-visit'),
   create: (input: ScheduleInput) => apiRequest<CalendarSchedule>('/calendar/schedules', { method: 'POST', body: input }),
   update: (id: number, input: ScheduleInput) =>
     apiRequest<CalendarSchedule>(`/calendar/schedules/${id}`, { method: 'PUT', body: input }),
