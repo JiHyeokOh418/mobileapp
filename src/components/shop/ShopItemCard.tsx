@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { ShopItem } from '@/apis/shop.api';
 import { STAT_LABELS } from '@/components/character/characterProfile';
-import IconSlot from '@/components/shop/IconSlot';
+import Emoji from '@/components/common/Emoji';
 import ShopItemThumb from '@/components/shop/ShopItemThumb';
 import { formatPoint, getLockedLevel, getLockLabel, getShopItemImage } from '@/components/shop/shopItemView';
 import { cn } from '@/lib/utils';
@@ -67,7 +67,7 @@ export default function ShopItemCard({ item, accountLevel, onPress }: ShopItemCa
       <View className="mt-3 h-5 flex-row items-center justify-between">
         {locked ? (
           <View className="flex-1 flex-row items-center gap-1">
-            <IconSlot className="h-3.5 w-3.5" />
+            <Emoji name="locked" size={14} />
             <Text className="flex-1 font-noto-medium text-12 text-ink-sub" numberOfLines={1}>
               {getLockLabel(lockedLevel)}
             </Text>
@@ -75,7 +75,7 @@ export default function ShopItemCard({ item, accountLevel, onPress }: ShopItemCa
         ) : (
           <>
             <View className="flex-row items-center gap-1.5">
-              <IconSlot className="h-4 w-4" />
+              <Emoji name="coin" size={16} />
               <Text className="font-noto-bold text-13 text-ink">{formatPoint(item.price)}</Text>
             </View>
             {item.ownershipType === 'stackable' ? (
