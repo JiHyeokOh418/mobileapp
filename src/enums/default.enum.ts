@@ -1,3 +1,0 @@
-enum DefaultEnum {
-    DEFAULT = "DEFAULT"
-}

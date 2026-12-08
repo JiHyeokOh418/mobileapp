@@ -1,3 +1,0 @@
-interface DefaultType {
-    id: number;
-}
