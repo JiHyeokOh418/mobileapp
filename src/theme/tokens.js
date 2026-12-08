@@ -106,6 +106,12 @@ const colors = {
   'weather-partly': '#CDD3DE',
   'weather-cloudy': '#A9BDF8',
   'weather-rain': '#3B6EF5',
+  /** 캘린더 칸의 마음 날씨 아이콘 (화창 → 비, 기분이 가라앉을수록 주황 → 파랑) */
+  'weather-icon-sunny': '#F59E0B',
+  'weather-icon-clear': '#F7C744',
+  'weather-icon-partly': '#9AA8C2',
+  'weather-icon-cloudy': '#7F8DA8',
+  'weather-icon-rain': '#3B6EF5',
   /** 감정 태그 배지 (평온 = 민트, 보통 = 노랑) */
   'tag-calm': '#1E8F55',
   'tag-calm-bg': '#E3F6EC',
