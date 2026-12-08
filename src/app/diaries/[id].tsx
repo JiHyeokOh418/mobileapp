@@ -56,7 +56,7 @@ export default function DiaryDetailScreen() {
 
             <DiaryContent key={diary.diaryId} diary={diary} />
 
-            <MoodPicker key={diary.diaryDate} date={diary.diaryDate} />
+            <MoodPicker key={diary.diaryDate} date={diary.diaryDate} content={diary.content} />
         </DiaryScreen>
     );
 }

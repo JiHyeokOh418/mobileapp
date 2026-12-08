@@ -2,8 +2,9 @@ import { Pressable, Text, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createMoodRecordApi, getMoodRecordApi, updateMoodRecordApi } from "@/apis/mood.api";
 import ApiErrorMessage from "@/components/common/ApiErrorMessage";
+import { inferMood } from "@/components/diary/inferMood";
 import { daysBetween, todayKst } from "@/lib/date";
-import { MOOD_TAGS, MoodRecordSaveDTO } from "@/types/mood.type";
+import { MOOD_TAGS, MoodRecordSaveDTO, MoodTag } from "@/types/mood.type";
 
 // 마음 날씨 1~5
 const WEATHERS = [
@@ -18,7 +19,8 @@ const WEATHERS = [
 const PAST_DAYS_LIMIT = 7
 
 // 그날 기분 남기기 (누르면 바로 저장)
-export default function MoodPicker({ date, title = "그날의 마음" }: { date: string, title?: string }) {
+// content(일기 본문)를 주면, 기록이 없을 때 본문에서 추정한 기분을 선택된 상태로 보여준다 (누르기 전에는 저장하지 않는다)
+export default function MoodPicker({ date, title = "그날의 마음", content }: { date: string, title?: string, content?: string }) {
 
     const queryClient = useQueryClient()
     const queryKey = ["mood", date]
@@ -44,19 +46,27 @@ export default function MoodPicker({ date, title = "그날의 마음" }: { date:
     if (!data) return null
     if (!record && daysBetween(date, todayKst()) > PAST_DAYS_LIMIT) return null
 
+    const inferred = !record && content ? inferMood(content) : null
+    // 화면에 선택된 것으로 보여줄 값: 저장한 기록이 먼저, 없으면 추정한 기분
+    const shown = record ?? (inferred && { moodScore: inferred.score, moodTag: inferred.tag as MoodTag })
+
     return (
         <View className="gap-3 rounded-3xl border border-slate-200 bg-white p-5">
             <Text className="font-bold">{title}</Text>
 
             <View className="flex-row gap-1">
                 {WEATHERS.map(({ score, icon, label }) => {
-                    const selected = record?.moodScore === score
+                    const selected = shown?.moodScore === score
                     return (
                         <Pressable
                             key={score}
                             accessibilityState={{ selected }}
                             disabled={save.isPending}
-                            onPress={() => save.mutate({ moodScore: score, moodTag: record?.moodTag ?? null })}
+                            // 추정 키워드는 추정한 날씨를 그대로 누를 때만 함께 저장한다
+                            onPress={() => save.mutate({
+                                moodScore: score,
+                                moodTag: record ? record.moodTag : score === inferred?.score ? inferred.tag as MoodTag : null
+                            })}
                             className={`flex-1 items-center gap-1 rounded-xl border py-2 ${selected ? "border-[#2f66e8] bg-blue-50" : "border-slate-200"} ${save.isPending ? "opacity-50" : ""}`}
                         >
                             <Text className="text-2xl">{icon}</Text>
@@ -66,19 +76,19 @@ export default function MoodPicker({ date, title = "그날의 마음" }: { date:
                 })}
             </View>
 
-            {record ? (
+            {shown ? (
                 <View className="flex-row flex-wrap gap-2">
                     {MOOD_TAGS.map((tag) => {
-                        const selected = record.moodTag === tag
+                        const selected = shown.moodTag === tag
                         return (
                             <Pressable
                                 key={tag}
                                 accessibilityState={{ selected }}
                                 disabled={save.isPending}
-                                // 고른 키워드를 다시 누르면 해제
+                                // 저장한 키워드를 다시 누르면 해제 (추정해서 보여준 키워드는 누르면 저장)
                                 onPress={() => save.mutate({
-                                    moodScore: record.moodScore,
-                                    moodTag: selected ? null : tag
+                                    moodScore: shown.moodScore,
+                                    moodTag: selected && record ? null : tag
                                 })}
                                 className={`rounded-full border px-3 py-1 ${selected ? "border-[#2f66e8] bg-[#2f66e8]" : "border-slate-200"} ${save.isPending ? "opacity-50" : ""}`}
                             >
@@ -89,6 +99,10 @@ export default function MoodPicker({ date, title = "그날의 마음" }: { date:
                 </View>
             ) : (
                 <Text className="text-sm text-slate-500">마음 날씨를 고르면 키워드도 남길 수 있어요.</Text>
+            )}
+
+            {inferred && (
+                <Text className="text-sm text-slate-500">일기 내용으로 추정한 마음이에요. 누르면 저장돼요.</Text>
             )}
 
             {save.error && <ApiErrorMessage error={save.error} />}
