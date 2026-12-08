@@ -106,6 +106,15 @@ const colors = {
   'weather-partly': '#CDD3DE',
   'weather-cloudy': '#A9BDF8',
   'weather-rain': '#3B6EF5',
+  /** 캘린더 칸의 마음 날씨 아이콘 (화창 → 비, 기분이 가라앉을수록 주황 → 파랑) */
+  'weather-icon-sunny': '#F59E0B',
+  'weather-icon-clear': '#F7C744',
+  'weather-icon-partly': '#9AA8C2',
+  'weather-icon-cloudy': '#7F8DA8',
+  'weather-icon-rain': '#3B6EF5',
+  /** 캘린더 개인 일정 띠지 (병원 일정은 기존 hospital 색을 쓴다) */
+  'bar-personal': '#FFF1B8',
+  'bar-personal-text': '#6B5200',
   /** 감정 태그 배지 (평온 = 민트, 보통 = 노랑) */
   'tag-calm': '#1E8F55',
   'tag-calm-bg': '#E3F6EC',
@@ -171,10 +180,14 @@ const layout = {
      * 그 위의 남는 공간은 모두 벽. 가구 배치 영역(300×300, .claude/rule/Myroom.md TODO)과 같은 높이.
      */
     floorHeight: 300,
-    mascotWidth: 110,
-    mascotHeight: 145,
-    mascotShadowWidth: 112,
-    mascotShadowHeight: 24,
+    /**
+     * 마음이 크기. 바닥 가로(화면 폭 360 = 1)의 0.161 (design/마이룸_최종/미리보기 합성에서 원근을 걷어낸 값)에
+     * 1.5배를 곱했다 (가구 furnitureAssets.ts 도 같은 배율). 세로·그림자는 기존 비율 유지.
+     */
+    mascotWidth: 87,
+    mascotHeight: 114,
+    mascotShadowWidth: 89,
+    mascotShadowHeight: 20,
     sheetClosedHeight: 152,
     /** 열림 높이 기본값. 실제로는 시트 내용 높이를 onLayout 으로 측정해서 쓴다 */
     sheetOpenHeight: 375,

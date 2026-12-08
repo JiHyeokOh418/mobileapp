@@ -8,6 +8,7 @@ import { ChipGroup } from '@/components/common/Chip';
 import DateTimeField from '@/components/common/DateTimeField';
 import TextField from '@/components/common/TextField';
 import { useSaveSchedule } from '@/hooks/useSchedule';
+import { toDateKey } from '@/lib/time';
 
 type Remind = 'none' | '10' | '60' | '1440';
 const REMIND_OPTIONS = [
@@ -56,13 +57,20 @@ function Form({ schedule, defaultDate, onClose }: Omit<ScheduleSheetProps, 'visi
   const [day, setDay] = useState(() => (schedule ? new Date(schedule.startAt) : (defaultDate ?? nextHour)));
   const [start, setStart] = useState(() => (schedule ? new Date(schedule.startAt) : nextHour));
   const [end, setEnd] = useState<Date | null>(() => (schedule?.endAt ? new Date(schedule.endAt) : null));
+  /** 여러 날 일정의 끝 날짜 (없으면 시작과 같은 날) */
+  const [endDay, setEndDay] = useState<Date | null>(() =>
+    schedule?.endAt && toDateKey(schedule.endAt) !== toDateKey(schedule.startAt) ? new Date(schedule.endAt) : null,
+  );
   const [remind, setRemind] = useState<Remind>(() => remindOf(schedule));
   const [memo, setMemo] = useState(schedule?.memo ?? '');
   const { create, update, remove } = useSaveSchedule();
 
   const startAt = combine(day, start);
-  const endAt = end ? combine(day, end) : null;
-  const endError = endAt && endAt <= startAt ? '끝 시각이 시작 시각보다 빨라요. 다시 확인해 주세요' : null;
+  // 끝 날짜만 고르면 그날 하루 끝(23:59)까지, 끝 시각만 고르면 시작과 같은 날
+  const endAt = end || endDay ? combine(endDay ?? day, end ?? new Date(0, 0, 0, 23, 59)) : null;
+  const endDayError = endDay && toDateKey(endDay) < toDateKey(day) ? '끝 날짜가 시작 날짜보다 빨라요. 다시 확인해 주세요' : null;
+  const endError =
+    endDayError ?? (endAt && endAt <= startAt ? '끝 시각이 시작 시각보다 빨라요. 다시 확인해 주세요' : null);
   const canSave = title.trim().length > 0 && !endError;
   const saving = create.isPending || update.isPending;
   const failed = create.isError || update.isError || remove.isError;
@@ -91,7 +99,17 @@ function Form({ schedule, defaultDate, onClose }: Omit<ScheduleSheetProps, 'visi
   return (
     <View className="mt-4 gap-3">
       <TextField label="제목" required value={title} onChangeText={setTitle} maxLength={SCHEDULE_TITLE_MAX} placeholder="어떤 일정인가요?" />
+      {/* 날짜 칸은 위아래로 둔다: iOS 는 칸 바로 아래에 달력을 펼치는데, 반쪽 너비면 달력이 잘린다 */}
       <DateTimeField label="날짜" mode="date" value={day} onChange={setDay} />
+      <DateTimeField
+        label="끝 날짜"
+        labelHint="(선택)"
+        mode="date"
+        value={endDay}
+        onChange={setEndDay}
+        onClear={() => setEndDay(null)}
+        minimumDate={day}
+      />
       <View className="flex-row gap-2">
         <View className="flex-1">
           <DateTimeField label="시작 시각" mode="time" value={start} onChange={setStart} />

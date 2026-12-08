@@ -36,10 +36,10 @@ interface MascotInfoCardProps {
 
 /** 마음이 정보 카드 (너비 248): 이름 + 성장 단계 칩 (숫자 Lv 는 계정 레벨에만 쓴다), 다음 단계 진행바, 포만감·청결도 게이지 */
 export default function MascotInfoCard({ mascot }: MascotInfoCardProps) {
+  // 만개(4레벨)도 경험치를 채우면 다시 새싹으로 돌아가므로 항상 다음 단계가 있다
   const nextStageLabel = getNextStageLabel(mascot.level);
-  // 최고 단계면 진행바를 가득 채운다
-  const progress = nextStageLabel ? Math.min(Math.max(mascot.progress, 0), 100) : 100;
-  const progressText = nextStageLabel ? `${nextStageLabel}까지 ${progress}%` : '최고 단계';
+  const progress = Math.min(Math.max(mascot.progress, 0), 100);
+  const progressText = `${nextStageLabel}까지 ${progress}%`;
 
   return (
     <View className="w-[248px] rounded-card bg-surface px-3.5 py-3 ios:shadow-card android:elevation-card">

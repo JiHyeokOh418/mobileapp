@@ -1,9 +1,12 @@
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Image, Pressable, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CalendarDaySummary, CalendarSchedule } from '@/apis/calendar.api';
+import WeatherIcon from '@/components/calendar/WeatherIcon';
+import WeekScheduleBars from '@/components/calendar/WeekScheduleBars';
 import { CheckCircle } from '@/components/common/Chip';
 import ListRow from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
@@ -11,15 +14,14 @@ import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
 import EmotionTag from '@/components/mypage/EmotionTag';
 import ScheduleSheet from '@/components/record/ScheduleSheet';
-import { MOOD_FACES, scoreToWeather, type MoodLevel } from '@/constants/mypage';
-import { useCalendarDay, useCalendarMonth } from '@/hooks/useSchedule';
+import { scoreToWeather } from '@/constants/mypage';
+import { useCalendarDay, useCalendarMonth, useMonthSchedules } from '@/hooks/useSchedule';
 import { goBack } from '@/lib/navigation';
 import { formatDate, formatMeridiemTime, shiftMonth, toDate, toDateKey, toMonthKey } from '@/lib/time';
 import { cn } from '@/lib/utils';
-import { colors } from '@/theme';
+import { colors, layout } from '@/theme';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const LEGEND: MoodLevel[] = ['good', 'neutral', 'bad'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -40,57 +42,47 @@ interface DayCellProps {
   today: string;
   summary: CalendarDaySummary | undefined;
   selected: boolean;
+  /** 한 줄(주) 높이: 화면 높이에 맞춰 계산한 값 (모든 달 같음) */
+  height: number;
   onPress: () => void;
 }
 
-function DayCell({ dateKey, weekday, today, summary, selected, onPress }: DayCellProps) {
+function DayCell({ dateKey, weekday, today, summary, selected, height, onPress }: DayCellProps) {
   const day = Number(dateKey.slice(-2));
-  const mood = summary?.moodLevel ?? null;
   const isToday = dateKey === today;
   const isFuture = dateKey > today;
   const isHospital = !!summary?.hasHospitalVisit;
+  // 기분 얼굴 대신 마음 날씨 아이콘 (moodScore 1~5 → 비 와요 ~ 화창해요)
+  const weather = summary?.moodScore != null ? scoreToWeather(summary.moodScore) : null;
 
-  const textColor = isHospital
-    ? 'text-hospital-text'
-    : isToday
-      ? 'text-primary'
-      : isFuture
-        ? 'text-ink-faint'
-        : weekday === 0
-          ? 'text-sunday'
-          : weekday === 6
-            ? 'text-primary'
-            : 'text-ink';
+  const textColor = isToday
+    ? 'text-on-primary'
+    : isFuture
+      ? 'text-ink-faint'
+      : weekday === 0
+        ? 'text-sunday'
+        : weekday === 6
+          ? 'text-primary'
+          : 'text-ink';
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[formatDate(dateKey), isToday && '오늘', mood && MOOD_FACES[mood].label, isHospital && '병원 가는 날']
+      accessibilityLabel={[formatDate(dateKey), isToday && '오늘', weather && `마음 날씨 ${weather.label}`, isHospital && '병원 가는 날']
         .filter(Boolean)
         .join(', ')}
       accessibilityState={{ selected }}
       onPress={onPress}
-      className={cn(
-        'h-[49px] flex-1 overflow-hidden rounded-[10px] border',
-        isHospital
-          ? 'border-2 border-hospital bg-hospital-bg'
-          : isToday || selected
-            ? 'border-2 border-primary bg-soft-blue'
-            : mood
-              ? 'border-divider bg-cell-recorded'
-              : 'border-divider bg-app',
-      )}
+      style={{ height }}
+      className={cn('flex-1 items-center pt-1.5', selected && 'rounded-lg border-[1.5px] border-dashed border-primary')}
     >
-      <Text className={cn('absolute left-1 top-0.5 font-noto-bold text-13', textColor)}>{day}</Text>
-      {isHospital && (
-        // 좁은 화면(360)에서 두 자리 날짜와 겹치지 않게 12 + 오른쪽 2
-        <View className="absolute right-0.5 top-1">
-          <MaterialCommunityIcons name="stethoscope" size={12} color={colors.hospital} />
-        </View>
-      )}
-      {mood && (
-        <View className="absolute inset-x-0 bottom-0 items-center">
-          <Image source={MOOD_FACES[mood].image} style={{ width: 33, height: 36 }} accessibilityIgnoresInvertColors />
+      {/* 날짜 숫자: 오늘은 파란 동그라미 */}
+      <View className={cn('h-6 w-6 items-center justify-center rounded-full', isToday && 'bg-primary')}>
+        <Text className={cn('font-noto-medium text-13', textColor)}>{day}</Text>
+      </View>
+      {weather && (
+        <View className="absolute inset-x-0 bottom-1.5 items-center">
+          <WeatherIcon id={weather.id} size={20} />
         </View>
       )}
     </Pressable>
@@ -118,7 +110,7 @@ function DayDetail({ day, onPressSchedule }: { day: string; onPressSchedule: (s:
               목표 {data.goals.completed} / {data.goals.total} 완료
             </Text>
           )}
-          {data.mood && <Image source={MOOD_FACES[data.mood.level].image} style={{ width: 21, height: 23 }} />}
+          {data.mood && <WeatherIcon id={scoreToWeather(data.mood.score).id} size={22} />}
         </View>
       </View>
 
@@ -201,20 +193,40 @@ export default function Calendar() {
   /** undefined: 닫힘 / null: 새 일정 / 일정: 고치기 */
   const [sheetSchedule, setSheetSchedule] = useState<CalendarSchedule | null | undefined>(undefined);
   const month = useCalendarMonth(monthKey);
+  const { schedules } = useMonthSchedules(monthKey);
   const today = month.data?.today ?? toDateKey(new Date());
   const byDate = new Map(month.data?.days.map((d) => [d.date, d]));
   const [y, m] = monthKey.split('-').map(Number);
 
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  /** 달력 위쪽 고정 영역: 화면 여백 + 제목 줄(48) + 위 간격(8) + 월 이동 줄(52) + 요일 줄(28) */
+  const calendarTop = layout.screenPaddingTop + 48 + 8 + 52 + 28;
+  // 칸 크기는 모든 달에 같게: 5주짜리 달이 첫 화면에 꽉 차는 높이로 고정 (6주짜리 달은 조금 스크롤)
+  const rowHeight = Math.max(
+    88,
+    Math.floor((windowHeight - insets.top - calendarTop - layout.tabBarHeight - insets.bottom) / 5),
+  );
+
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const detailY = useRef(0);
+  // 달력이 첫 화면을 채워 하루 상세가 가려지므로, 날짜를 누르면 상세 위치로 스크롤한다
+  const selectDay = (dateKey: string) => {
+    setSelected(dateKey);
+    scrollRef.current?.scrollTo({ y: Math.max(0, detailY.current - 12), animated: true });
+  };
+
   return (
-    <ScreenContainer contentClassName="px-5">
+    <ScreenContainer contentClassName="px-5" scrollRef={scrollRef}>
       <TitleBar
         title="캘린더"
         onPressBack={() => goBack('/record')}
         rightAction={{ icon: 'add', accessibilityLabel: '일정 추가', onPress: () => setSheetSchedule(null) }}
       />
 
-      <View className="mt-4 rounded-sheet border border-line bg-surface px-[18px] pb-3 pt-3.5">
-        <View className="h-8 flex-row items-center justify-between px-3">
+      {/* 화면 좌우 끝까지 흰 띠 (ScreenContainer 의 px-5 를 -mx-5 로 상쇄) */}
+      <View className="-mx-5 mt-2 bg-surface">
+        <View className="h-[52px] flex-row items-center justify-between px-6">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="이전 달"
@@ -236,7 +248,7 @@ export default function Calendar() {
           </Pressable>
         </View>
 
-        <View className="mt-4 flex-row gap-[4.5px]">
+        <View className="h-7 flex-row items-center px-1">
           {WEEKDAYS.map((w, i) => (
             <Text
               key={w}
@@ -253,45 +265,35 @@ export default function Calendar() {
         {month.isError ? (
           <ErrorView onRetry={() => month.refetch()} />
         ) : (
-          <View className="mt-2.5 gap-[5px]">
-            {buildWeeks(monthKey).map((week, wi) => (
-              <View key={wi} className="flex-row gap-[4.5px]">
-                {week.map((dateKey, di) =>
-                  dateKey ? (
-                    <DayCell
-                      key={dateKey}
-                      dateKey={dateKey}
-                      weekday={di}
-                      today={today}
-                      summary={byDate.get(dateKey)}
-                      selected={dateKey === selected}
-                      onPress={() => setSelected(dateKey)}
-                    />
-                  ) : (
-                    <View key={di} className="flex-1" />
-                  ),
-                )}
-              </View>
-            ))}
-          </View>
-        )}
-
-        {/* 360 폭에서는 한 줄에 안 들어가 두 줄로 감김 */}
-        <View className="-mx-0.5 mt-4 flex-row flex-wrap justify-between gap-x-2 gap-y-1.5 border-t border-divider pt-3">
-          {LEGEND.map((level) => (
-            <View key={level} className="flex-row items-center gap-1.5">
-              <Image source={MOOD_FACES[level].image} style={{ width: 17, height: 18 }} />
-              <Text className="font-noto text-12 text-ink-sub">{MOOD_FACES[level].label}</Text>
+          buildWeeks(monthKey).map((week, wi) => (
+            // 주 사이 가는 선. 일정 띠지는 이 줄 위에 겹쳐 그린다
+            <View key={wi} className="relative flex-row border-t border-line px-1">
+              {week.map((dateKey, di) =>
+                dateKey ? (
+                  <DayCell
+                    key={dateKey}
+                    dateKey={dateKey}
+                    weekday={di}
+                    today={today}
+                    summary={byDate.get(dateKey)}
+                    selected={dateKey === selected}
+                    height={rowHeight}
+                    onPress={() => selectDay(dateKey)}
+                  />
+                ) : (
+                  <View key={di} className="flex-1" style={{ height: rowHeight }} />
+                ),
+              )}
+              <WeekScheduleBars week={week} schedules={schedules} rowHeight={rowHeight} />
             </View>
-          ))}
-          <View className="flex-row items-center gap-1.5">
-            <View className="h-[15px] w-[15px] rounded border-[1.5px] border-hospital bg-hospital-bg" />
-            <Text className="font-noto text-12 text-ink-sub">병원 가는날</Text>
-          </View>
-        </View>
+          ))
+        )}
       </View>
 
-      <DayDetail day={selected} onPressSchedule={setSheetSchedule} />
+      {/* 날짜를 누르면 이 위치로 스크롤한다 (layout.y = 스크롤 콘텐츠 안 위치) */}
+      <View onLayout={(e) => (detailY.current = e.nativeEvent.layout.y)}>
+        <DayDetail day={selected} onPressSchedule={setSheetSchedule} />
+      </View>
       <ScheduleSheet
         visible={sheetSchedule !== undefined}
         schedule={sheetSchedule ?? null}

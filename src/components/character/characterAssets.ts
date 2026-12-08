@@ -78,13 +78,35 @@ export const CHARACTER_STAGE_LABELS: Record<number, string> = {
 
 export const CHARACTER_MAX_LEVEL = 4;
 
+/**
+ * 단계가 시작되는 이번 꽃 누적 경험치 (인덱스 i = (i+1)단계). 백엔드 myroom_service.CHARACTER_LEVEL_EXP 와 같은 값.
+ * 서버 exp 는 단계가 올라도 0으로 돌아가지 않는 누적값이라, 진행바는 이 시작값을 빼서 계산한다.
+ * 서버 값이 바뀌면 같이 바꿀 것. (4단계 끝 = 다시 심는 값은 서버 nextLevelExp 를 그대로 쓴다)
+ */
+export const CHARACTER_LEVEL_EXP = [0, 150, 400, 750] as const;
+
+/** 현재 단계가 시작된 누적 경험치 */
+export function getLevelStartExp(level: number): number {
+  return CHARACTER_LEVEL_EXP[Math.min(Math.max(level, 1), CHARACTER_MAX_LEVEL) - 1];
+}
+
 export function getStageLabel(level: number): string {
   return CHARACTER_STAGE_LABELS[level] ?? CHARACTER_STAGE_LABELS[1];
 }
 
-/** 다음 단계 이름. 최고 레벨이면 null */
-export function getNextStageLabel(level: number): string | null {
-  return level >= CHARACTER_MAX_LEVEL ? null : getStageLabel(level + 1);
+/** 다음 레벨. 성장은 순환 구조라 최고 레벨(만개)에서 경험치를 채우면 다시 1레벨(새싹)이 된다 */
+export function getNextLevel(level: number): number {
+  return level >= CHARACTER_MAX_LEVEL ? 1 : level + 1;
+}
+
+/** 다음 단계 이름 (만개 다음은 새싹) */
+export function getNextStageLabel(level: number): string {
+  return getStageLabel(getNextLevel(level));
+}
+
+/** 레벨 변화가 성장인지 판단. 만개 → 새싹으로 돌아가는 것도 성장으로 본다 */
+export function isLevelUp(before: number, after: number): boolean {
+  return after > before || (before >= CHARACTER_MAX_LEVEL && after === 1);
 }
 
 export interface CharacterLayerParams {
