@@ -1,20 +1,18 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { IconName } from '@/components/common/ListRow';
+import Emoji, { type EmojiName } from '@/components/common/Emoji';
 import { toDateKey } from '@/lib/time';
-import { colors } from '@/theme';
 
-const WIDGETS: { label: string; icon: IconName; href: () => Href }[] = [
-  { label: '일기 쓰기', icon: 'book-outline', href: () => ({ pathname: '/record/diary/[date]', params: { date: toDateKey(new Date()) } }) },
-  { label: '수면 기록', icon: 'moon-outline', href: () => '/record/sleep' },
+const WIDGETS: { label: string; icon: EmojiName; href: () => Href }[] = [
+  { label: '일기 쓰기', icon: 'notebook_with_decorative_cover', href: () => ({ pathname: '/record/diary/[date]', params: { date: toDateKey(new Date()) } }) },
+  { label: '수면 기록', icon: 'crescent_moon', href: () => '/record/sleep' },
   // 운동 기록(화면-11)은 백엔드 API 가 없어 숨김
-  { label: '감정 기록', icon: 'happy-outline', href: () => '/record/emotion' },
-  { label: '캘린더', icon: 'calendar-outline', href: () => '/record/calendar' },
-  { label: '내 정보', icon: 'person-outline', href: () => '/mypage/profile' },
+  { label: '감정 기록', icon: 'slightly_smiling_face', href: () => '/record/emotion' },
+  { label: '캘린더', icon: 'spiral_calendar', href: () => '/record/calendar' },
+  { label: '내 정보', icon: 'bust_in_silhouette', href: () => '/mypage/profile' },
 ];
 
 // 화면-04 메뉴 위젯 팝업 (S12, 기록-13). 루트 Stack 에서 transparentModal 로 홈 위에 뜬다
@@ -51,8 +49,8 @@ export default function MenuWidget() {
               onPress={() => open(w.href())}
               className="h-[100px] w-[31.5%] items-center justify-center gap-2.5 rounded-card border border-line bg-surface active:opacity-70"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-full bg-soft-blue">
-                <Ionicons name={w.icon} size={22} color={colors.primary} />
+              <View className="h-11 w-11 items-center justify-center">
+                <Emoji name={w.icon} size={34} />
               </View>
               <Text className="font-noto-medium text-14 text-ink">{w.label}</Text>
             </Pressable>

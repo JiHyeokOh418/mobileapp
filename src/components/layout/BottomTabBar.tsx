@@ -22,7 +22,9 @@ const TABS: Record<string, TabConfig> = {
   my: { label: '마이룸', icon: { on: 'couch_and_lamp', off: 'couch_and_lamp_off' } },
 };
 
-const ICON_SIZE = 26;
+/** 지금 있는 탭은 아이콘을 크게 */
+const ICON_SIZE = 24;
+const ICON_SIZE_ACTIVE = 30;
 
 /** 공통 Footer 탭바: 높이 56 + 하단 인셋 */
 export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
@@ -59,8 +61,8 @@ export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTa
             onPress={onPress}
             className="h-14 flex-1 items-center justify-center gap-0.5"
           >
-            <View className={cn('h-7 w-14 items-center justify-center rounded-full', focused && 'bg-soft-blue')}>
-              <Emoji name={focused ? config.icon.on : config.icon.off} size={ICON_SIZE} />
+            <View className={cn('h-8 w-14 items-center justify-center rounded-full', focused && 'bg-soft-blue')}>
+              <Emoji name={focused ? config.icon.on : config.icon.off} size={focused ? ICON_SIZE_ACTIVE : ICON_SIZE} />
             </View>
             <Text
               className={cn(
