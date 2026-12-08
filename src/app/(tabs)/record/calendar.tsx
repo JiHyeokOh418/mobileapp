@@ -1,4 +1,4 @@
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Image, Pressable, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CalendarDaySummary, CalendarSchedule } from '@/apis/calendar.api';
 import WeatherIcon from '@/components/calendar/WeatherIcon';
+import WeekScheduleBars from '@/components/calendar/WeekScheduleBars';
 import { CheckCircle } from '@/components/common/Chip';
 import ListRow from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
@@ -14,7 +15,7 @@ import TitleBar from '@/components/layout/TitleBar';
 import EmotionTag from '@/components/mypage/EmotionTag';
 import ScheduleSheet from '@/components/record/ScheduleSheet';
 import { scoreToWeather } from '@/constants/mypage';
-import { useCalendarDay, useCalendarMonth } from '@/hooks/useSchedule';
+import { useCalendarDay, useCalendarMonth, useMonthSchedules } from '@/hooks/useSchedule';
 import { goBack } from '@/lib/navigation';
 import { formatDate, formatMeridiemTime, shiftMonth, toDate, toDateKey, toMonthKey } from '@/lib/time';
 import { cn } from '@/lib/utils';
@@ -79,12 +80,6 @@ function DayCell({ dateKey, weekday, today, summary, selected, height, onPress }
       <View className={cn('h-6 w-6 items-center justify-center rounded-full', isToday && 'bg-primary')}>
         <Text className={cn('font-noto-medium text-13', textColor)}>{day}</Text>
       </View>
-      {isHospital && (
-        // TODO(캘린더 3단계): 병원 일정은 주황 띠지 + 병원 아이콘으로 옮긴다. 그때까지 임시 표시
-        <View className="absolute right-1 top-1.5">
-          <MaterialCommunityIcons name="stethoscope" size={12} color={colors.hospital} />
-        </View>
-      )}
       {weather && (
         <View className="absolute inset-x-0 bottom-1.5 items-center">
           <WeatherIcon id={weather.id} size={20} />
@@ -198,6 +193,7 @@ export default function Calendar() {
   /** undefined: 닫힘 / null: 새 일정 / 일정: 고치기 */
   const [sheetSchedule, setSheetSchedule] = useState<CalendarSchedule | null | undefined>(undefined);
   const month = useCalendarMonth(monthKey);
+  const { schedules } = useMonthSchedules(monthKey);
   const today = month.data?.today ?? toDateKey(new Date());
   const byDate = new Map(month.data?.days.map((d) => [d.date, d]));
   const [y, m] = monthKey.split('-').map(Number);
@@ -270,8 +266,8 @@ export default function Calendar() {
           <ErrorView onRetry={() => month.refetch()} />
         ) : (
           buildWeeks(monthKey).map((week, wi) => (
-            // 주 사이 가는 선. 캘린더 3단계에서 이 줄 위에 일정 띠지를 겹쳐 그린다
-            <View key={wi} className="flex-row border-t border-line px-1">
+            // 주 사이 가는 선. 일정 띠지는 이 줄 위에 겹쳐 그린다
+            <View key={wi} className="relative flex-row border-t border-line px-1">
               {week.map((dateKey, di) =>
                 dateKey ? (
                   <DayCell
@@ -288,6 +284,7 @@ export default function Calendar() {
                   <View key={di} className="flex-1" style={{ height: rowHeight }} />
                 ),
               )}
+              <WeekScheduleBars week={week} schedules={schedules} rowHeight={rowHeight} />
             </View>
           ))
         )}

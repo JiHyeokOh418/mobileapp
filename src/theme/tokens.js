@@ -112,6 +112,9 @@ const colors = {
   'weather-icon-partly': '#9AA8C2',
   'weather-icon-cloudy': '#7F8DA8',
   'weather-icon-rain': '#3B6EF5',
+  /** 캘린더 개인 일정 띠지 (병원 일정은 기존 hospital 색을 쓴다) */
+  'bar-personal': '#FFF1B8',
+  'bar-personal-text': '#6B5200',
   /** 감정 태그 배지 (평온 = 민트, 보통 = 노랑) */
   'tag-calm': '#1E8F55',
   'tag-calm-bg': '#E3F6EC',
