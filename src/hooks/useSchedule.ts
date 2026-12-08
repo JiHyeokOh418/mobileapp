@@ -81,7 +81,8 @@ export function useScheduleList() {
   });
 
   const now = new Date();
-  const all = days.flatMap((d) => d.data?.schedules ?? []);
+  // 여러 날 일정은 날마다 들어 있으므로 scheduleId 로 한 번만 남긴다
+  const all = [...new Map(days.flatMap((d) => d.data?.schedules ?? []).map((s) => [s.scheduleId, s])).values()];
   const upcoming = all.filter((s) => new Date(s.startAt) >= now).sort((a, b) => a.startAt.localeCompare(b.startAt));
   const past = all.filter((s) => new Date(s.startAt) < now).sort((a, b) => b.startAt.localeCompare(a.startAt));
   const queries = [...months, ...days];
