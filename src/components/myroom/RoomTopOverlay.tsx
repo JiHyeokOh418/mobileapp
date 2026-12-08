@@ -1,11 +1,13 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image, LayoutAnimation, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import Emoji from '@/components/common/Emoji';
 import RoundIconButton from '@/components/layout/RoundIconButton';
 import MascotInfoCard from '@/components/myroom/MascotInfoCard';
 import type { CharacterProfile } from '@/components/character/characterProfile';
+import { useStoredFlag } from '@/hooks/useStoredFlag';
 import { colors, layout } from '@/theme';
 
 interface RoomMenuButtonProps {
@@ -25,7 +27,7 @@ function RoomMenuButton({ label, iconSource, icon, onPress }: RoomMenuButtonProp
       onPress={onPress}
       className="items-center active:opacity-80"
     >
-      <View className="h-12 w-12 items-center justify-center rounded-full border-2 border-surface bg-selected ios:shadow-card android:elevation-card">
+      <View className="h-12 w-12 items-center justify-center rounded-full border-2 border-surface bg-surface ios:shadow-card android:elevation-card">
         {iconSource ? (
           <Image source={iconSource} resizeMode="contain" className="h-7 w-7" />
         ) : icon ? (
@@ -72,6 +74,12 @@ export default function RoomTopOverlay({
   onPressBook,
 }: RoomTopOverlayProps) {
   const insets = useSafeAreaInsets();
+  // 마음이 카드가 방을 가린다는 의견: 접어 둘 수 있게 하고, 마지막 상태를 기기에 기억한다 (처음에는 펼친 상태)
+  const [cardCollapsed, setCardCollapsed] = useStoredFlag('myroom.mascotCardCollapsed', false);
+  const toggleCard = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setCardCollapsed(!cardCollapsed);
+  };
   const pointLabel = points === null ? '-' : `${points.toLocaleString('ko-KR')}P`;
 
   return (
@@ -99,17 +107,18 @@ export default function RoomTopOverlay({
             accessibilityLabel={`보유 포인트 ${pointLabel}`}
             className="h-9 flex-row items-center gap-1.5 rounded-full bg-surface pl-2 pr-3 ios:shadow-card android:elevation-card"
           >
-            {/* 코인 (주황 그라데이션의 단색 근사) */}
-            <View className="h-5 w-5 items-center justify-center rounded-full bg-coin">
-              <View className="h-3 w-3 rounded-full border-2 border-coin-inner" />
-            </View>
+            <Emoji name="coin" size={20} />
             <Text className="font-noto-bold text-13 text-ink">{pointLabel}</Text>
           </View>
         </View>
       </View>
 
       <View pointerEvents="box-none" className="mt-3 flex-row items-start justify-between">
-        {mascot ? <MascotInfoCard mascot={mascot} /> : <View className="w-[248px]" />}
+        {mascot ? (
+          <MascotInfoCard mascot={mascot} collapsed={cardCollapsed} onToggle={toggleCard} />
+        ) : (
+          <View className="w-[248px]" />
+        )}
         <View pointerEvents="box-none" className="gap-3.5">
           <RoomMenuButton label="상점" iconSource={shopIconSource} icon="storefront-outline" onPress={onPressShop} />
           <RoomMenuButton label="도감" iconSource={bookIconSource} icon="book-heart-outline" onPress={onPressBook} />

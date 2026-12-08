@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import Emoji, { type EmojiName } from '@/components/common/Emoji';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
@@ -40,7 +41,10 @@ export function GrayTag({ label }: { label: string }) {
 }
 
 interface ListRowProps {
-  icon: IconName;
+  /** 선 아이콘 (연파랑 타일). emoji 가 있으면 쓰지 않는다 */
+  icon?: IconName;
+  /** 3D 아이콘 (배경 없이). 리디자인한 화면부터 하나씩 넘긴다 */
+  emoji?: EmojiName;
   title: string;
   /** 제목 옆 작은 요소 (태그 등) */
   titleSuffix?: ReactNode;
@@ -52,10 +56,16 @@ interface ListRowProps {
 }
 
 /** 리스트 한 줄 (TodayCare 기준): 아이콘 타일 + 제목/보조 줄 + 오른쪽 하나 */
-export default function ListRow({ icon, title, titleSuffix, subtitle, right, onPress, className }: ListRowProps) {
+export default function ListRow({ icon, emoji, title, titleSuffix, subtitle, right, onPress, className }: ListRowProps) {
   const content = (
     <>
-      <IconTile icon={icon} />
+      {emoji ? (
+        <View className="h-10 w-10 items-center justify-center">
+          <Emoji name={emoji} size={30} />
+        </View>
+      ) : icon ? (
+        <IconTile icon={icon} />
+      ) : null}
       <View className="flex-1">
         <View className="flex-row items-center gap-1.5">
           <Text className="shrink font-noto-medium text-15 text-ink" numberOfLines={1}>

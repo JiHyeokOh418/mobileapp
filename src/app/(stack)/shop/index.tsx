@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import type { ShopItem } from '@/apis/shop.api';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
-import IconSlot from '@/components/shop/IconSlot';
+import Emoji from '@/components/common/Emoji';
 import PointBalanceCard from '@/components/shop/PointBalanceCard';
 import PurchaseSheet, { type PurchaseStep } from '@/components/shop/PurchaseSheet';
 import ShopCategoryTabs from '@/components/shop/ShopCategoryTabs';
@@ -70,7 +70,7 @@ export default function Shop() {
 
   return (
     <ScreenContainer>
-      <TitleBar title="포인트샵" onPressBack={goBack} />
+      <TitleBar title="상점" onPressBack={goBack} />
 
       <View className="mt-3">
         <PointBalanceCard points={pointBalance} onPressHistory={() => router.push('/points')} />
@@ -121,7 +121,7 @@ export default function Shop() {
       </View>
 
       <View className="mt-6 h-11 flex-row items-center gap-2.5 rounded-card border border-line bg-surface px-4">
-        <IconSlot className="h-4 w-4" />
+        <Emoji name="light_bulb" size={16} />
         <Text className="flex-1 font-noto text-12 text-ink-sub">꾸미기와 소품은 레벨이 오르면 하나씩 열려요</Text>
       </View>
 

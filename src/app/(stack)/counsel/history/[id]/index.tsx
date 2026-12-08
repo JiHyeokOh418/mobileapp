@@ -1,15 +1,15 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { FlatList, Image, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ChatMessage } from '@/apis/chat.api';
+import Emoji from '@/components/common/Emoji';
 import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
 import TitleBar from '@/components/layout/TitleBar';
 import { useCounselHistory, useSessionTranscript } from '@/hooks/useCounselHistory';
 import { goBack } from '@/lib/navigation';
 import { formatDate, formatMeridiemTime } from '@/lib/time';
-import { colors, layout } from '@/theme';
+import { layout } from '@/theme';
 
 const MASCOT = require('@/assets/images/mypage/mascot-default.png');
 
@@ -68,7 +68,7 @@ export default function CounselTranscript() {
       )}
 
       <View className="flex-row items-center justify-center gap-1.5 border-t border-line py-4" style={{ paddingBottom: insets.bottom + 16 }}>
-        <Ionicons name="lock-closed-outline" size={14} color={colors['ink-muted']} />
+        <Emoji name="locked" size={15} />
         <Text className="font-noto text-13 text-ink-muted">지난 상담은 읽기만 할 수 있어요</Text>
       </View>
     </View>

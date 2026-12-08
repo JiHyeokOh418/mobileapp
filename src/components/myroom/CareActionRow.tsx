@@ -1,17 +1,15 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import Emoji, { type EmojiName } from '@/components/common/Emoji';
 import { cn } from '@/lib/utils';
 import type { CareAction, CareActionId } from '@/constants/myroom';
-import { colors } from '@/theme';
 
-const TILE_ICON_SIZE = 28;
+const TILE_ICON_SIZE = 36;
 
 interface ActionTileProps {
   label: string;
-  icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
-  /** 파란 활성 스타일 여부 */
+  icon: EmojiName;
+  /** 파란 테두리 활성 스타일 여부 */
   active: boolean;
   costLabel?: string;
   accessibilityLabel: string;
@@ -32,14 +30,10 @@ function ActionTile({ label, icon, active, costLabel, accessibilityLabel, access
       <View
         className={cn(
           'h-[60px] w-[60px] items-center justify-center rounded-tile border-[1.5px]',
-          active ? 'border-primary bg-soft-blue' : 'border-tile-off-line bg-tile-off',
+          active ? 'border-primary bg-surface' : 'border-tile-off-line bg-tile-off',
         )}
       >
-        <MaterialCommunityIcons
-          name={icon}
-          size={TILE_ICON_SIZE}
-          color={active ? colors['accent-blue'] : colors['tile-off-icon']}
-        />
+        <Emoji name={icon} size={TILE_ICON_SIZE} />
       </View>
       <Text className="mt-2 font-noto-bold text-13 text-ink">{label}</Text>
       {costLabel && (
@@ -75,7 +69,7 @@ export default function CareActionRow({ actions, isInventoryOpen, onPressAction,
       ))}
       <ActionTile
         label="가방"
-        icon="bag-personal-outline"
+        icon="backpack"
         active={isInventoryOpen}
         accessibilityLabel={isInventoryOpen ? '가방 닫기' : '가방 열기'}
         accessibilityState={{ expanded: isInventoryOpen }}
