@@ -1,19 +1,23 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import RoundIconButton from '@/components/layout/RoundIconButton';
 import MascotInfoCard from '@/components/myroom/MascotInfoCard';
 import type { CharacterProfile } from '@/components/character/characterProfile';
-import { layout } from '@/theme';
+import { colors, layout } from '@/theme';
 
 interface RoomMenuButtonProps {
   label: string;
   iconSource: ImageSourcePropType | null;
+  /** 이미지(iconSource)가 없을 때 그릴 벡터 아이콘 (돌봄 버튼과 같은 MaterialCommunityIcons) */
+  icon?: ComponentProps<typeof MaterialCommunityIcons>['name'];
   onPress?: () => void;
 }
 
 /** 우측 원형 메뉴 버튼 (48 원 + 라벨 알약) */
-function RoomMenuButton({ label, iconSource, onPress }: RoomMenuButtonProps) {
+function RoomMenuButton({ label, iconSource, icon, onPress }: RoomMenuButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,6 +28,8 @@ function RoomMenuButton({ label, iconSource, onPress }: RoomMenuButtonProps) {
       <View className="h-12 w-12 items-center justify-center rounded-full border-2 border-surface bg-selected ios:shadow-card android:elevation-card">
         {iconSource ? (
           <Image source={iconSource} resizeMode="contain" className="h-7 w-7" />
+        ) : icon ? (
+          <MaterialCommunityIcons name={icon} size={26} color={colors['accent-blue']} />
         ) : (
           <View className="h-7 w-7 rounded-lg bg-placeholder" />
         )}
@@ -105,8 +111,8 @@ export default function RoomTopOverlay({
       <View pointerEvents="box-none" className="mt-3 flex-row items-start justify-between">
         {mascot ? <MascotInfoCard mascot={mascot} /> : <View className="w-[248px]" />}
         <View pointerEvents="box-none" className="gap-3.5">
-          <RoomMenuButton label="상점" iconSource={shopIconSource} onPress={onPressShop} />
-          <RoomMenuButton label="도감" iconSource={bookIconSource} onPress={onPressBook} />
+          <RoomMenuButton label="상점" iconSource={shopIconSource} icon="storefront-outline" onPress={onPressShop} />
+          <RoomMenuButton label="도감" iconSource={bookIconSource} icon="book-heart-outline" onPress={onPressBook} />
         </View>
       </View>
     </View>
