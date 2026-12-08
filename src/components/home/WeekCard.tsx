@@ -1,8 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
+import Emoji from '@/components/common/Emoji';
 import { cn } from '@/lib/utils';
-import { colors } from '@/theme';
 
 export interface WeekDay {
   key: string;
@@ -19,25 +18,15 @@ interface WeekCardProps {
   daysTogether: number | null;
 }
 
-function DayCircle({ day }: { day: WeekDay }) {
-  if (day.status === 'done') {
-    return (
-      <View className="h-[30px] w-[30px] items-center justify-center rounded-full bg-mint">
-        <Ionicons name="checkmark" size={18} color={colors['mint-check']} />
-      </View>
-    );
-  }
-  return (
-    <View className="h-[30px] w-[30px] items-center justify-center rounded-full bg-today">
-      {day.status === 'today' && <Text className="font-noto-medium text-12 text-ink-sub">{day.date}</Text>}
-    </View>
-  );
+/** 기록한 날 = 초록 3D 체크 / 그 밖 = 회색 체크 (오늘은 요일 글자를 파랑 굵게) */
+function DayCheck({ day }: { day: WeekDay }) {
+  return <Emoji name={day.status === 'done' ? 'check_mark_button' : 'check_mark_button_off'} size={28} />;
 }
 
 /** "이번 주 함께한 날" 카드 (높이 118) */
 export default function WeekCard({ days, daysTogether }: WeekCardProps) {
   return (
-    <View className="h-[118px] justify-between rounded-card border border-line bg-surface px-4 pb-3 pt-3.5 ios:shadow-card android:elevation-card">
+    <View className="h-[118px] justify-between rounded-card border border-line bg-surface px-4 pb-3 pt-3.5">
       <View className="flex-row items-center justify-between">
         <Text className="font-noto-bold text-15 text-ink">이번 주 함께한 날</Text>
         {daysTogether !== null && <Text className="font-noto text-12 text-ink-sub">함께한 지 {daysTogether}일째</Text>}
@@ -53,10 +42,15 @@ export default function WeekCard({ days, daysTogether }: WeekCardProps) {
               accessible
               accessibilityLabel={`${day.label}요일 ${day.date}일${statusLabel ? `, ${statusLabel}` : ''}`}
             >
-              <Text className={cn('font-noto text-12', day.isSunday ? 'text-accent-blue' : 'text-ink-sub')}>
+              <Text
+                className={cn(
+                  'text-12',
+                  day.status === 'today' ? 'font-noto-bold text-primary' : day.isSunday ? 'font-noto text-accent-blue' : 'font-noto text-ink-sub',
+                )}
+              >
                 {day.label}
               </Text>
-              <DayCircle day={day} />
+              <DayCheck day={day} />
             </View>
           );
         })}

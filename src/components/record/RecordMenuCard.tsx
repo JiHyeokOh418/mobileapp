@@ -27,7 +27,7 @@ export default function RecordMenuCard({ menu, onPress }: RecordMenuCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`${menu.title}, ${menu.description}`}
       onPress={onPress}
-      className="rounded-card-lg bg-surface active:opacity-90 ios:shadow-card android:elevation-card"
+      className="rounded-card-lg bg-surface active:opacity-90"
     >
       <View className={cn('overflow-hidden rounded-card-lg border bg-surface', tone.border)}>
         <View className="h-[72px] flex-row items-center px-4">

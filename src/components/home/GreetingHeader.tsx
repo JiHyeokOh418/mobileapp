@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
 
+import { emojiSource } from '@/components/common/Emoji';
 import { colors } from '@/theme';
 
 interface GreetingHeaderProps {
@@ -39,7 +40,7 @@ function CircleButton({ icon, image, accessibilityLabel, showDot = false, onPres
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-70 ios:shadow-card android:elevation-card"
+      className="h-11 w-11 items-center justify-center rounded-full border border-line bg-surface active:opacity-70"
     >
       {image ? (
         <Image source={image} resizeMode="contain" className="h-6 w-6" accessibilityIgnoresInvertColors />
@@ -73,15 +74,16 @@ export default function GreetingHeader({
       </Pressable>
       <View className="ml-3 flex-1">
         <Text className="font-noto-bold text-20 text-ink" numberOfLines={1}>
-          {nickname ? `안녕하세요, ${nickname}님` : '안녕하세요'}
+          {nickname ? `안녕하세요, ${nickname}님!` : '안녕하세요!'}
         </Text>
-        <Text className="mt-0.5 font-noto text-12 text-ink-sub">오늘도 와줘서 반가워요</Text>
+        <Text className="mt-0.5 font-noto text-12 text-ink-sub">오늘도 와주셨네요 반가워요</Text>
       </View>
       <View className="flex-row gap-2">
-        {/* 알림이 있으면 주황 동그라미가 그려진 이미지로 바꾼다 (점이 이미지에 있어 showDot 은 넘기지 않음) */}
+        {/* 3D 종 + 안 읽은 알림이 있으면 초록 점 (Figma 리디자인). 예전 종 이미지(HOME_ICONS.bell*)는 쓰지 않음 */}
         <CircleButton
-          image={hasUnreadNotification ? HOME_ICONS.bellUnread : HOME_ICONS.bell}
+          image={emojiSource('bell')}
           accessibilityLabel={hasUnreadNotification ? '알림, 새 알림 있음' : '알림'}
+          showDot={hasUnreadNotification}
           onPress={onPressNotification}
         />
         {/* TODO(팀 확인): 피그마의 검색 아이콘을 메뉴 위젯(S12) 바로가기로 바꿈. 진입 위치가 명세·디자인에 없어 임시로 둠 */}
