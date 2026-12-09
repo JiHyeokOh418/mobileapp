@@ -117,7 +117,7 @@ function Contacting({ request, onCancel, cancelling }: { request: CareRequest; o
 }
 
 /** (b) 연결됨 */
-function Connected({ request }: { request: CareRequest }) {
+function Connected({ request, onCancel, cancelling }: { request: CareRequest; onCancel: () => void; cancelling: boolean }) {
   const hospital = request.hospital;
   return (
     <>
@@ -153,6 +153,9 @@ function Connected({ request }: { request: CareRequest }) {
         </View>
       </Card>
       <Text className="mt-4 text-center font-noto text-13 text-ink-sub">전화나 채팅으로 진료 날짜를 정하면 예약이 확정돼요</Text>
+      <Text className="mt-1 text-center font-noto text-13 text-ink-sub">하루 안에 예약이 잡히지 않으면 요청이 마감돼요</Text>
+      <View className="flex-1" />
+      <SecondaryButton label="요청 취소하기" onPress={onCancel} loading={cancelling} className="mt-6" />
     </>
   );
 }
@@ -226,7 +229,7 @@ export default function CareWaiting() {
   else if (!request) body = noRequest;
   else if (request.status === 'requested' || request.status === 'contacting')
     body = <Contacting request={request} onCancel={() => confirmCancel(request)} cancelling={cancel.isPending} />;
-  else if (request.status === 'connected') body = <Connected request={request} />;
+  else if (request.status === 'connected') body = <Connected request={request} onCancel={() => confirmCancel(request)} cancelling={cancel.isPending} />;
   else if (!isRecent(request)) body = noRequest;
   else if (request.status === 'expired') body = <Ended message="이번에는 연락 가능한 병원을 찾지 못했어요" />;
   else if (request.status === 'cancelled') body = <Ended message="요청을 취소했어요" />;
