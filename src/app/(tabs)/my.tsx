@@ -28,12 +28,7 @@ import {
 import { usePointSummary } from '@/hooks/usePoints';
 import { useRoomSheet } from '@/hooks/useRoomSheet';
 import { useShopQuery } from '@/hooks/useShop';
-import {
-  BOOK_ICON_SOURCE,
-  careActions,
-  SHOP_ICON_SOURCE,
-  type CareActionId,
-} from '@/constants/myroom';
+import { careActions, type CareActionId } from '@/constants/myroom';
 
 const ITEM_USE_ERROR_FALLBACK = '사용하지 못했어요. 잠시 후 다시 시도해 주세요.';
 const PLAY_ERROR_FALLBACK = '놀아주지 못했어요. 잠시 후 다시 시도해 주세요.';
@@ -241,8 +236,6 @@ export default function My() {
         points={pointBalance}
         accountLevel={accountLevel}
         mascot={character}
-        shopIconSource={SHOP_ICON_SOURCE}
-        bookIconSource={BOOK_ICON_SOURCE}
         onPressBack={goBack}
         onPressShop={() => router.push('/shop')}
         onPressBook={() => router.push('/collection')}

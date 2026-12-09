@@ -182,6 +182,16 @@ const colors = {
   /** 기록 탭 머리 책 사이 얇은 띠 책 */
   'record-band-pink': '#F3B7DE',
   'record-band-lime': '#E3F0A6',
+  /** 마이룸 위쪽 알약·이름표·숫자 */
+  'room-pill-top': '#FFFDF7',
+  'room-pill-bottom': '#F4E5C8',
+  'room-pill-line': '#8A5A30',
+  'room-ink': '#4A2E16',
+  'room-ink-sub': '#6E4322',
+  'room-label': 'rgba(74, 46, 22, 0.75)',
+  'room-bar-track': '#E6D3B2',
+  'room-bar-fill': '#6CC23D',
+  'room-stat-outline': '#5A3214',
   /** 일요일 글자 */
   sunday: '#D04A3B',
   /** 쉬는 날 카드 달 아이콘 */
