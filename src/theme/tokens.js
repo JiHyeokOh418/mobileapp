@@ -218,6 +218,15 @@ const colors = {
   /** 마이룸 오른쪽 반투명 탭 (상점·도감) */
   'room-tab': 'rgba(255, 255, 255, 0.62)',
   'room-tab-line': 'rgba(255, 255, 255, 0.85)',
+  /** 마이룸 결과·확인 창 (정보 칸, 경험치 태그, 결과 아이콘 액자, 초록 버튼) */
+  'room-info': '#F3E4C8',
+  'room-exp-bg': '#E9F7D9',
+  'room-exp-text': '#3F8A22',
+  'room-burst-center': '#FFF4C2',
+  'room-burst-edge': '#FFD66B',
+  'room-btn-green-top': '#9BDB6A',
+  'room-btn-green-bottom': '#5FB43A',
+  'room-btn-green-shade': '#3F8A22',
   /** 일요일 글자 */
   sunday: '#D04A3B',
   /** 쉬는 날 카드 달 아이콘 */
