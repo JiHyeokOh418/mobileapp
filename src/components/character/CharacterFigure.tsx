@@ -1,7 +1,9 @@
 import { Image, View } from 'react-native';
 
+import AnimatedImage from '@/components/common/AnimatedImage';
 import { cn } from '@/lib/utils';
 
+import { getIdleAnimSource } from './characterAnim';
 import { getCharacterLayers, type CharacterLayerParams } from './characterAssets';
 
 interface CharacterFigureProps extends CharacterLayerParams {
@@ -16,6 +18,10 @@ interface CharacterFigureProps extends CharacterLayerParams {
  * 캔버스 여백을 뺀 캐릭터 영역(CHARACTER_FRAME, 306×450)을 자리 높이에 맞춰 가운데·아래 정렬한다.
  * - 프레임: aspect 0.68 (= 306 / 450)
  * - 480 캔버스: 프레임 너비의 156.86% (= 480 / 306), 왼쪽 -28.1% (= -86 / 306), 위 -3.33% (= -15 / 450)
+ *
+ * 움직이는 그림(idle)이 있으면 레이어 대신 그것을 재생한다.
+ * - idle 352×464 캔버스는 480 캔버스의 (64.5, 7.5) 에서 시작하는 같은 배율 영역
+ * - 프레임 기준: 너비 115.03% (= 352 / 306), 높이 103.11% (= 464 / 450), 왼쪽 -7.03% (= -21.5 / 306), 위 -1.67% (= -7.5 / 450)
  */
 export default function CharacterFigure({
   level,
@@ -25,6 +31,7 @@ export default function CharacterFigure({
   accessibilityLabel = '캐릭터',
 }: CharacterFigureProps) {
   const layers = getCharacterLayers({ level, expressionId, flowerId });
+  const idleSource = getIdleAnimSource({ level, expressionId, flowerId });
 
   return (
     <View
@@ -34,13 +41,22 @@ export default function CharacterFigure({
       accessibilityLabel={accessibilityLabel}
     >
       <View className="aspect-[0.68] h-full">
-        <View className="absolute left-[-28.1%] top-[-3.33%] aspect-square w-[156.86%]">
-          {[layers.body, layers.expression, layers.plant].map((source, index) => (
-            // 웹(react-native-web)의 Image 는 style 에 크기가 없으면 원본 크기(480)를 인라인 스타일로 넣어
-            // h-full/w-full 을 덮어쓴다 → !(important) 로 우선시킨다
-            <Image key={index} source={source} className="absolute inset-0 !h-full !w-full" resizeMode="contain" />
-          ))}
-        </View>
+        {idleSource ? (
+          <AnimatedImage
+            source={idleSource}
+            autoplay
+            contentFit="contain"
+            className="absolute left-[-7.03%] top-[-1.67%] h-[103.11%] w-[115.03%]"
+          />
+        ) : (
+          <View className="absolute left-[-28.1%] top-[-3.33%] aspect-square w-[156.86%]">
+            {[layers.body, layers.expression, layers.plant].map((source, index) => (
+              // 웹(react-native-web)의 Image 는 style 에 크기가 없으면 원본 크기(480)를 인라인 스타일로 넣어
+              // h-full/w-full 을 덮어쓴다 → !(important) 로 우선시킨다
+              <Image key={index} source={source} className="absolute inset-0 !h-full !w-full" resizeMode="contain" />
+            ))}
+          </View>
+        )}
       </View>
     </View>
   );

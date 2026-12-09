@@ -1,6 +1,11 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { CHARACTER_FLOWERS, CHARACTER_MAX_LEVEL, getStageLabel } from './characterAssets';
+import {
+  CHARACTER_FLOWERS,
+  CHARACTER_MAX_LEVEL,
+  getStageLabel,
+  type CharacterLayerParams,
+} from './characterAssets';
 import { subjectParticle } from './characterProfile';
 
 /**
@@ -15,6 +20,73 @@ const GROW_SOURCES: Record<number, number> = {
   3: require('@/assets/images/character/anim/grow/grow_2_young_to_3_bud.webp'),
   4: require('@/assets/images/character/anim/grow/grow_3_bud_to_4_bloom.webp'),
 };
+
+/** 3·4단계 애니메이션이 있는 꽃 (CHARACTER_FLOWERS 첫 항목 = 벚꽃) */
+const CHERRY_FLOWER_ID = CHARACTER_FLOWERS[0].id;
+
+/**
+ * 가만히 있을 때 움직이는 캐릭터 (assets/images/character/anim/idle, 원본은 assets/webps 의 @2x 를 절반으로 줄임).
+ * - 352×464 애니메이션 WebP, 50ms × 80프레임 = 4초, 계속 반복
+ * - 단계(1~4) × 표정(id 1~10). 값은 단계별 표정 순서(CHARACTER_EXPRESSIONS 와 같은 순서)
+ * - 3·4단계는 벚꽃뿐이라 다른 꽃은 정적 그림(CharacterFigure 레이어)으로 보여 준다
+ */
+const IDLE_SOURCES: Record<number, number[]> = {
+  1: [
+    require('@/assets/images/character/anim/idle/idle_1_sprout_01_default.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_02_happy.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_03_laugh.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_04_calm.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_05_annoyed.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_06_sad.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_07_sleepy.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_08_surprised.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_09_content.webp'),
+    require('@/assets/images/character/anim/idle/idle_1_sprout_10_squint.webp'),
+  ],
+  2: [
+    require('@/assets/images/character/anim/idle/idle_2_young_01_default.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_02_happy.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_03_laugh.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_04_calm.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_05_annoyed.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_06_sad.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_07_sleepy.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_08_surprised.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_09_content.webp'),
+    require('@/assets/images/character/anim/idle/idle_2_young_10_squint.webp'),
+  ],
+  3: [
+    require('@/assets/images/character/anim/idle/idle_3_bud_01_default.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_02_happy.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_03_laugh.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_04_calm.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_05_annoyed.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_06_sad.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_07_sleepy.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_08_surprised.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_09_content.webp'),
+    require('@/assets/images/character/anim/idle/idle_3_bud_10_squint.webp'),
+  ],
+  4: [
+    require('@/assets/images/character/anim/idle/idle_4_bloom_01_default.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_02_happy.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_03_laugh.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_04_calm.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_05_annoyed.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_06_sad.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_07_sleepy.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_08_surprised.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_09_content.webp'),
+    require('@/assets/images/character/anim/idle/idle_4_bloom_10_squint.webp'),
+  ],
+};
+
+/** 움직이는 캐릭터 그림. 없으면(벚꽃이 아닌 3·4단계) null */
+export function getIdleAnimSource({ level, expressionId, flowerId }: CharacterLayerParams): number | null {
+  if (level >= 3 && flowerId !== CHERRY_FLOWER_ID) return null;
+  const sources = IDLE_SOURCES[Math.min(Math.max(level, 1), CHARACTER_MAX_LEVEL)];
+  return sources[expressionId - 1] ?? sources[0];
+}
 
 /** grow 애니메이션 한 번 재생 시간 (expo-image 에 재생 끝 이벤트가 없어 타이머로 쓴다) */
 export const GROW_ANIM_DURATION_MS = 2800;
