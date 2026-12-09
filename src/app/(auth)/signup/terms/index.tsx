@@ -1,15 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { getMyConsents, logout, updateMyConsents, type ConsentType } from '@/apis/auth.api';
+import { logout, type ConsentType } from '@/apis/auth.api';
 import { ApiError, clearSession, goToEntry } from '@/apis/client';
 import AuthPrimaryButton from '@/components/auth/AuthPrimaryButton';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import SignupHeader, { SIGNUP_TOTAL_STEPS } from '@/components/auth/SignupHeader';
 import TermCheckRow from '@/components/auth/TermCheckRow';
+import { useMyConsents, useUpdateConsents } from '@/hooks/useConsents';
+import { withLinkedConsents } from '@/lib/consents';
 import { cn } from '@/lib/utils';
 import useAuthStore from '@/stores/useAuthStore';
 import { colors } from '@/theme';
@@ -19,8 +20,7 @@ const SAVE_ERROR_MESSAGE = '동의를 저장하지 못했어요. 잠시 후 다�
 // 회원가입 1/2 약관 동의 (소셜 가입 직후)
 // 동의서 버전이 바뀌어 기존 회원이 다시 동의하는 경우에도 이 화면을 쓴다 (앱 시작·403 CONSENT_REQUIRED 에서 이동)
 export default function SignupTerms() {
-  // 다른 계정으로 다시 로그인했을 때 이전 계정의 동의 상태가 보이지 않도록 캐시하지 않는다
-  const consentsQuery = useQuery({ queryKey: ['consents', 'me'], queryFn: getMyConsents, gcTime: 0 });
+  const consentsQuery = useMyConsents();
   const items = consentsQuery.data?.items ?? [];
   // 한 번이라도 동의한 항목이 있으면 이미 가입한 회원의 다시 동의 → 동의 후 마음이 이름 대신 홈으로
   const isReconsent = items.some((item) => item.agreedVersion);
@@ -33,16 +33,7 @@ export default function SignupTerms() {
   const isAllAgreed = items.length > 0 && items.every((item) => checked.has(item.consentType));
   const isRequiredAgreed = items.every((item) => !item.isRequired || checked.has(item.consentType));
 
-  const saveMutation = useMutation({
-    mutationFn: updateMyConsents,
-    onSuccess: (result) => {
-      if (!result.requiredCompleted) return;
-      useAuthStore.getState().setNeedsConsent(false);
-      if (isReconsent) router.replace('/home');
-      else router.push('/signup/pet-name');
-    },
-    onError: (error) => console.warn('[SignupTerms] save failed', error),
-  });
+  const saveMutation = useUpdateConsents();
 
   let saveError: string | null = null;
   if (saveMutation.error) {
@@ -86,14 +77,9 @@ export default function SignupTerms() {
 
   const toggleTerm = (type: ConsentType) => {
     const next = new Set(checked);
-    if (next.has(type)) {
-      next.delete(type);
-      // 국외 이전을 끄면 AI 분석도 끈다 (AI 분석은 국외 이전 동의가 있어야 한다 → 서버 400 방지)
-      if (type === 'overseas_transfer') next.delete('ai_analysis');
-    } else {
-      next.add(type);
-      // AI 분석을 켜면 국외 이전도 켠다 (해외 AI API 로 보내야 분석할 수 있다)
-      if (type === 'ai_analysis') next.add('overseas_transfer');
+    for (const item of withLinkedConsents(type, !next.has(type))) {
+      if (item.agreed) next.add(item.consentType);
+      else next.delete(item.consentType);
     }
     setCheckedTypes(next);
   };
@@ -101,7 +87,18 @@ export default function SignupTerms() {
   const onPressNext = () => {
     if (saveMutation.isPending) return;
     // 체크하지 않은 선택 항목도 agreed: false 로 함께 보낸다
-    saveMutation.mutate(items.map((item) => ({ consentType: item.consentType, agreed: checked.has(item.consentType) })));
+    saveMutation.mutate(
+      items.map((item) => ({ consentType: item.consentType, agreed: checked.has(item.consentType) })),
+      {
+        onSuccess: (result) => {
+          if (!result.requiredCompleted) return;
+          useAuthStore.getState().setNeedsConsent(false);
+          if (isReconsent) router.replace('/home');
+          else router.push('/signup/pet-name');
+        },
+        onError: (error) => console.warn('[SignupTerms] save failed', error),
+      },
+    );
   };
 
   const isLoaded = consentsQuery.isSuccess;

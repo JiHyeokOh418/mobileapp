@@ -112,9 +112,9 @@ export default function NearbyHospitals() {
     if (query.isError) {
       const { error } = query;
       // 위치정보 동의 없음 (기능별 선택 동의 403 은 client.ts 가 그대로 던진다)
-      // TODO: 동의 화면으로 연결
+      // 동의하고 돌아오면 동의 저장(useUpdateConsents)이 조회를 다시 불러온다
       if (error instanceof ApiError && error.status === 403 && error.detail.startsWith(CONSENT_REQUIRED_PREFIX)) {
-        return { kind: 'consent' };
+        return { kind: 'consent', onOpenConsents: () => router.push('/settings/consents') };
       }
       return { kind: 'error', onRetry: () => void query.refetch() };
     }

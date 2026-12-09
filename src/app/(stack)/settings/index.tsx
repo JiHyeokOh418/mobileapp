@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { Fragment } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import type { MySettings } from '@/apis/mypage.api';
 import { TextButton } from '@/components/common/Buttons';
-import { Card } from '@/components/common/ListRow';
+import { Card, SectionLabel } from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
@@ -28,13 +29,9 @@ const SECTIONS: { title: string; rows: { key: ToggleKey; label: string; caption?
   { title: '화면', rows: [{ key: 'hideStats', label: '숫자·기록 현황 숨기기' }] },
 ];
 
-function SectionLabel({ title }: { title: string }) {
-  return <Text className="mb-2 mt-5 font-noto text-12 text-ink-muted">{title}</Text>;
-}
-
-function LinkLine({ label, onPress }: { label: string; onPress?: () => void }) {
+function LinkLine({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={!onPress} className="h-[52px] flex-row items-center px-4 active:opacity-70">
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} className="h-[52px] flex-row items-center px-4 active:opacity-70">
       <Text className="flex-1 font-noto-medium text-15 text-ink">{label}</Text>
       <Ionicons name="chevron-forward" size={18} color={colors.chevron} />
     </Pressable>
@@ -100,8 +97,7 @@ export default function Settings() {
       {body}
       <SectionLabel title="계정" />
       <Card>
-        {/* TODO: 약관·개인정보 동의 관리 화면 없음 (가입용 /signup/terms 는 뒤로 가면 로그아웃이라 재사용 불가) */}
-        <LinkLine label="약관·개인정보 동의 관리" />
+        <LinkLine label="약관·개인정보 동의 관리" onPress={() => router.push('/settings/consents')} />
         <View className="mx-4 h-px bg-line" />
         <LinkLine label="로그아웃" onPress={requestLogout} />
       </Card>

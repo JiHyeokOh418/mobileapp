@@ -96,7 +96,8 @@ export default function Home() {
         characterName={character?.title ?? null}
         totalPoints={me.data?.pointBalance ?? null}
         character={character ?? DEFAULT_CHARACTER_LAYERS}
-        // TODO: "마음이와 대화하기" CTA → 상담 대화 화면 연결
+        // 들어갈 수 없는 시간이면 상담 화면이 안내 문구를 보여 준다
+        onPressChat={() => router.push('/counsel/today')}
       />
       <View className="h-4" />
       <WeekCard days={weekDays} daysTogether={summary?.profile.daysTogether ?? null} />
