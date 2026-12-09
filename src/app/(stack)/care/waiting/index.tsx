@@ -231,7 +231,7 @@ export default function CareWaiting() {
     body = <Contacting request={request} onCancel={() => confirmCancel(request)} cancelling={cancel.isPending} />;
   else if (request.status === 'connected') body = <Connected request={request} onCancel={() => confirmCancel(request)} cancelling={cancel.isPending} />;
   else if (!isRecent(request)) body = noRequest;
-  else if (request.status === 'expired') body = <Ended message="이번에는 연락 가능한 병원을 찾지 못했어요" />;
+  else if (request.status === 'expired') body = <Ended message="이번 요청은 마감됐어요" />;
   else if (request.status === 'cancelled') body = <Ended message="요청을 취소했어요" />;
   else if (request.status === 'booked') body = <Booked request={request} />;
   else
