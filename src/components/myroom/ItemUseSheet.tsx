@@ -1,4 +1,3 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +14,7 @@ import {
   type CharacterProfile,
 } from '@/components/character/characterProfile';
 import { getFurnitureKey, getItemImage, isBasicItem } from '@/components/item/itemAssets';
+import Emoji from '@/components/common/Emoji';
 import ShopItemThumb from '@/components/shop/ShopItemThumb';
 import { SEASON_LABEL, withObjectParticle } from '@/components/shop/shopItemView';
 import { cn } from '@/lib/utils';
@@ -194,7 +194,7 @@ function ConfirmContent({
         </View>
       </View>
 
-      <View className="mt-4 gap-2 rounded-card border border-line bg-app px-4 py-3">
+      <View className="mt-4 gap-2 rounded-card border border-line bg-fill px-4 py-3">
         {!basic && <InfoRow label="보유 개수" value={`${item.quantity}개`} />}
         {isSnack && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={statValue(character?.hunger, toFullness)} />}
         {isCare && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={statValue(character?.dirtiness, toCleanliness)} />}
@@ -257,7 +257,7 @@ function CompleteContent({ target, result, levelBefore, character, onClose }: Co
   return (
     <View>
       <View className="items-center">
-        {target.kind === 'item' ? (
+        {target.kind === 'item' && !isBasicItem(target.item.itemId) ? (
           <ShopItemThumb
             image={getItemImage(target.item.itemId)}
             highlighted
@@ -265,9 +265,9 @@ function CompleteContent({ target, result, levelBefore, character, onClose }: Co
             imageClassName="h-16 w-16"
           />
         ) : (
-          <View className="h-[104px] w-[104px] items-center justify-center rounded-card-lg border border-primary bg-soft-blue">
-            {/* 놀아주기 버튼과 같은 임시 아이콘 */}
-            <MaterialCommunityIcons name="soccer" size={48} color={colors['accent-blue']} />
+          // 놀아주기·기본 간식주기·씻기기는 아이템 그림이 없어서 돌봄 버튼과 같은 3D 아이콘을 보여 준다
+          <View className="h-[104px] w-[104px] items-center justify-center rounded-card-lg border border-primary bg-surface">
+            <Emoji name={kind === 'play' ? 'soccer_ball' : kind === 'snack' ? 'cookie' : 'bubbles'} size={60} />
           </View>
         )}
         <Text className="mt-5 font-noto-bold text-20 text-ink" accessibilityRole="header">
@@ -276,7 +276,7 @@ function CompleteContent({ target, result, levelBefore, character, onClose }: Co
         <Text className="mt-1 font-noto text-15 text-ink-sub">경험치 +{result.expGained}</Text>
       </View>
 
-      <View className="mt-4 gap-2 rounded-card border border-line bg-app px-4 py-3">
+      <View className="mt-4 gap-2 rounded-card border border-line bg-fill px-4 py-3">
         {kind !== 'care' && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={String(toFullness(result.hunger))} />}
         {kind !== 'snack' && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={String(toCleanliness(result.dirtiness))} />}
         {kind === 'play' && result.playCountToday !== null && result.playCountToday !== undefined && (

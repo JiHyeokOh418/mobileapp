@@ -7,11 +7,14 @@
 
 const colors = {
   /** 모든 화면 공통 단색 배경 */
+  /** 모든 화면 공통 배경: 연회색 유지 (흰색 #FFFFFF 과 비교 후 결정, 카드는 흰색 + 테두리) */
   app: '#F7F8FA',
+  /** 흰 카드 안쪽의 연회색 칸 (목표 줄, 말풍선, 입력창 등). 화면 배경이 흰색이 되면서 따로 둔다 */
+  fill: '#F4F6FA',
   surface: '#FFFFFF',
-  ink: '#1B1F2A',
-  'ink-sub': '#5F6675',
-  line: '#ECEEF3',
+  ink: '#1F2A3D',
+  'ink-sub': '#6F7A90',
+  line: '#E2E5EA',
   divider: '#E5E8EE',
 
   primary: '#3B6EF5',
@@ -31,9 +34,14 @@ const colors = {
   chevron: '#8A91A0',
 
   'tab-active': '#2F5BD9',
-  'tab-inactive': '#6B7280',
+  'tab-inactive': '#A3ABB8',
+  /** 홈 배지: 레벨(파랑) / 포인트(노랑) */
+  'badge-level': '#228FFF',
+  'badge-point': '#FFB700',
   /** 활성 탭 알약, 아이콘 원 배경 */
   'soft-blue': '#EAF1FF',
+  /** AI 상담 카드 마음이 발밑 그림자 (연한 보라빛 파랑 타원). 마이룸의 mascot-shadow(갈색)와 다른 색 */
+  'counsel-mascot-shadow': '#C9D0EA',
 
   chip: 'rgba(255, 255, 255, 0.72)',
   placeholder: '#E9ECF2',

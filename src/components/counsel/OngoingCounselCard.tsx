@@ -2,8 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { CharacterLayerParams } from '@/components/character/characterAssets';
-import CharacterFigure from '@/components/character/CharacterFigure';
 import type { CounselCardCopy } from '@/components/counsel/counselAccessCopy';
+import FloatingMascot from '@/components/counsel/FloatingMascot';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
@@ -17,10 +17,10 @@ interface OngoingCounselCardProps {
   onPress?: () => void;
 }
 
-/** 진행 중인(또는 다음) 상담 영역 (높이 148) */
+/** 진행 중인(또는 다음) 상담 영역 (최소 높이 148, 상태 태그만큼 늘어남) */
 export default function OngoingCounselCard({ copy, isLive, canPress, character, onPress }: OngoingCounselCardProps) {
   return (
-    <View className="h-[148px] flex-row pl-4">
+    <View className="min-h-[148px] flex-row items-center pl-4">
       <View className="flex-1">
         <View className="h-7 flex-row items-center gap-1.5 self-start rounded-chip bg-surface px-3">
           <View className={cn('h-2 w-2 rounded-full', isLive ? 'bg-ongoing-dot' : 'bg-unchecked')} />
@@ -29,7 +29,22 @@ export default function OngoingCounselCard({ copy, isLive, canPress, character, 
         <Text className="mt-3 font-noto-bold text-18 text-ink" numberOfLines={1}>
           {copy.title}
         </Text>
-        <Text className="mt-0.5 font-noto text-12 text-ink-sub" numberOfLines={1}>
+        {/* 상태 태그: 참여 가능·진행 중이면 파란색 + 반짝이, 그 외(예정·마감·없음)는 회색 */}
+        <View
+          className={cn(
+            'mt-1.5 h-6 flex-row items-center gap-1 self-start rounded-full px-2.5',
+            isLive ? 'bg-soft-blue' : 'border border-line bg-surface',
+          )}
+        >
+          {isLive && <Ionicons name="sparkles" size={13} color={colors['accent-blue']} />}
+          <Text
+            numberOfLines={1}
+            className={cn('font-noto-bold text-12', isLive ? 'text-accent-blue' : 'text-ink-sub')}
+          >
+            {copy.status}
+          </Text>
+        </View>
+        <Text className="mt-1 font-noto text-12 text-ink-sub" numberOfLines={1}>
           {copy.caption}
         </Text>
         <Pressable
@@ -48,13 +63,10 @@ export default function OngoingCounselCard({ copy, isLive, canPress, character, 
         </Pressable>
       </View>
 
-      <View className="w-28 items-center">
-        <View className="h-[52px] w-[104px] items-center justify-center rounded-card border border-bubble-line bg-bubble">
-          <Text className="text-center font-noto-bold text-13 text-ink">{copy.bubble}</Text>
-          {/* 말풍선 꼬리: 45° 회전한 사각형의 오른쪽·아래 테두리만 노출 */}
-          <View className="absolute -bottom-[6px] h-2.5 w-2.5 rotate-45 border-b border-r border-bubble-line bg-bubble" />
-        </View>
-        <CharacterFigure {...character} className="mt-2 h-[86px] w-[62px]" accessibilityLabel="마음이 캐릭터" />
+      {/* 말풍선을 빼고 마음이를 키워 세로 가운데에 둔다 (상태는 왼쪽 상태 태그로 보여 준다) */}
+      {/* 둥실둥실 떠 있고, 참여 가능·진행 중이면 머리 주변이 반짝인다 */}
+      <View className="w-36 items-center justify-center">
+        <FloatingMascot character={character} sparkle={isLive} />
       </View>
     </View>
   );

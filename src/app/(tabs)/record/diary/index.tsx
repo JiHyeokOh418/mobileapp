@@ -97,9 +97,9 @@ export default function DiaryList() {
             style={{ width: 56, height: 56, borderRadius: 28 }}
             accessibilityLabel="마음이"
           />
-          <View className="flex-1 rounded-card bg-app px-3.5 py-2.5">
+          <View className="flex-1 rounded-card bg-fill px-3.5 py-2.5">
             {/* 말풍선 꼬리 */}
-            <View className="absolute -left-1.5 top-[22px] h-3 w-3 rotate-45 bg-app" />
+            <View className="absolute -left-1.5 top-[22px] h-3 w-3 rotate-45 bg-fill" />
             <Text className="font-noto-bold text-15 text-ink">
               {nickname ? `${nickname}님, ` : ''}오늘 마음은 어땠어요?
             </Text>

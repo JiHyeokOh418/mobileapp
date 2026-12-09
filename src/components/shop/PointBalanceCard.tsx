@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
-import IconSlot from '@/components/shop/IconSlot';
+import Emoji from '@/components/common/Emoji';
 import { formatPoint } from '@/components/shop/shopItemView';
 
 interface PointBalanceCardProps {
@@ -16,7 +16,7 @@ export default function PointBalanceCard({ points, onPressHistory }: PointBalanc
       <View accessible accessibilityLabel={points === null ? '내 포인트 불러오는 중' : `내 포인트 ${formatPoint(points)}`}>
         <Text className="font-noto text-11 text-on-primary">내 포인트</Text>
         <View className="mt-1 flex-row items-center gap-2">
-          <IconSlot className="h-5 w-5" />
+          <Emoji name="coin" size={20} />
           <Text className="font-noto-bold text-20 text-on-primary">{points === null ? '-' : formatPoint(points)}</Text>
         </View>
       </View>

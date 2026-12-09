@@ -117,7 +117,7 @@ function DayDetail({ day, onPressSchedule }: { day: string; onPressSchedule: (s:
         accessibilityRole="button"
         accessibilityLabel={data.mood ? `마음 날씨 ${scoreToWeather(data.mood.score).label}, 자세히 보기` : '기분 기록 보기'}
         onPress={() => router.push({ pathname: '/record/emotion/[date]', params: { date: day } })}
-        className="mt-2.5 flex-row items-center gap-2 rounded-item bg-app px-3 py-3 active:opacity-80"
+        className="mt-2.5 flex-row items-center gap-2 rounded-item bg-fill px-3 py-3 active:opacity-80"
       >
         {data.mood ? (
           <>
@@ -139,7 +139,7 @@ function DayDetail({ day, onPressSchedule }: { day: string; onPressSchedule: (s:
               key={goal.missionId}
               accessible
               accessibilityLabel={`${goal.name}, ${goal.completed ? '완료' : '아직'}`}
-              className="h-14 flex-row items-center gap-3.5 rounded-item bg-app px-3"
+              className="h-14 flex-row items-center gap-3.5 rounded-item bg-fill px-3"
             >
               <CheckCircle checked={goal.completed} />
               <View className="flex-1 gap-px">

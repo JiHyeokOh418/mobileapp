@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { CareTaskItem } from '@/apis/careTask.api';
+import Emoji from '@/components/common/Emoji';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
@@ -47,17 +48,11 @@ export default function CareList({ items, onPressViewAll }: CareListProps) {
               accessibilityLabel={`${item.name}, ${item.rewardPoint}포인트, ${done ? '완료' : '미완료'}`}
               className={cn(
                 'h-[52px] flex-row items-center rounded-item border-[1.5px] bg-surface px-4',
-                done ? 'border-done' : 'border-line ios:shadow-card android:elevation-card',
+                // 완료한 줄은 연파랑 배경 + 파란 테두리 (Figma 리디자인)
+                done ? 'border-primary bg-selected' : 'border-line',
               )}
             >
-              <View
-                className={cn(
-                  'h-6 w-6 items-center justify-center rounded-full',
-                  done ? 'bg-done' : 'border-[1.5px] border-unchecked',
-                )}
-              >
-                <Ionicons name="checkmark" size={15} color={done ? colors['on-primary'] : colors.unchecked} />
-              </View>
+              <Emoji name={done ? 'check_mark_button' : 'check_mark_button_off'} size={24} />
               <Text className="ml-3 flex-1 font-noto-medium text-15 text-ink" numberOfLines={1}>
                 {item.name}
               </Text>

@@ -48,7 +48,7 @@ export default function CounselHistory() {
                 <Fragment key={item.id}>
                   {i > 0 && <View className="mx-4 h-px bg-line" />}
                   <ListRow
-                    icon="chatbubble-outline"
+                    emoji="speech_balloon_blue"
                     title={formatDate(item.startedAt)}
                     titleSuffix={item.stoppedEarly ? <GrayTag label="중간 종료" /> : null}
                     subtitle={`${formatMeridiemTime(item.startedAt)} · ${item.minutes}분 대화`}

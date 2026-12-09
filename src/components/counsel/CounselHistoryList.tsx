@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
+import Emoji from '@/components/common/Emoji';
 import { colors } from '@/theme';
 
 export interface CounselHistoryItem {
@@ -42,10 +43,10 @@ export default function CounselHistoryList({ items, onPressItem, onPressViewAll 
             accessibilityRole="button"
             accessibilityLabel={`${item.dateLabel} 상담 기록, ${item.preview}`}
             onPress={() => onPressItem?.(item.id)}
-            className="h-[72px] flex-row items-center rounded-card bg-surface px-4 active:opacity-85 ios:shadow-card android:elevation-card"
+            className="h-[72px] flex-row items-center rounded-card border border-line bg-surface px-4 active:opacity-85"
           >
-            <View className="h-11 w-11 items-center justify-center rounded-full bg-soft-blue">
-              <Ionicons name="chatbubble-outline" size={20} color={colors.primary} />
+            <View className="h-11 w-11 items-center justify-center">
+              <Emoji name="speech_balloon_blue" size={32} />
             </View>
             <View className="ml-3 mr-2 flex-1">
               <Text className="font-noto-bold text-15 text-ink">{item.dateLabel}</Text>
