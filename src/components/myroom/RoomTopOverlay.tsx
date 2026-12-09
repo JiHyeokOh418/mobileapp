@@ -1,43 +1,60 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
-import { Image, LayoutAnimation, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import Emoji from '@/components/common/Emoji';
+import { STAT_LABELS, toCleanliness, toFullness, type CharacterProfile } from '@/components/character/characterProfile';
 import RoundIconButton from '@/components/layout/RoundIconButton';
+import HudPill from '@/components/myroom/HudPill';
 import MascotInfoCard from '@/components/myroom/MascotInfoCard';
-import type { CharacterProfile } from '@/components/character/characterProfile';
-import { useStoredFlag } from '@/hooks/useStoredFlag';
+import RoomIcon, { type RoomIconName } from '@/components/myroom/RoomIcon';
 import { colors, layout } from '@/theme';
 
-interface RoomMenuButtonProps {
-  label: string;
-  iconSource: ImageSourcePropType | null;
-  /** 이미지(iconSource)가 없을 때 그릴 벡터 아이콘 (돌봄 버튼과 같은 MaterialCommunityIcons) */
-  icon?: ComponentProps<typeof MaterialCommunityIcons>['name'];
-  onPress?: () => void;
+/** 방 위에 바로 올라가는 흰 숫자: RN 은 글자 테두리가 없어서 짙은 갈색 그림자로 테두리처럼 보이게 한다 */
+const OUTLINED_NUMBER = {
+  textShadowColor: colors['room-stat-outline'],
+  textShadowOffset: { width: 0, height: 1.5 },
+  textShadowRadius: 2.5,
+} as const;
+
+/** 아이콘 아래 짙은 반투명 이름표 */
+function RoomLabel({ text }: { text: string }) {
+  return (
+    <View className="rounded-lg bg-room-label px-[7px]">
+      <Text className="font-noto-bold text-11 text-on-primary">{text}</Text>
+    </View>
+  );
 }
 
-/** 우측 원형 메뉴 버튼 (48 원 + 라벨 알약) */
-function RoomMenuButton({ label, iconSource, icon, onPress }: RoomMenuButtonProps) {
+/** 왼쪽 상태 (칸 없이 아이콘 + 큰 숫자 + 이름표) */
+function RoomStat({ icon, label, value }: { icon: RoomIconName; label: string; value: number }) {
+  return (
+    <View accessible accessibilityLabel={`${label} ${value}`} className="w-[52px] items-center">
+      <RoomIcon name={icon} size={44} />
+      <Text className="-mt-2.5 font-noto-bold text-16 text-on-primary" style={OUTLINED_NUMBER}>
+        {value}
+      </Text>
+      <View className="mt-0.5">
+        <RoomLabel text={label} />
+      </View>
+    </View>
+  );
+}
+
+/** 반투명 탭 테두리·그림자 (바깥 옅은 회색 선 + 아래 그림자, className 으로 줄 수 없어 boxShadow 로 전달) */
+const EDGE_TAB_SHADOW = '0px 0px 0px 1px rgba(120, 110, 100, 0.25), -2px 3px 8px rgba(60, 30, 10, 0.18)';
+
+/** 오른쪽 메뉴 버튼: 화면 오른쪽 끝에 붙은 반투명 반원 탭 (안에 아이콘 + 이름) */
+function RoomMenuButton({ label, icon, onPress }: { label: string; icon: RoomIconName; onPress?: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="items-center active:opacity-80"
+      className="h-[70px] w-[60px] justify-center rounded-l-full border-2 border-r-0 border-room-tab-line bg-room-tab pl-2 active:opacity-80"
+      style={{ boxShadow: EDGE_TAB_SHADOW }}
     >
-      <View className="h-12 w-12 items-center justify-center rounded-full border-2 border-surface bg-surface ios:shadow-card android:elevation-card">
-        {iconSource ? (
-          <Image source={iconSource} resizeMode="contain" className="h-7 w-7" />
-        ) : icon ? (
-          <MaterialCommunityIcons name={icon} size={26} color={colors['accent-blue']} />
-        ) : (
-          <View className="h-7 w-7 rounded-lg bg-placeholder" />
-        )}
-      </View>
-      <View className="mt-1 h-[18px] justify-center rounded-full bg-surface/90 px-2">
-        <Text className="font-noto-bold text-11 text-ink">{label}</Text>
+      <View className="items-center self-start">
+        <RoomIcon name={icon} size={40} />
+        <Text className="-mt-0.5 font-noto-bold text-11 text-room-ink">{label}</Text>
       </View>
     </Pressable>
   );
@@ -46,12 +63,10 @@ function RoomMenuButton({ label, iconSource, icon, onPress }: RoomMenuButtonProp
 interface RoomTopOverlayProps {
   /** 보유 포인트 (불러오는 중이면 null) */
   points: number | null;
-  /** 계정 레벨 (불러오는 중이면 null → 칩을 숨긴다) */
+  /** 계정 레벨 (불러오는 중이면 null → 알약을 숨긴다) */
   accountLevel: number | null;
-  /** 캐릭터 정보 (불러오는 중이면 null → 정보 카드 자리만 비워 둔다) */
+  /** 캐릭터 정보 (불러오는 중이면 null → 마음이 알약·상태 자리만 비워 둔다) */
   mascot: CharacterProfile | null;
-  shopIconSource: ImageSourcePropType | null;
-  bookIconSource: ImageSourcePropType | null;
   onPressBack: () => void;
   onPressShop?: () => void;
   onPressBook?: () => void;
@@ -59,80 +74,71 @@ interface RoomTopOverlayProps {
 
 /**
  * 방 장면 위 상단 오버레이. 위치 기준은 대화/기록 탭(ScreenContainer + TitleBar)과 같다.
- * - 1행(높이 48, 상단 인셋 + 12 에서 시작, 좌우 16): 뒤로가기 / 계정 레벨 칩 + 포인트 칩
- * - 2행(1행 아래 간격 12): 마음이 정보 카드 / 상점·도감 버튼
+ * - 1행(높이 48): 뒤로가기 / 레벨 알약 + 포인트 알약 (아이콘이 알약 왼쪽 밖으로 튀어나온다)
+ * - 2행부터: 왼쪽은 마음이 상태 알약 → 포만감·청결도 숫자, 오른쪽은 상점·도감 버튼
  * 빈 영역의 터치는 아래 방 장면으로 통과시킨다(pointerEvents="box-none").
  */
 export default function RoomTopOverlay({
   points,
   accountLevel,
   mascot,
-  shopIconSource,
-  bookIconSource,
   onPressBack,
   onPressShop,
   onPressBook,
 }: RoomTopOverlayProps) {
   const insets = useSafeAreaInsets();
-  // 마음이 카드가 방을 가린다는 의견: 접어 둘 수 있게 하고, 마지막 상태를 기기에 기억한다 (처음에는 펼친 상태)
-  const [cardCollapsed, setCardCollapsed] = useStoredFlag('myroom.mascotCardCollapsed', false);
-  const toggleCard = () => {
-    // 상자 크기만 부드럽게 바꾸고(update), 빠지는 내용은 바로 사라지게(delete 없음),
-    // 새로 생기는 내용은 상자가 다 늘어난 뒤 살짝 나타나게(create + delay) 해서 깜빡임을 없앤다
-    LayoutAnimation.configureNext({
-      duration: 220,
-      update: { type: LayoutAnimation.Types.easeInEaseOut },
-      create: {
-        type: LayoutAnimation.Types.easeInEaseOut,
-        property: LayoutAnimation.Properties.opacity,
-        duration: 150,
-        delay: 200,
-      },
-    });
-    setCardCollapsed(!cardCollapsed);
-  };
   const pointLabel = points === null ? '-' : `${points.toLocaleString('ko-KR')}P`;
 
   return (
     <View
       pointerEvents="box-none"
-      className="absolute inset-x-0 top-0 px-4"
+      className="absolute inset-x-0 top-0 px-3"
       // 상태바 인셋은 기기마다 달라 className 으로 줄 수 없음 (ScreenContainer 와 같은 계산)
       style={{ paddingTop: insets.top + layout.screenPaddingTop }}
     >
-      <View pointerEvents="box-none" className="h-12 flex-row items-center justify-between">
+      <View pointerEvents="box-none" className="h-12 flex-row items-center">
         <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={onPressBack} />
-
+        <View pointerEvents="none" className="flex-1" />
         <View pointerEvents="box-none" className="flex-row items-center gap-2">
           {accountLevel !== null && (
-            <View
-              accessible
-              accessibilityLabel={`계정 레벨 ${accountLevel}`}
-              className="h-9 justify-center rounded-full border border-level-line bg-level-bg px-3 ios:shadow-card android:elevation-card"
-            >
-              <Text className="font-noto-bold text-13 text-level-text">Lv.{accountLevel}</Text>
-            </View>
+            <HudPill icon="medal" width={78} accessibilityLabel={`계정 레벨 ${accountLevel}`}>
+              <Text
+                numberOfLines={1}
+                // 레벨·포인트가 길어져도 알약 밖으로 넘치지 않게 글자를 줄인다
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+                className="flex-1 text-center font-noto-bold text-14 text-room-ink"
+              >
+                Lv.{accountLevel}
+              </Text>
+            </HudPill>
           )}
-          <View
-            accessible
-            accessibilityLabel={`보유 포인트 ${pointLabel}`}
-            className="h-9 flex-row items-center gap-1.5 rounded-full bg-surface pl-2 pr-3 ios:shadow-card android:elevation-card"
-          >
-            <Emoji name="coin" size={20} />
-            <Text className="font-noto-bold text-13 text-ink">{pointLabel}</Text>
-          </View>
+          <HudPill icon="coin" width={80} accessibilityLabel={`보유 포인트 ${pointLabel}`}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              className="flex-1 text-center font-noto-bold text-14 text-room-ink"
+            >
+              {pointLabel}
+            </Text>
+          </HudPill>
         </View>
       </View>
 
-      <View pointerEvents="box-none" className="mt-3 flex-row items-start justify-between">
-        {mascot ? (
-          <MascotInfoCard mascot={mascot} collapsed={cardCollapsed} onToggle={toggleCard} />
-        ) : (
-          <View className="w-[248px]" />
-        )}
-        <View pointerEvents="box-none" className="gap-3.5">
-          <RoomMenuButton label="상점" iconSource={shopIconSource} icon="storefront-outline" onPress={onPressShop} />
-          <RoomMenuButton label="도감" iconSource={bookIconSource} icon="book-heart-outline" onPress={onPressBook} />
+      <View pointerEvents="box-none" className="mt-2 flex-row items-start justify-between">
+        <View pointerEvents="box-none">
+          {mascot ? <MascotInfoCard mascot={mascot} /> : <View className="h-[30px]" />}
+          {mascot && (
+            <View pointerEvents="box-none" className="mt-3 gap-3">
+              <RoomStat icon="cookie" label={STAT_LABELS.fullness} value={toFullness(mascot.hunger)} />
+              <RoomStat icon="bubbles" label={STAT_LABELS.cleanliness} value={toCleanliness(mascot.dirtiness)} />
+            </View>
+          )}
+        </View>
+        <View pointerEvents="box-none" className="-mr-3 items-end gap-3">
+          <RoomMenuButton label="상점" icon="shop" onPress={onPressShop} />
+          <RoomMenuButton label="도감" icon="book" onPress={onPressBook} />
         </View>
       </View>
     </View>

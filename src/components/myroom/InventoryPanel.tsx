@@ -4,6 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import type { BagItem } from '@/apis/bag.api';
 import type { Season } from '@/apis/shop.api';
 import { getItemImage } from '@/components/item/itemAssets';
+import NamePlate from '@/components/myroom/NamePlate';
 import { cn, toRows } from '@/lib/utils';
 import { colors } from '@/theme';
 
@@ -17,6 +18,12 @@ const SEASON_BADGE: Partial<Record<Season, { label: string; className: string }>
   winter: { label: '겨울', className: 'bg-season-winter' },
 };
 
+/** 아이템 칸 크림색 바탕과 아래 두께감 (className 으로 줄 수 없어 style 로 전달) */
+const SLOT_STYLE = {
+  backgroundImage: `linear-gradient(180deg, ${colors['room-tile-top']} 0%, ${colors['room-tile-bottom']} 100%)`,
+  boxShadow: `inset 0px -4px 0px ${colors['room-tile-shade']}`,
+} as const;
+
 interface InventoryPanelProps {
   /** 표시할 가방 아이템 (기본 아이템은 화면에서 미리 걸러서 넘긴다) */
   items: BagItem[];
@@ -24,37 +31,47 @@ interface InventoryPanelProps {
   onPressItem: (itemId: number) => void;
 }
 
-/** 가방 열림 영역: 구분선 → "보유 아이템" 헤더 → 4열 아이템 그리드 (계절 배지 + 2개 이상이면 개수) */
+/**
+ * 가방 서랍 (나무판 안 크림색 서랍): "보유 아이템" 이름표 + 안내 → 4열 아이템 칸 (계절 배지 + 2개 이상이면 개수).
+ * 마지막 줄이 모자라면 점선 빈 칸으로 채워서 아이템만 덩그러니 보이지 않게 한다
+ */
 export default function InventoryPanel({ items, onClose, onPressItem }: InventoryPanelProps) {
   return (
-    <View>
-      <View className="mt-4 h-px bg-divider" />
-
-      <View className="mt-4 flex-row items-start justify-between">
-        <View className="flex-1">
-          <Text className="font-noto-bold text-18 text-ink">보유 아이템</Text>
-          <Text className="font-noto text-12 text-ink-sub">간식을 주면 마음이의 포만감이 채워져요</Text>
+    <View className="mx-3 mt-1 rounded-2xl bg-room-drawer p-3">
+      <View className="flex-row items-start justify-between">
+        <View className="flex-1 items-start">
+          <NamePlate text="보유 아이템" size="md" />
+          <Text className="mt-1.5 font-noto-bold text-12 text-room-ink-sub">간식을 주면 마음이의 포만감이 채워져요</Text>
         </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="가방 닫기"
           onPress={onClose}
-          className="-mr-2.5 h-11 w-11 items-center justify-center active:opacity-60"
+          hitSlop={8}
+          className="h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-room-slot-line bg-room-tile-bottom active:opacity-60"
         >
-          <Ionicons name="chevron-down" size={22} color={colors['ink-sub']} />
+          <Ionicons name="close" size={18} color={colors['room-ink-sub']} />
         </Pressable>
       </View>
 
       {items.length === 0 ? (
-        <View className="mt-3 h-20 items-center justify-center rounded-card border border-dashed border-item-line">
-          <Text className="font-noto text-13 text-ink-sub">아직 가진 아이템이 없어요</Text>
+        <View className="mt-3 h-20 items-center justify-center rounded-2xl border-2 border-dashed border-room-slot-empty">
+          <Text className="font-noto-bold text-13 text-room-ink-sub">아직 가진 아이템이 없어요</Text>
         </View>
       ) : (
         <View className="mt-3 gap-2">
           {toRows(items, COLUMNS).map((row, rowIndex) => (
             <View key={rowIndex} className="flex-row gap-2">
               {row.map((item, colIndex) => {
-                if (!item) return <View key={`empty-${colIndex}`} className="flex-1" />;
+                if (!item) {
+                  // 빈 칸 자리 (점선)
+                  return (
+                    <View
+                      key={`empty-${colIndex}`}
+                      className="aspect-square flex-1 rounded-2xl border-2 border-dashed border-room-slot-empty bg-room-slot-empty-bg"
+                    />
+                  );
+                }
                 const badge = item.season ? SEASON_BADGE[item.season] : undefined;
                 const image = getItemImage(item.itemId);
                 return (
@@ -63,12 +80,13 @@ export default function InventoryPanel({ items, onClose, onPressItem }: Inventor
                     accessibilityRole="button"
                     accessibilityLabel={`${badge ? `${badge.label} 아이템 ` : ''}${item.name} ${item.quantity}개`}
                     onPress={() => onPressItem(item.itemId)}
-                    className="aspect-square flex-1 items-center justify-center rounded-card border border-item-line bg-surface active:opacity-80"
+                    className="aspect-square flex-1 items-center justify-center rounded-2xl border-2 border-room-slot-line active:opacity-80"
+                    style={SLOT_STYLE}
                   >
                     {image ? (
-                      <Image source={image} resizeMode="contain" className="h-[50px] w-[50px]" />
+                      <Image source={image} resizeMode="contain" className="h-[46px] w-[46px]" />
                     ) : (
-                      <View className="h-[50px] w-[50px] rounded-button bg-placeholder" />
+                      <View className="h-[46px] w-[46px] rounded-button bg-placeholder" />
                     )}
                     {badge && (
                       <View
@@ -81,7 +99,7 @@ export default function InventoryPanel({ items, onClose, onPressItem }: Inventor
                       </View>
                     )}
                     {item.quantity > 1 && (
-                      <Text className="absolute bottom-1 right-2 font-noto-bold text-11 text-ink-sub">
+                      <Text className="absolute bottom-1 right-2 font-noto-bold text-11 text-room-ink-sub">
                         ×{item.quantity}
                       </Text>
                     )}
