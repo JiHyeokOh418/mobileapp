@@ -17,7 +17,7 @@ export const HOSPITAL_SHEET_COPY = {
   openNow: '진료 중',
   call: '전화하기',
   directions: '길찾기',
-  request: '진료 예약 요청',
+  request: '가까운 병원에 요청하기',
 } as const;
 
 /** 시트에 보여줄 상태 */

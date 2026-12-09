@@ -138,7 +138,7 @@ export default function NearbyHospitals() {
             }),
           },
         }),
-      // TODO: 선택한 병원을 지정해서 요청 (지금 POST /care-requests 는 병원 지정 없이 가까운 3곳에 연락)
+      // 병원 지정 요청은 만들지 않음(12-09 D3: 항상 가까운 3곳)
       onRequest: () => router.push('/care/request'),
     };
   })();
