@@ -192,6 +192,29 @@ const colors = {
   'room-bar-track': '#E6D3B2',
   'room-bar-fill': '#6CC23D',
   'room-stat-outline': '#5A3214',
+  /** 마이룸 아래 나무판·돌봄 타일·이중 테두리 이름표·가방 서랍 */
+  'room-wood-top': '#C98C52',
+  'room-wood-bottom': '#AE7140',
+  'room-wood-line': '#7A4A26',
+  'room-wood-grain': 'rgba(110, 67, 34, 0.18)',
+  'room-tile-line': '#6E4322',
+  'room-tile-top': '#FFF7E6',
+  'room-tile-bottom': '#F3E2C3',
+  'room-tile-shade': '#DCC49C',
+  'room-tile-gloss': 'rgba(255, 255, 255, 0.55)',
+  'room-tile-on-top': '#FFE27A',
+  'room-tile-on-bottom': '#F7C443',
+  'room-tile-on-shade': '#D99A1E',
+  'room-free': '#7CC84F',
+  'room-plate-outer': '#4A2F20',
+  'room-plate-line': '#B48A66',
+  'room-plate-top': '#6B4630',
+  'room-plate-bottom': '#553623',
+  'room-plate-text': '#F7EAD6',
+  'room-drawer': '#FFF8EA',
+  'room-slot-line': '#D9B48A',
+  'room-slot-empty': '#E2CDA8',
+  'room-slot-empty-bg': 'rgba(243, 226, 195, 0.35)',
   /** 일요일 글자 */
   sunday: '#D04A3B',
   /** 쉬는 날 카드 달 아이콘 */
@@ -257,6 +280,8 @@ const layout = {
     mascotShadowWidth: 89,
     mascotShadowHeight: 20,
     sheetClosedHeight: 152,
+    /** 닫힘 높이 중 나무판이 보이는 높이. 나머지(위쪽)는 비워서 돌봄 타일이 나무판 위로 걸쳐 올라오는 자리로 쓴다 */
+    careDockHeight: 70,
     /** 열림 높이 기본값. 실제로는 시트 내용 높이를 onLayout 으로 측정해서 쓴다 */
     sheetOpenHeight: 375,
     sheetAnimationMs: 350,
