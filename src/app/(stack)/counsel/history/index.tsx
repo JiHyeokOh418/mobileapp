@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import ListRow, { Card, GrayTag } from '@/components/common/ListRow';
 import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
+import SessionTypePill from '@/components/counsel/SessionTypePill';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
 import { useCounselHistory } from '@/hooks/useCounselHistory';
@@ -50,7 +51,12 @@ export default function CounselHistory() {
                   <ListRow
                     emoji="speech_balloon_blue"
                     title={formatDate(item.startedAt)}
-                    titleSuffix={item.stoppedEarly ? <GrayTag label="중간 종료" /> : null}
+                    titleSuffix={
+                      <>
+                        <SessionTypePill sessionType={item.sessionType} />
+                        {item.stoppedEarly && <GrayTag label="중간 종료" />}
+                      </>
+                    }
                     subtitle={`${formatMeridiemTime(item.startedAt)} · ${item.minutes}분 대화`}
                     onPress={() => router.push({ pathname: '/counsel/history/[id]', params: { id: item.id } })}
                   />

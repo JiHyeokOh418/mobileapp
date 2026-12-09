@@ -2,12 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
 import Emoji from '@/components/common/Emoji';
+import { GrayTag } from '@/components/common/ListRow';
+import SessionTypePill, { getSessionTypeLabel } from '@/components/counsel/SessionTypePill';
 import { colors } from '@/theme';
 
 export interface CounselHistoryItem {
   id: number;
   dateLabel: string;
   preview: string;
+  /** 서버 session_type: 날짜 옆 시간대 pill */
+  sessionType: string;
+  /** 끝까지 마치지 못한 상담: pill 오른쪽에 "중간 종료" 태그 */
+  stoppedEarly: boolean;
 }
 
 interface CounselHistoryListProps {
@@ -41,7 +47,7 @@ export default function CounselHistoryList({ items, onPressItem, onPressViewAll 
           <Pressable
             key={item.id}
             accessibilityRole="button"
-            accessibilityLabel={`${item.dateLabel} 상담 기록, ${item.preview}`}
+            accessibilityLabel={`${item.dateLabel} ${getSessionTypeLabel(item.sessionType) ?? ''} 상담 기록, ${item.preview}${item.stoppedEarly ? ', 중간 종료' : ''}`}
             onPress={() => onPressItem?.(item.id)}
             className="h-[72px] flex-row items-center rounded-card border border-line bg-surface px-4 active:opacity-85"
           >
@@ -49,7 +55,13 @@ export default function CounselHistoryList({ items, onPressItem, onPressViewAll 
               <Emoji name="speech_balloon_blue" size={32} />
             </View>
             <View className="ml-3 mr-2 flex-1">
-              <Text className="font-noto-bold text-15 text-ink">{item.dateLabel}</Text>
+              <View className="flex-row items-center gap-1">
+                <Text className="mr-0.5 shrink font-noto-bold text-15 text-ink" numberOfLines={1}>
+                  {item.dateLabel}
+                </Text>
+                <SessionTypePill sessionType={item.sessionType} />
+                {item.stoppedEarly && <GrayTag label="중간 종료" />}
+              </View>
               <Text className="font-noto text-13 text-ink-sub" numberOfLines={1} ellipsizeMode="tail">
                 {item.preview}
               </Text>
