@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, Modal, Pressable, Text, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Animated, Image, Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { BagItem } from '@/apis/bag.api';
@@ -13,11 +13,38 @@ import {
   type CharacterProfile,
 } from '@/components/character/characterProfile';
 import { getFurnitureKey, getItemImage, isBasicItem } from '@/components/item/itemAssets';
-import Emoji from '@/components/common/Emoji';
-import ShopItemThumb from '@/components/shop/ShopItemThumb';
+import NamePlate from '@/components/myroom/NamePlate';
+import RoomIcon from '@/components/myroom/RoomIcon';
 import { SEASON_LABEL, withObjectParticle } from '@/components/shop/shopItemView';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
+
+/* 마이룸 나무판 스타일 (className 으로 줄 수 없는 그라데이션·안쪽 그림자는 RN 내장 backgroundImage / boxShadow 로 전달) */
+const WOOD_FRAME_STYLE = {
+  backgroundImage: `linear-gradient(180deg, ${colors['room-wood-top']} 0%, ${colors['room-wood-bottom']} 100%)`,
+  boxShadow: 'inset 0px 3px 0px rgba(255, 255, 255, 0.25), 0px 8px 20px rgba(0, 0, 0, 0.35)',
+} as const;
+const CREAM_CARD_SHADOW = `inset 0px 3px 0px rgba(255, 255, 255, 0.8), inset 0px -3px 0px ${colors['room-tile-shade']}`;
+const INFO_BOX_SHADOW = 'inset 0px 2px 3px rgba(110, 67, 34, 0.18)';
+const ITEM_TILE_STYLE = {
+  backgroundImage: `linear-gradient(180deg, ${colors['room-tile-top']} 0%, ${colors['room-tile-bottom']} 100%)`,
+  boxShadow: `inset 0px -4px 0px ${colors['room-tile-shade']}, 0px 3px 0px ${colors['room-tile-line']}`,
+} as const;
+/** 결과 창 위로 걸쳐 나오는 큰 동그라미 액자 */
+const BURST_STYLE = {
+  backgroundImage: `radial-gradient(circle, ${colors['room-burst-center']} 0%, ${colors['room-burst-edge']} 100%)`,
+  boxShadow: `0px 4px 0px ${colors['room-tile-line']}`,
+} as const;
+const BUTTON_STYLE = {
+  primary: {
+    backgroundImage: `linear-gradient(180deg, ${colors['room-btn-green-top']} 0%, ${colors['room-btn-green-bottom']} 100%)`,
+    boxShadow: `inset 0px 3px 0px rgba(255, 255, 255, 0.45), inset 0px -4px 0px ${colors['room-btn-green-shade']}, 0px 3px 0px ${colors['room-tile-line']}`,
+  },
+  secondary: {
+    backgroundImage: `linear-gradient(180deg, ${colors['room-tile-top']} 0%, ${colors['room-tile-bottom']} 100%)`,
+    boxShadow: `inset 0px 3px 0px rgba(255, 255, 255, 0.45), inset 0px -4px 0px ${colors['room-tile-shade']}, 0px 3px 0px ${colors['room-tile-line']}`,
+  },
+} as const;
 
 export type ItemUseStep = 'confirm' | 'complete';
 
@@ -42,7 +69,7 @@ interface ItemUseSheetProps {
 }
 
 /**
- * 가방 아이템 상세 + 사용하기 → 결과 바텀시트 (PurchaseSheet 와 같은 모양).
+ * 가방 아이템 상세 + 사용하기 → 결과 창 (마이룸 나무판 스타일: 나무 테두리 안 크림색 카드, 아래에서 올라온다).
  * 기본 먹이기·씻기기·놀아주기 버튼은 confirm 없이 바로 요청하고 complete 단계로 연다.
  */
 export default function ItemUseSheet({ target, onClose, isUsing, ...props }: ItemUseSheetProps) {
@@ -84,12 +111,13 @@ function SheetBody({ step, target, ...props }: SheetBodyProps) {
       <Animated.View
         style={{ transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 600] }) }] }}
       >
-        <View
-          className="rounded-t-sheet bg-surface px-4 pt-6 ios:shadow-sheet android:elevation-sheet"
-          // 하단 인셋은 기기마다 달라 className 으로 줄 수 없음
-          style={{ paddingBottom: insets.bottom + 16 }}
-        >
-          {content}
+        {/* 하단 인셋은 기기마다 달라 className 으로 줄 수 없음 */}
+        <View className="px-2.5" style={{ paddingBottom: insets.bottom + 12 }}>
+          <View className="rounded-[26px] border-[3px] border-room-wood-line p-2.5" style={WOOD_FRAME_STYLE}>
+            <View className="rounded-[18px] bg-room-drawer px-4 pb-4 pt-[18px]" style={{ boxShadow: CREAM_CARD_SHADOW }}>
+              {content}
+            </View>
+          </View>
         </View>
       </Animated.View>
     </View>
@@ -99,8 +127,17 @@ function SheetBody({ step, target, ...props }: SheetBodyProps) {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <View className="flex-row items-center justify-between">
-      <Text className="font-noto text-14 text-ink-sub">{label}</Text>
-      <Text className="font-noto-bold text-14 text-ink">{value}</Text>
+      <Text className="font-noto-bold text-14 text-room-ink-sub">{label}</Text>
+      <Text className="font-noto-bold text-14 text-room-ink">{value}</Text>
+    </View>
+  );
+}
+
+/** 정보 줄을 담는 움푹한 칸 */
+function InfoBox({ children }: { children: ReactNode }) {
+  return (
+    <View className="mt-3.5 gap-[7px] rounded-[14px] bg-room-info px-3.5 py-2.5" style={{ boxShadow: INFO_BOX_SHADOW }}>
+      {children}
     </View>
   );
 }
@@ -126,15 +163,15 @@ function SheetButton({
       onPress={onPress}
       disabled={disabled || loading}
       className={cn(
-        'h-[48px] flex-1 items-center justify-center rounded-card border',
-        primary ? 'border-accent-blue bg-primary active:opacity-80' : 'border-divider bg-surface active:opacity-70',
+        'h-[48px] flex-1 items-center justify-center rounded-2xl border-[2.5px] border-room-tile-line active:opacity-80',
         disabled && 'opacity-40',
       )}
+      style={BUTTON_STYLE[variant]}
     >
       {loading ? (
-        <ActivityIndicator color={colors['on-primary']} />
+        <ActivityIndicator color={primary ? colors['on-primary'] : colors['room-ink']} />
       ) : (
-        <Text className={cn('font-noto-bold text-14', primary ? 'text-on-primary' : 'text-ink')}>{label}</Text>
+        <Text className={cn('font-noto-bold text-15', primary ? 'text-on-primary' : 'text-room-ink')}>{label}</Text>
       )}
     </Pressable>
   );
@@ -174,30 +211,27 @@ function ConfirmContent({
 
   return (
     <View>
-      <Text className="font-noto-bold text-20 text-ink" accessibilityRole="header">
-        {title}
-      </Text>
+      {/* 제목: 이중 테두리 이름표를 카드 위 테두리에 걸친다 */}
+      <View className="-mt-[34px] mb-2 items-center" accessible accessibilityRole="header" accessibilityLabel={title}>
+        <NamePlate text={title} size="md" />
+      </View>
 
-      <View className="mt-4 flex-row items-center gap-4">
-        <ShopItemThumb
-          image={getItemImage(item.itemId)}
-          className="h-[76px] w-[76px] rounded-card border border-line"
-          imageClassName="h-12 w-12"
-        />
+      <View className="mt-1.5 flex-row items-center gap-3.5">
+        <ItemTile itemId={item.itemId} />
         <View className="flex-1">
-          <Text className="font-noto-bold text-17 text-ink">{item.name}</Text>
-          {meta !== '' && <Text className="font-noto text-12 text-accent-blue">{meta}</Text>}
-          {item.description && <Text className="font-noto text-12 text-ink-sub">{item.description}</Text>}
+          <Text className="font-noto-bold text-17 text-room-ink">{item.name}</Text>
+          {meta !== '' && <Text className="mt-0.5 font-noto-bold text-12 text-room-exp-text">{meta}</Text>}
+          {item.description && <Text className="font-noto text-12 text-room-ink-sub">{item.description}</Text>}
         </View>
       </View>
 
-      <View className="mt-4 gap-2 rounded-card border border-line bg-fill px-4 py-3">
+      <InfoBox>
         {!basic && <InfoRow label="보유 개수" value={`${item.quantity}개`} />}
         {isSnack && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={statValue(character?.hunger, toFullness)} />}
         {isCare && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={statValue(character?.dirtiness, toCleanliness)} />}
-        {placeable && <Text className="font-noto text-14 text-ink-sub">마이룸 바닥에 놓을 수 있어요</Text>}
-        {!usable && !placeable && <Text className="font-noto text-14 text-ink-sub">아직 쓸 수 없는 아이템이에요</Text>}
-      </View>
+        {placeable && <Text className="font-noto-bold text-13 text-room-ink-sub">마이룸 바닥에 놓을 수 있어요</Text>}
+        {!usable && !placeable && <Text className="font-noto-bold text-13 text-room-ink-sub">아직 쓸 수 없는 아이템이에요</Text>}
+      </InfoBox>
 
       {errorMessage && (
         <Text className="mt-3 font-noto text-12 text-danger" accessibilityLiveRegion="polite">
@@ -205,7 +239,7 @@ function ConfirmContent({
         </Text>
       )}
 
-      <View className="mt-6 flex-row gap-4">
+      <View className="mt-4 flex-row gap-2.5">
         <SheetButton label="닫기" variant="secondary" onPress={onClose} disabled={isUsing} />
         {placeable ? (
           // 놓은 가구는 가방에 보이지 않는다 (옮기기·배치 해제는 마이룸에서 가구를 눌러서)
@@ -248,26 +282,27 @@ function CompleteContent({ target, result, character, onClose }: CompleteContent
   return (
     <View>
       <View className="items-center">
-        {target.kind === 'item' && !isBasicItem(target.item.itemId) ? (
-          <ShopItemThumb
-            image={getItemImage(target.item.itemId)}
-            highlighted
-            className="h-[104px] w-[104px] rounded-card-lg"
-            imageClassName="h-16 w-16"
-          />
-        ) : (
-          // 놀아주기·기본 간식주기·씻기기는 아이템 그림이 없어서 돌봄 버튼과 같은 3D 아이콘을 보여 준다
-          <View className="h-[104px] w-[104px] items-center justify-center rounded-card-lg border border-primary bg-surface">
-            <Emoji name={kind === 'play' ? 'soccer_ball' : kind === 'snack' ? 'cookie' : 'bubbles'} size={60} />
-          </View>
-        )}
-        <Text className="mt-5 font-noto-bold text-20 text-ink" accessibilityRole="header">
+        {/* 큰 동그라미 액자: 카드 위 테두리 밖으로 걸쳐 나온다 */}
+        <View
+          className="-mt-[62px] h-24 w-24 items-center justify-center rounded-full border-[3px] border-room-tile-line"
+          style={BURST_STYLE}
+        >
+          {target.kind === 'item' && !isBasicItem(target.item.itemId) ? (
+            <ItemImage itemId={target.item.itemId} size={60} />
+          ) : (
+            // 놀아주기·기본 간식주기·씻기기는 아이템 그림이 없어서 돌봄 타일과 같은 아이콘을 보여 준다
+            <RoomIcon name={kind === 'play' ? 'ball' : kind === 'snack' ? 'cookie' : 'bubbles'} size={68} />
+          )}
+        </View>
+        <Text className="mt-2 font-noto-bold text-18 text-room-ink" accessibilityRole="header">
           {title}
         </Text>
-        <Text className="mt-1 font-noto text-15 text-ink-sub">경험치 +{result.expGained}</Text>
+        <View className="mt-1.5 rounded-full border-[1.5px] border-room-free bg-room-exp-bg px-3">
+          <Text className="font-noto-bold text-13 text-room-exp-text">경험치 +{result.expGained}</Text>
+        </View>
       </View>
 
-      <View className="mt-4 gap-2 rounded-card border border-line bg-fill px-4 py-3">
+      <InfoBox>
         {kind !== 'care' && <InfoRow label={`지금 ${STAT_LABELS.fullness}`} value={String(toFullness(result.hunger))} />}
         {kind !== 'snack' && <InfoRow label={`지금 ${STAT_LABELS.cleanliness}`} value={String(toCleanliness(result.dirtiness))} />}
         {kind === 'play' && result.playCountToday !== null && result.playCountToday !== undefined && (
@@ -276,17 +311,39 @@ function CompleteContent({ target, result, character, onClose }: CompleteContent
         {result.remainingQuantity !== null && result.remainingQuantity !== undefined && (
           <InfoRow label="남은 개수" value={`${result.remainingQuantity}개`} />
         )}
-      </View>
+      </InfoBox>
 
       {notices.map((notice) => (
-        <Text key={notice} className="mt-3 text-center font-noto-bold text-14 text-accent-blue">
+        <Text key={notice} className="mt-3 text-center font-noto-bold text-14 text-room-exp-text">
           {notice}
         </Text>
       ))}
 
-      <View className="mt-6 flex-row">
+      <View className="mt-4 flex-row">
         <SheetButton label="확인" variant="primary" onPress={onClose} />
       </View>
+    </View>
+  );
+}
+
+/** 아이템 그림 (없으면 빈 자리) */
+function ItemImage({ itemId, size }: { itemId: number; size: number }) {
+  const image = getItemImage(itemId);
+  return image ? (
+    <Image source={image} resizeMode="contain" style={{ width: size, height: size }} />
+  ) : (
+    <View className="rounded-button bg-placeholder" style={{ width: size, height: size }} />
+  );
+}
+
+/** 확인 창의 아이템 칸 (돌봄 타일과 같은 크림색 칸) */
+function ItemTile({ itemId }: { itemId: number }) {
+  return (
+    <View
+      className="h-[76px] w-[76px] items-center justify-center rounded-[18px] border-[2.5px] border-room-tile-line"
+      style={ITEM_TILE_STYLE}
+    >
+      <ItemImage itemId={itemId} size={48} />
     </View>
   );
 }

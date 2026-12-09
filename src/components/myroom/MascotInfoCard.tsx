@@ -1,124 +1,36 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { getNextStageLabel, getStageLabel } from '@/components/character/characterAssets';
-import {
-  STAT_LABELS,
-  toCleanliness,
-  toFullness,
-  type CharacterProfile,
-} from '@/components/character/characterProfile';
-import Emoji from '@/components/common/Emoji';
-import { cn } from '@/lib/utils';
-import { colors } from '@/theme';
-
-interface StatGaugeProps {
-  label: string;
-  /** 0~100, 높을수록 좋은 상태 */
-  value: number;
-  fillClassName: string;
-}
-
-/** 상태 게이지 한 줄: 라벨 + 바 + 숫자 */
-function StatGauge({ label, value, fillClassName }: StatGaugeProps) {
-  return (
-    <View className="flex-row items-center gap-2" accessible accessibilityLabel={`${label} ${value}`}>
-      <Text className="w-10 font-noto-medium text-11 text-ink-sub">{label}</Text>
-      <View className="h-2 flex-1 overflow-hidden rounded-full bg-progress-track">
-        {/* 수치는 데이터에 따라 달라지므로 style 로 전달 */}
-        <View className={cn('h-full rounded-full', fillClassName)} style={{ width: `${value}%` }} />
-      </View>
-      <Text className="w-6 text-right font-noto-bold text-11 text-ink">{value}</Text>
-    </View>
-  );
-}
+import type { CharacterProfile } from '@/components/character/characterProfile';
+import HudPill from '@/components/myroom/HudPill';
 
 interface MascotInfoCardProps {
   mascot: CharacterProfile;
-  /** true 면 한 줄 알약(이름·단계·포만감·청결도)으로 접어서 방을 덜 가린다 */
-  collapsed?: boolean;
-  /** 접기/펼치기 (없으면 접기 버튼을 그리지 않는다) */
-  onToggle?: () => void;
-}
-
-/** 성장 단계 칩 (새싹·잎·봉오리·만개) */
-function StageChip({ level }: { level: number }) {
-  return (
-    <View className="h-[22px] justify-center rounded-full border border-primary bg-soft-blue px-2">
-      <Text className="font-noto-bold text-11 text-accent-blue">{getStageLabel(level)}</Text>
-    </View>
-  );
 }
 
 /**
- * 마음이 정보 카드 (너비 248): 이름 + 성장 단계 칩 (숫자 Lv 는 계정 레벨에만 쓴다), 다음 단계 진행바, 포만감·청결도 게이지.
- * 접으면 첫 줄만 남기고 🍪 포만감·🫧 청결도 숫자를 보여 준다.
- * 바깥 상자와 첫 줄은 접힘/펼침 모두 같은 요소라서, 바뀔 때 깜빡이지 않고 높이만 바뀐다
+ * 마음이 상태 알약 (너비 206): 새싹 아이콘 + 이름 + 다음 단계 진행바 + %.
+ * 포만감·청결도는 방 왼쪽 숫자(RoomTopOverlay)로 옮겼다. 성장 단계 이름은 화면에서 빼고 읽어 주기에만 남긴다
  */
-export default function MascotInfoCard({ mascot, collapsed = false, onToggle }: MascotInfoCardProps) {
+export default function MascotInfoCard({ mascot }: MascotInfoCardProps) {
   // 만개(4레벨)도 경험치를 채우면 다시 새싹으로 돌아가므로 항상 다음 단계가 있다
   const nextStageLabel = getNextStageLabel(mascot.level);
   const progress = Math.min(Math.max(mascot.progress, 0), 100);
-  const progressText = `${nextStageLabel}까지 ${progress}%`;
-  const fullness = toFullness(mascot.hunger);
-  const cleanliness = toCleanliness(mascot.dirtiness);
-  const toggleLabel = collapsed
-    ? `${mascot.name} 정보 펼치기, ${STAT_LABELS.fullness} ${fullness}, ${STAT_LABELS.cleanliness} ${cleanliness}`
-    : `${mascot.name} 정보 접기`;
 
   return (
-    <View className="w-[248px] rounded-card bg-surface px-3.5 py-3 ios:shadow-card android:elevation-card">
-      {/* 첫 줄: 접힘/펼침 모두 같은 요소. 줄 전체가 접기·펼치기 버튼 (누를 때 흐려지는 효과는 깜빡여 보여서 뺐다) */}
-      <Pressable
-        disabled={!onToggle}
-        accessible={!!onToggle}
-        accessibilityRole="button"
-        accessibilityLabel={toggleLabel}
-        accessibilityState={{ expanded: !collapsed }}
-        onPress={onToggle}
-        hitSlop={6}
-        className="flex-row items-center gap-1.5"
-      >
-        <Text numberOfLines={1} className="mr-0.5 shrink font-noto-bold text-16 text-ink">
-          {mascot.name}
-        </Text>
-        <StageChip level={mascot.level} />
-        {collapsed && (
-          // 돌봄 버튼과 같은 아이콘: 쿠키 = 포만감, 비눗방울 = 청결도 (오른쪽 정렬, 화살표 바로 앞)
-          <View className="ml-auto flex-row items-center gap-2">
-            <View className="flex-row items-center gap-0.5">
-              <Emoji name="cookie" size={16} />
-              <Text className="font-noto-bold text-13 text-ink">{fullness}</Text>
-            </View>
-            <View className="flex-row items-center gap-0.5">
-              <Emoji name="bubbles" size={16} />
-              <Text className="font-noto-bold text-13 text-ink">{cleanliness}</Text>
-            </View>
-          </View>
-        )}
-        {onToggle && (
-          <View className={cn(!collapsed && 'ml-auto')}>
-            <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={18} color={colors['ink-muted']} />
-          </View>
-        )}
-      </Pressable>
-
-      {!collapsed && (
-        <View>
-          <View className="mt-2 flex-row items-center gap-2" accessible accessibilityLabel={progressText}>
-            <View className="h-2 flex-1 overflow-hidden rounded-full bg-progress-track">
-              {/* 진행률은 데이터에 따라 달라지므로 style 로 전달 */}
-              <View className="h-full rounded-full bg-progress-fill" style={{ width: `${progress}%` }} />
-            </View>
-            <Text className="font-noto text-11 text-ink-sub">{progressText}</Text>
-          </View>
-
-          <View className="mt-2.5 gap-1.5 border-t border-line pt-2.5">
-            <StatGauge label={STAT_LABELS.fullness} value={fullness} fillClassName="bg-stat-fullness" />
-            <StatGauge label={STAT_LABELS.cleanliness} value={cleanliness} fillClassName="bg-stat-clean" />
-          </View>
-        </View>
-      )}
-    </View>
+    <HudPill
+      icon="sprout"
+      width={206}
+      accessibilityLabel={`${mascot.name}, ${getStageLabel(mascot.level)}, ${nextStageLabel}까지 ${progress}%`}
+    >
+      <Text numberOfLines={1} className="mr-2 max-w-[72px] font-noto-bold text-14 text-room-ink">
+        {mascot.name}
+      </Text>
+      <View className="h-2.5 flex-1 overflow-hidden rounded-full bg-room-bar-track">
+        {/* 진행률은 데이터에 따라 달라지므로 style 로 전달 */}
+        <View className="h-full rounded-full bg-room-bar-fill" style={{ width: `${progress}%` }} />
+      </View>
+      <Text className="ml-2 font-noto-bold text-12 text-room-ink-sub">{progress}%</Text>
+    </HudPill>
   );
 }
