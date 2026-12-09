@@ -70,6 +70,20 @@ function Mascot() {
   return <Image source={MASCOT} className="h-[96px] w-[96px] self-center" resizeMode="contain" accessibilityLabel="마음이" />;
 }
 
+/** 상담전화 안내 (request.crisisGuide 일 때만, 12-09 결정 D5) */
+function CrisisGuide() {
+  return (
+    <Card className="mt-5 p-4">
+      <Text className="font-noto-bold text-15 text-ink">혼자 견디기 힘들 땐 바로 이야기할 수 있어요</Text>
+      <Text className="mt-1 font-noto text-13 text-ink-sub">병원에 연락하는 동안에도 언제든 전화할 수 있어요.</Text>
+      <View className="mt-3 gap-2">
+        <SecondaryButton label="109 자살예방 상담전화" onPress={() => void Linking.openURL('tel:109')} />
+        <SecondaryButton label="1577-0199 정신건강 상담" onPress={() => void Linking.openURL('tel:15770199')} />
+      </View>
+    </Card>
+  );
+}
+
 /** (a) 연락 중 */
 function Contacting({ request, onCancel, cancelling }: { request: CareRequest; onCancel: () => void; cancelling: boolean }) {
   const direct = request.requestMode === 'direct';
@@ -87,6 +101,7 @@ function Contacting({ request, onCancel, cancelling }: { request: CareRequest; o
         </Text>
         <Text className="mt-1 text-center font-noto text-13 text-ink-sub">{sub}</Text>
       </View>
+      {request.crisisGuide ? <CrisisGuide /> : null}
       <Stepper current={request.status === 'requested' ? 0 : 1} />
       <Text className="mb-2 mt-6 font-noto text-12 text-ink-muted">요청 내용</Text>
       <Card className="px-4 py-2">
@@ -106,6 +121,7 @@ function Connected({ request }: { request: CareRequest }) {
   const hospital = request.hospital;
   return (
     <>
+      {request.crisisGuide ? <CrisisGuide /> : null}
       <Stepper current={2} />
       <View className="mt-5 flex-row items-center gap-2 rounded-card bg-mint-bg px-4 py-3">
         <Ionicons name="checkmark" size={20} color={colors['mint-text']} />
@@ -216,8 +232,7 @@ export default function CareWaiting() {
   else if (request.status === 'cancelled') body = <Ended message="요청을 취소했어요" />;
   else if (request.status === 'booked') body = <Booked request={request} />;
   else
-    // TODO(crisis): status=crisis 인 요청은 위기 대응 화면이 명세 미정(판단-07)이라 팀 결정 전까지 보류.
-    //   지금은 진행 중인 요청이 없는 것처럼 보여 준다
+    // 기존 status=crisis 행은 진행 중인 요청이 없는 것처럼 둔다 (12-09부터 새 요청은 crisis가 되지 않는다)
     body = noRequest;
 
   return (
