@@ -39,18 +39,22 @@ function RoomStat({ icon, label, value }: { icon: RoomIconName; label: string; v
   );
 }
 
-/** 오른쪽 메뉴 버튼 (칸 없이 아이콘 + 이름표, 이름표는 아이콘 바로 아래에 붙인다) */
+/** 반투명 탭 테두리·그림자 (바깥 옅은 회색 선 + 아래 그림자, className 으로 줄 수 없어 boxShadow 로 전달) */
+const EDGE_TAB_SHADOW = '0px 0px 0px 1px rgba(120, 110, 100, 0.25), -2px 3px 8px rgba(60, 30, 10, 0.18)';
+
+/** 오른쪽 메뉴 버튼: 화면 오른쪽 끝에 붙은 반투명 반원 탭 (안에 아이콘 + 이름) */
 function RoomMenuButton({ label, icon, onPress }: { label: string; icon: RoomIconName; onPress?: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="w-[58px] items-center active:opacity-80"
+      className="h-[70px] w-[60px] justify-center rounded-l-full border-2 border-r-0 border-room-tab-line bg-room-tab pl-2 active:opacity-80"
+      style={{ boxShadow: EDGE_TAB_SHADOW }}
     >
-      <RoomIcon name={icon} size={48} />
-      <View className="-mt-px">
-        <RoomLabel text={label} />
+      <View className="items-center self-start">
+        <RoomIcon name={icon} size={40} />
+        <Text className="-mt-0.5 font-noto-bold text-11 text-room-ink">{label}</Text>
       </View>
     </Pressable>
   );
@@ -132,7 +136,7 @@ export default function RoomTopOverlay({
             </View>
           )}
         </View>
-        <View pointerEvents="box-none" className="gap-3">
+        <View pointerEvents="box-none" className="-mr-3 items-end gap-3">
           <RoomMenuButton label="상점" icon="shop" onPress={onPressShop} />
           <RoomMenuButton label="도감" icon="book" onPress={onPressBook} />
         </View>

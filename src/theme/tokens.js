@@ -215,6 +215,9 @@ const colors = {
   'room-slot-line': '#D9B48A',
   'room-slot-empty': '#E2CDA8',
   'room-slot-empty-bg': 'rgba(243, 226, 195, 0.35)',
+  /** 마이룸 오른쪽 반투명 탭 (상점·도감) */
+  'room-tab': 'rgba(255, 255, 255, 0.62)',
+  'room-tab-line': 'rgba(255, 255, 255, 0.85)',
   /** 일요일 글자 */
   sunday: '#D04A3B',
   /** 쉬는 날 카드 달 아이콘 */
@@ -279,7 +282,8 @@ const layout = {
     mascotHeight: 114,
     mascotShadowWidth: 89,
     mascotShadowHeight: 20,
-    sheetClosedHeight: 152,
+    /** 닫힌 시트 높이 = 나무판(careDockHeight 70) + 그 위로 타일·아이콘이 튀어나오는 자리(40) */
+    sheetClosedHeight: 110,
     /** 닫힘 높이 중 나무판이 보이는 높이. 나머지(위쪽)는 비워서 돌봄 타일이 나무판 위로 걸쳐 올라오는 자리로 쓴다 */
     careDockHeight: 70,
     /** 열림 높이 기본값. 실제로는 시트 내용 높이를 onLayout 으로 측정해서 쓴다 */

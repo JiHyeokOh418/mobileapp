@@ -32,7 +32,14 @@ const {
   mascotShadowWidth,
   mascotShadowHeight,
   sheetClosedHeight,
+  careDockHeight,
 } = layout.room;
+
+/**
+ * 나무판 위 투명한 자리 (돌봄 타일이 튀어나오는 곳) + 나무판 위 둥근 모서리(22) 뒤.
+ * 여기도 배경 바닥이 보여야 한다
+ */
+const CARE_OVERHANG = sheetClosedHeight - careDockHeight + 24;
 
 /** 판정 상자가 너무 얇으면(깊이 0.015 = 4.5dp) 보이지 않으므로 그릴 때만 최소 높이를 둔다 */
 const MIN_HITBOX_HEIGHT = 6;
@@ -57,6 +64,7 @@ const BACKGROUND_FLOOR_TOP_RATIO = 1080 / 2000;
 function getBackgroundFrame(stageWidth: number, floorTop: number) {
   const height = Math.max(
     floorHeight / (1 - BACKGROUND_FLOOR_TOP_RATIO),
+    (floorHeight + CARE_OVERHANG) / (1 - BACKGROUND_FLOOR_TOP_RATIO),
     floorTop / BACKGROUND_FLOOR_TOP_RATIO,
     stageWidth / BACKGROUND_ASPECT,
   );
