@@ -24,6 +24,17 @@ export const PROFILE_IMAGES = [
   { key: 'mascot-rest', label: '쉬는 마음이', source: MYPAGE_IMAGES.mascotRest },
   { key: 'mascot-cloudy', label: '흐린 날 마음이', source: MYPAGE_IMAGES.mascotCloudy },
   { key: 'mascot-blanket', label: '담요 덮은 마음이', source: MYPAGE_IMAGES.mascotBlanket },
+  // 꽃 마음이 2D (assets/images/profile)
+  { key: 'flower-sprout', label: '새싹 마음이', source: require('@/assets/images/profile/profile2d_01_sprout.png') },
+  { key: 'flower-cherry', label: '벚꽃 마음이', source: require('@/assets/images/profile/profile2d_02_cherry.png') },
+  { key: 'flower-sunflower', label: '해바라기 마음이', source: require('@/assets/images/profile/profile2d_03_sunflower.png') },
+  { key: 'flower-seedling', label: '떡잎 마음이', source: require('@/assets/images/profile/profile2d_04_seedling.png') },
+  { key: 'flower-tulip', label: '튤립 마음이', source: require('@/assets/images/profile/profile2d_05_tulip.png') },
+  { key: 'flower-hydrangea', label: '수국 마음이', source: require('@/assets/images/profile/profile2d_06_hydrangea.png') },
+  { key: 'flower-daffodil', label: '수선화 마음이', source: require('@/assets/images/profile/profile2d_07_daffodil.png') },
+  { key: 'flower-peony', label: '작약 마음이', source: require('@/assets/images/profile/profile2d_08_peony.png') },
+  { key: 'flower-periwinkle', label: '일일초 마음이', source: require('@/assets/images/profile/profile2d_09_periwinkle.png') },
+  { key: 'flower-camellia', label: '동백 마음이', source: require('@/assets/images/profile/profile2d_10_camellia.png') },
 ] as const satisfies readonly { key: string; label: string; source: ImageSourcePropType }[];
 
 export type ProfileImage = (typeof PROFILE_IMAGES)[number];
