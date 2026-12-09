@@ -20,6 +20,11 @@ export interface CollectionTabInfo {
   /** 책 표지 오른쪽 아래 뱃지 */
   countLabel: string;
   cover: ImageSourcePropType;
+  /** 스티커 다이어리 표지 큰 글자 / 책 아래 영문 이름 / 표지 기울기(도) / 빈 상태 문구 단위 (아직 모은 꽃이 없어요) */
+  bookWord: string;
+  bookTitle: string;
+  tilt: number;
+  unitLabel: string;
 }
 
 export const COLLECTION_TABS: readonly CollectionTabInfo[] = [
@@ -29,6 +34,10 @@ export const COLLECTION_TABS: readonly CollectionTabInfo[] = [
     title: '꽃 도감',
     countLabel: '모은 꽃',
     cover: require('@/assets/images/collection/cover-flower.png'),
+    bookWord: 'FLOWER',
+    bookTitle: 'Flowers',
+    tilt: -3,
+    unitLabel: '꽃',
   },
   {
     id: 'expression',
@@ -36,6 +45,10 @@ export const COLLECTION_TABS: readonly CollectionTabInfo[] = [
     title: '표정 앨범',
     countLabel: '모은 표정',
     cover: require('@/assets/images/collection/cover-expression.png'),
+    bookWord: 'FACES',
+    bookTitle: 'Faces',
+    tilt: 3,
+    unitLabel: '표정',
   },
   {
     id: 'snack',
@@ -43,6 +56,10 @@ export const COLLECTION_TABS: readonly CollectionTabInfo[] = [
     title: '간식 도감',
     countLabel: '모은 간식',
     cover: require('@/assets/images/collection/cover-snack.png'),
+    bookWord: 'SNACKS',
+    bookTitle: 'Snacks',
+    tilt: -1.2,
+    unitLabel: '간식',
   },
 ];
 

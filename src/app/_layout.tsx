@@ -63,6 +63,8 @@ export default function RootLayout() {
         NotoSansKR_400Regular,
         NotoSansKR_500Medium,
         NotoSansKR_700Bold,
+        // 도감 표지 영문 제목 글꼴 (패키지 대신 파일로 넣음)
+        Sniglet_800ExtraBold: require('@/assets/fonts/Sniglet_800ExtraBold.ttf'),
     });
     const [isSplashDone, setIsSplashDone] = useState(false);
 
