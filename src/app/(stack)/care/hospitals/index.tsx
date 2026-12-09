@@ -6,20 +6,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/apis/client';
 import { DEFAULT_HOSPITAL_KEYWORD } from '@/apis/map.api';
 import HospitalSheet, { type HospitalSheetState } from '@/components/care/HospitalSheet';
 import KakaoMapView from '@/components/care/KakaoMapView';
 import RoundIconButton from '@/components/layout/RoundIconButton';
 import { NEARBY_HOSPITALS_QUERY_KEY, useNearbyHospitals, type Coordinate } from '@/hooks/useNearbyHospitals';
+import { isConsentRequiredError } from '@/lib/consents';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
 /** 위치를 모를 때 기본 좌표 (서울시청) */
 const DEFAULT_COORDINATE: Coordinate = { latitude: 37.5666, longitude: 126.9784 };
-
-/** 동의가 없을 때 서버 403 detail 의 앞부분 (client.ts 와 같은 값) */
-const CONSENT_REQUIRED_PREFIX = 'CONSENT_REQUIRED';
 
 const TITLE = '가까운 마음 병원';
 const LOCATION_DENIED_MESSAGE = '위치 권한을 허용하면 내 주변 병원을 보여드려요';
@@ -111,9 +108,9 @@ export default function NearbyHospitals() {
     if (searchCoordinate === null || query.isPending) return { kind: 'loading' };
     if (query.isError) {
       const { error } = query;
-      // 위치정보 동의 없음 (기능별 선택 동의 403 은 client.ts 가 그대로 던진다)
-      // 동의하고 돌아오면 동의 저장(useUpdateConsents)이 조회를 다시 불러온다
-      if (error instanceof ApiError && error.status === 403 && error.detail.startsWith(CONSENT_REQUIRED_PREFIX)) {
+      // 위치정보 동의 없음: client.ts 가 동의 팝업을 띄운다. 팝업을 닫았으면 시트의 버튼으로 동의 관리 화면에 간다
+      // 동의하면 동의 저장(useUpdateConsents)이 조회를 다시 불러온다
+      if (isConsentRequiredError(error)) {
         return { kind: 'consent', onOpenConsents: () => router.push('/settings/consents') };
       }
       return { kind: 'error', onRetry: () => void query.refetch() };

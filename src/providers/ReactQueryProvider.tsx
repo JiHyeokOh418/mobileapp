@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactNode, useEffect } from 'react';
 import { AppState } from 'react-native';
 
+import { isConsentRequiredError } from '@/lib/consents';
+
 interface ReactQueryProviderProps {
   children: ReactNode;
 }
@@ -15,6 +17,8 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 1000 * 60 * 5, // 캐싱 5분
       refetchOnWindowFocus: false, // 윈도우 포커스시 refetching false
+      // 동의가 없는 403 은 다시 보내도 실패하고, 실패할 때마다 동의 팝업이 다시 뜬다 → 재시도하지 않는다 (그 밖은 기본 3번)
+      retry: (failureCount, error) => !isConsentRequiredError(error) && failureCount < 3,
     }
   }
 });
