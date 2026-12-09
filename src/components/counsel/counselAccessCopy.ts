@@ -10,8 +10,8 @@ export interface CounselCardCopy {
   caption: string;
   /** 버튼 라벨 */
   action: string;
-  /** 캐릭터 말풍선 (두 줄) */
-  bubble: string;
+  /** 제목 아래 상태 태그 (한 줄) */
+  status: string;
 }
 
 export const COUNSEL_CARD_LOADING: CounselCardCopy = {
@@ -19,7 +19,7 @@ export const COUNSEL_CARD_LOADING: CounselCardCopy = {
   title: '오늘의 상담',
   caption: '상담 정보를 불러오는 중…',
   action: '상담 시작하기',
-  bubble: '잠시만\n기다려 주세요',
+  status: '잠시만 기다려 주세요',
 };
 
 export const COUNSEL_CARD_ERROR: CounselCardCopy = {
@@ -27,20 +27,20 @@ export const COUNSEL_CARD_ERROR: CounselCardCopy = {
   title: '오늘의 상담',
   caption: '상담 정보를 불러오지 못했어요',
   action: '다시 시도',
-  bubble: '연결이\n잠시 끊겼어요',
+  status: '연결이 잠시 끊겼어요',
 };
 
 /**
- * 예정된 상담의 캐릭터 말풍선 (session_type 별). 시각은 카드 caption 에 따로 나오므로 "언제 만나자"만 말한다.
+ * 예정된 상담의 상태 태그 문구 (session_type 별). 시각은 카드 caption 에 따로 나오므로 "언제 만나자"만 말한다.
  * - 목록에 없는 종류(counseling 등)는 기본 문구
  */
-const NOT_YET_BUBBLE: Partial<Record<ChatSessionType, string>> = {
-  morning: '아침에\n같이 이야기해요!',
-  lunch: '점심 먹고\n같이 이야기해요!',
-  evening: '저녁에\n같이 이야기해요!',
-  night: '자기 전에\n같이 이야기해요!',
-  assessment: '저녁에\n같이 이야기해요!',
-  intake: '진료 전에\n먼저 이야기해요!',
+const NOT_YET_STATUS: Partial<Record<ChatSessionType, string>> = {
+  morning: '아침에 같이 이야기해요',
+  lunch: '점심 먹고 같이 이야기해요',
+  evening: '저녁에 같이 이야기해요',
+  night: '자기 전에 같이 이야기해요',
+  assessment: '저녁에 같이 이야기해요',
+  intake: '진료 전에 먼저 이야기해요',
 };
 
 export function getCounselCardCopy(access: CounselAccess): CounselCardCopy {
@@ -51,7 +51,7 @@ export function getCounselCardCopy(access: CounselAccess): CounselCardCopy {
         title: '오늘의 상담',
         caption: access.session.startedAt ? `${formatDayTime(access.session.startedAt)} 시작` : '지금 진행 중이에요',
         action: '이어서 대화하기',
-        bubble: '오늘 상담이\n진행중이에요!',
+        status: '상담이 진행 중이에요!',
       };
     case 'open':
       return {
@@ -61,7 +61,7 @@ export function getCounselCardCopy(access: CounselAccess): CounselCardCopy {
           ? `${formatMeridiemTime(access.session.expiresAt)}까지 참여할 수 있어요`
           : '지금 참여할 수 있어요',
         action: '상담 시작하기',
-        bubble: '오늘 상담이\n열렸어요!',
+        status: '상담이 열렸어요!',
       };
     case 'notYet':
       return {
@@ -71,7 +71,7 @@ export function getCounselCardCopy(access: CounselAccess): CounselCardCopy {
           ? `${formatDayTime(access.session.scheduledAt)}부터 참여할 수 있어요`
           : '아직 참여할 수 있는 시간이 아니에요',
         action: '상담 시작하기',
-        bubble: NOT_YET_BUBBLE[access.session.sessionType] ?? '조금만\n기다려 주세요',
+        status: NOT_YET_STATUS[access.session.sessionType] ?? '조금만 기다려 주세요',
       };
     case 'expired':
       return {
@@ -79,7 +79,7 @@ export function getCounselCardCopy(access: CounselAccess): CounselCardCopy {
         title: '오늘의 상담',
         caption: '참여할 수 있는 시간이 지났어요',
         action: '상담 시작하기',
-        bubble: '다음 상담에서\n만나요',
+        status: '다음 상담에서 만나요',
       };
     case 'none':
       return {
@@ -87,7 +87,7 @@ export function getCounselCardCopy(access: CounselAccess): CounselCardCopy {
         title: '예정된 상담이 없어요',
         caption: '상담이 잡히면 여기에서 알려 드릴게요',
         action: '상담 시작하기',
-        bubble: '다음 상담에서\n만나요',
+        status: '다음 상담에서 만나요',
       };
   }
 }
