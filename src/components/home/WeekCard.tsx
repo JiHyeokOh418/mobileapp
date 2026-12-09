@@ -1,7 +1,8 @@
 import { Text, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
-import Emoji from '@/components/common/Emoji';
 import { cn } from '@/lib/utils';
+import { colors } from '@/theme';
 
 export interface WeekDay {
   key: string;
@@ -18,9 +19,30 @@ interface WeekCardProps {
   daysTogether: number | null;
 }
 
-/** 기록한 날 = 초록 3D 체크 / 그 밖 = 회색 체크 (오늘은 요일 글자를 파랑 굵게) */
-function DayCheck({ day }: { day: WeekDay }) {
-  return <Emoji name={day.status === 'done' ? 'check_mark_button' : 'check_mark_button_off'} size={28} />;
+/** 함께한 날 꽃 도장: 손으로 찍은 느낌이 나도록 요일마다 살짝 다르게 기울인다 (월~일 순서) */
+const STAMP_TILTS = [-10, -8, 7, 6, -8, 10, -5];
+const STAMP_SIZE = 36;
+/** 꽃잎 5장의 중심 좌표 (viewBox 36 기준, 가운데에서 8.6 떨어진 곳) */
+const PETALS = Array.from({ length: 5 }, (_, i) => {
+  const angle = ((-90 + 72 * i) * Math.PI) / 180;
+  return { key: `petal-${i}`, cx: 18 + 8.6 * Math.cos(angle), cy: 18 + 8.6 * Math.sin(angle) };
+});
+
+/** 기록한 날 = 노란 꽃 도장 / 그 밖 = 연회색 꽃 자리 (오늘은 요일 글자를 파랑 굵게) */
+function DayCheck({ day, index }: { day: WeekDay; index: number }) {
+  const done = day.status === 'done';
+  const petal = done ? colors['week-stamp'] : colors['week-stamp-off'];
+  return (
+    <View style={{ transform: [{ rotate: `${done ? (STAMP_TILTS[index] ?? 0) : 0}deg` }] }}>
+      <Svg width={STAMP_SIZE} height={STAMP_SIZE} viewBox="0 0 36 36">
+        {PETALS.map((p) => (
+          <Circle key={p.key} cx={p.cx} cy={p.cy} r={7} fill={petal} />
+        ))}
+        <Circle cx={18} cy={18} r={8} fill={petal} />
+        <Circle cx={18} cy={18} r={3.6} fill={done ? colors.surface : colors.app} />
+      </Svg>
+    </View>
+  );
 }
 
 /** "이번 주 함께한 날" 카드 (높이 118) */
@@ -33,7 +55,7 @@ export default function WeekCard({ days, daysTogether }: WeekCardProps) {
       </View>
 
       <View className="flex-row">
-        {days.map((day) => {
+        {days.map((day, index) => {
           const statusLabel = day.status === 'done' ? '완료' : day.status === 'today' ? '오늘' : '';
           return (
             <View
@@ -50,7 +72,7 @@ export default function WeekCard({ days, daysTogether }: WeekCardProps) {
               >
                 {day.label}
               </Text>
-              <DayCheck day={day} />
+              <DayCheck day={day} index={index} />
             </View>
           );
         })}
