@@ -18,6 +18,7 @@ module.exports = {
         'noto': [fontFamily.regular],
         'noto-medium': [fontFamily.medium],
         'noto-bold': [fontFamily.bold],
+        'sniglet': [fontFamily.sniglet],
       },
       // [크기, 줄 높이] (dp)
       fontSize: {
