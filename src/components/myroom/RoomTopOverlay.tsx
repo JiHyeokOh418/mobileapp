@@ -77,7 +77,18 @@ export default function RoomTopOverlay({
   // 마음이 카드가 방을 가린다는 의견: 접어 둘 수 있게 하고, 마지막 상태를 기기에 기억한다 (처음에는 펼친 상태)
   const [cardCollapsed, setCardCollapsed] = useStoredFlag('myroom.mascotCardCollapsed', false);
   const toggleCard = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    // 상자 크기만 부드럽게 바꾸고(update), 빠지는 내용은 바로 사라지게(delete 없음),
+    // 새로 생기는 내용은 상자가 다 늘어난 뒤 살짝 나타나게(create + delay) 해서 깜빡임을 없앤다
+    LayoutAnimation.configureNext({
+      duration: 220,
+      update: { type: LayoutAnimation.Types.easeInEaseOut },
+      create: {
+        type: LayoutAnimation.Types.easeInEaseOut,
+        property: LayoutAnimation.Properties.opacity,
+        duration: 150,
+        delay: 200,
+      },
+    });
     setCardCollapsed(!cardCollapsed);
   };
   const pointLabel = points === null ? '-' : `${points.toLocaleString('ko-KR')}P`;
