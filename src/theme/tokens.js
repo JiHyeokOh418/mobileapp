@@ -134,6 +134,28 @@ const colors = {
   'hospital-text': '#C2561E',
   /** 캘린더 기분 기록이 있는 날 칸 배경 */
   'cell-recorded': '#FFF7EC',
+  /** 마음 도감 스티커 다이어리 3권 (표지 / 책등 줄·버튼 / 잠금 탭) */
+  'book-flower': '#8FA6F2',
+  'book-flower-dark': '#5C76D6',
+  'book-flower-clasp': '#6F89E6',
+  'book-face': '#7FD3B8',
+  'book-face-dark': '#3FA585',
+  'book-face-clasp': '#5BBF9F',
+  'book-snack': '#F6B77C',
+  'book-snack-dark': '#E08A45',
+  'book-snack-clasp': '#EE9F5E',
+  /** 도감 메인 아래 카드 그림 배경 */
+  'book-flower-bg': '#EEF2FF',
+  'book-face-bg': '#E6F7F1',
+  'book-snack-bg': '#FFF1E4',
+  /** 도감 표지 영문 제목 글자색 (한 글자씩 돌아가며) */
+  'book-letter-pink': '#FFB5C8',
+  'book-letter-yellow': '#FFE08A',
+  'book-letter-white': '#FFFFFF',
+  'book-letter-mint': '#9FE3C5',
+  'book-letter-peach': '#FFC48C',
+  'book-letter-sky': '#BFE6FF',
+  'book-letter-lilac': '#E2D4FF',
   /** 기록 탭 노트 책장: 머리 영역 크림색 / 선반 판 / 제목 글자(갈색 계열) / 노트 이름표 */
   'record-header': '#FBF7F0',
   'record-shelf': '#E6D6C2',
@@ -189,6 +211,8 @@ const fontFamily = {
   regular: 'NotoSansKR_400Regular',
   medium: 'NotoSansKR_500Medium',
   bold: 'NotoSansKR_700Bold',
+  /** 도감 표지 영문 제목 (영문 전용 글꼴, assets/fonts 에 파일로 넣음) */
+  sniglet: 'Sniglet_800ExtraBold',
 };
 
 /** 공통 레이아웃 수치 (dp) */
