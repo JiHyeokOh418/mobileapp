@@ -16,15 +16,9 @@ export const MYPAGE_IMAGES = {
 
 /**
  * 프로필 그림 목록 (마이페이지 프로필 그림 고르기). 서버(users.profile_image)에는 key 만 저장한다.
- * 그림을 늘릴 때는 여기에만 추가한다. key 는 영문 소문자·숫자·- 만 (서버 검증과 같음).
+ * 그림을 늘릴 때는 여기에만 추가한다. key 는 영문 소문자·숫자·- 만 (서버 검증과 같음). 첫 항목이 기본 그림.
  */
 export const PROFILE_IMAGES = [
-  { key: 'mascot-default', label: '기본 마음이', source: MYPAGE_IMAGES.mascotDefault },
-  { key: 'mascot-flower', label: '꽃 든 마음이', source: MYPAGE_IMAGES.mascotFlower },
-  { key: 'mascot-rest', label: '쉬는 마음이', source: MYPAGE_IMAGES.mascotRest },
-  { key: 'mascot-cloudy', label: '흐린 날 마음이', source: MYPAGE_IMAGES.mascotCloudy },
-  { key: 'mascot-blanket', label: '담요 덮은 마음이', source: MYPAGE_IMAGES.mascotBlanket },
-  // 꽃 마음이 2D (assets/images/profile)
   { key: 'flower-sprout', label: '새싹 마음이', source: require('@/assets/images/profile/profile2d_01_sprout.png') },
   { key: 'flower-cherry', label: '벚꽃 마음이', source: require('@/assets/images/profile/profile2d_02_cherry.png') },
   { key: 'flower-sunflower', label: '해바라기 마음이', source: require('@/assets/images/profile/profile2d_03_sunflower.png') },
@@ -39,7 +33,7 @@ export const PROFILE_IMAGES = [
 
 export type ProfileImage = (typeof PROFILE_IMAGES)[number];
 
-/** 서버 key 에 맞는 프로필 그림. 고르기 전(null)이거나 목록에서 빠진 key 면 기본 마음이 */
+/** 서버 key 에 맞는 프로필 그림. 고르기 전(null)이거나 목록에서 빠진 key 면 기본 그림(새싹 마음이) */
 export function getProfileImage(key: string | null): ProfileImage {
   return PROFILE_IMAGES.find((image) => image.key === key) ?? PROFILE_IMAGES[0];
 }
