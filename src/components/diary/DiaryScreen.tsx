@@ -1,26 +1,24 @@
-import { ReactNode } from "react";
-import { KeyboardAvoidingView, NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView } from "react-native";
+import { ReactNode, useEffect, useRef } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, type ScrollViewInstance } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import useSwipeNavigation, { SwipePages } from "@/components/diary/useSwipeNavigation";
 
-const END_DISTANCE = 200 // 바닥에서 이만큼 남으면 다음 내용을 불러온다
-
 // 마음 일기 화면 공통 틀 (배경색, 여백, 스크롤, 키보드가 올라와도 입력창이 가려지지 않게)
 // footer는 스크롤되지 않고 화면 아래에 고정된다 (하단 탭 바)
-// onEndReached는 스크롤이 바닥 근처에 닿으면 불린다 (이어서 불러오기)
-export default function DiaryScreen({ children, footer, onEndReached, swipePages }: {
+// scrollResetKey가 바뀌면 맨 위로 올라간다 (페이지나 달을 넘길 때)
+export default function DiaryScreen({ children, footer, scrollResetKey, swipePages }: {
     children: ReactNode,
     footer?: ReactNode,
-    onEndReached?: () => void,
+    scrollResetKey?: string | number,
     swipePages?: SwipePages // 주면 좌우 밀기가 화면 이동 대신 이것을 넘긴다
 }) {
     const { gesture, animatedStyle } = useSwipeNavigation(swipePages)
 
-    const handleScroll = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
-        const { contentOffset, contentSize, layoutMeasurement } = nativeEvent
-        if (contentSize.height - contentOffset.y - layoutMeasurement.height < END_DISTANCE) onEndReached?.()
-    }
+    const scrollRef = useRef<ScrollViewInstance>(null)
+    useEffect(() => {
+        scrollRef.current?.scrollTo({ y: 0, animated: false })
+    }, [scrollResetKey])
 
     return (
         <KeyboardAvoidingView
@@ -32,11 +30,10 @@ export default function DiaryScreen({ children, footer, onEndReached, swipePages
             <GestureDetector gesture={gesture} touchAction="pan-y">
                 <Animated.View style={[{ flex: 1, backgroundColor: "#f6f7fb" }, animatedStyle]} collapsable={false}>
                     <ScrollView
+                        ref={scrollRef}
                         className="flex-1"
                         contentContainerClassName="gap-4 p-5"
                         keyboardShouldPersistTaps="handled"
-                        onScroll={onEndReached ? handleScroll : undefined}
-                        scrollEventThrottle={100}
                     >
                         {children}
                     </ScrollView>

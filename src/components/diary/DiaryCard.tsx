@@ -8,8 +8,8 @@ import { formatDiaryDate } from "@/lib/date";
 import { DiaryItemDTO } from "@/types/diary.type";
 
 export default function DiaryCard({ diary, today }: { diary: DiaryItemDTO, today: string }) {
-    // 본문에 감정 표현이 있으면 그 기분을, 없으면 직접 남긴 기분 기록을 보여준다
-    const mood = inferMood(diary.content) ?? diary.mood
+    // 직접 남긴 기분 기록이 있으면 그것을, 없으면 본문에서 추정한 기분을 보여준다 (일기 상세의 마음 날씨와 같은 순서)
+    const mood = diary.mood ?? inferMood(diary.content)
 
     return (
         <Pressable

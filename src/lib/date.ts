@@ -16,6 +16,9 @@ export const formatDiaryDate = (date: string, today: string) => {
     return `${prefix}${month}월 ${day}일 (${weekdayOf(date)})`
 }
 
+// 일기는 쓴 날로부터 이 날수까지만 고칠 수 있다 (백엔드 EDIT_DAYS_LIMIT와 같은 값)
+export const DIARY_EDIT_DAYS = 7
+
 // from부터 to까지 지난 날수
 export const daysBetween = (from: string, to: string) =>
     (Date.parse(to) - Date.parse(from)) / (1000 * 60 * 60 * 24)

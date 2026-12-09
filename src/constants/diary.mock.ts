@@ -1,7 +1,7 @@
 import { ApiError } from "@/lib/api"
-import { todayKst } from "@/lib/date"
+import { DIARY_EDIT_DAYS, daysBetween, todayKst } from "@/lib/date"
 import { DiaryCreateRequestDTO, DiaryCreateResponseDTO, DiaryHomeDTO, DiaryItemDTO, DiaryPageDTO } from "@/types/diary.type"
-import { MoodDTO, MoodLevel, MoodRecordDetailDTO, MoodRecordDTO, MoodRecordSaveDTO } from "@/types/mood.type"
+import { MoodDTO, MoodLevel, MoodRecordDetailDTO, MoodRecordDTO, MoodRecordSaveDTO, MoodTag } from "@/types/mood.type"
 
 // 개발 중 서버가 꺼져 있을 때만 쓰는 예시 데이터 (withDevMock 참고)
 // 새로 쓴 일기와 마음 기록은 메모리에만 저장된다 (앱을 다시 켜면 사라진다)
@@ -15,8 +15,10 @@ const shiftDate = (date: string, delta: number) => {
 const levelOf = (score: number): MoodLevel => score >= 4 ? "good" : score === 3 ? "neutral" : "bad"
 const mood = (score: number, tag: string | null): MoodDTO => ({ score, level: levelOf(score), tag })
 
-// 오늘은 비워 둔다 ("오늘 일기 쓰기"로 직접 쓸 수 있게). 날짜는 오늘 기준으로 계산해서 매일 이어진다
-// [며칠 전, 내용, 기분]
+// 예시 일기의 날짜는 고정이다. 오늘 기준으로 계산하면 날짜가 바뀔 때마다 같은 날짜 칸의 내용이 달라진다
+// 오늘은 비워 둔다 ("오늘 일기 쓰기"로 직접 쓸 수 있게)
+const SAMPLE_BASE_DATE = "2026-12-08"
+// [기준일에서 며칠 전, 내용, 기분]
 const SAMPLES: [number, string, MoodDTO | null][] = [
     [1, "어제 못 잔 잠을 몰아서 잤다. 일어나니 해가 저물고 있었지만 오랜만에 몸이 가벼웠다.", mood(4, "평온")],
     [2, "아침에 일어나기가 너무 힘들었다. 그래도 점심에 먹은 따뜻한 국물이 위로가 됐다.", mood(3, null)],
@@ -47,9 +49,14 @@ const records = new Map<string, MoodRecordDTO>() // 날짜 -> 마음 기록
 
 const ensureDiaries = () => {
     if (!diaries) {
-        const today = todayKst()
         diaries = [...SAMPLES].reverse().map(([daysAgo, content, m], i) => {
-            const diaryDate = shiftDate(today, -daysAgo)
+            const diaryDate = shiftDate(SAMPLE_BASE_DATE, -daysAgo)
+            // 일기의 기분은 그날 마음 기록에서 온다 (카드의 배지와 상세의 마음 날씨가 같도록 기록도 함께 만든다)
+            if (m) {
+                records.set(diaryDate, {
+                    emotionId: i + 1, recordDate: diaryDate, moodScore: m.score, moodTag: m.tag as MoodTag | null, memo: null, isShared: false
+                })
+            }
             return { diaryId: i + 1, diaryDate, content, mood: m, createdAt: `${diaryDate}T21:00:00`, updatedAt: null }
         })
     }
@@ -83,7 +90,7 @@ export const mockDiaryHome = (): DiaryHomeDTO => {
         todayDiaryId: days.find((day) => day.isToday)?.diaryId ?? null,
         week: { writtenCount, stampCount: writtenCount, days },
         totalStampCount: ensureDiaries().length,
-        recentDiaries: sorted().slice(0, 5)
+        recentDiaries: sorted().slice(0, 7)
     }
 }
 
@@ -128,13 +135,19 @@ export const mockUpdateDiary = (diaryId: number, content: string): DiaryItemDTO 
     const list = ensureDiaries()
     const index = list.findIndex((diary) => diary.diaryId === diaryId)
     if (index < 0) throw new ApiError(404, "일기를 찾을 수 없습니다.")
+    if (daysBetween(list[index].diaryDate, todayKst()) > DIARY_EDIT_DAYS) {
+        throw new ApiError(400, `작성한 지 ${DIARY_EDIT_DAYS}일이 지난 일기는 수정할 수 없습니다.`)
+    }
     list[index] = { ...list[index], content, updatedAt: new Date().toISOString() }
     return list[index]
 }
 
 // ---- 마음 기록 (마음 날씨 + 키워드) ----
 
-export const mockMoodRecord = (day: string): MoodRecordDetailDTO => ({ record: records.get(day) ?? null, doneMissions: [] })
+export const mockMoodRecord = (day: string): MoodRecordDetailDTO => {
+    ensureDiaries() // 예시 일기의 마음 기록을 먼저 만든다
+    return { record: records.get(day) ?? null, doneMissions: [] }
+}
 
 export const mockCreateMood = (recordDate: string, dto: MoodRecordSaveDTO): MoodRecordDTO => {
     const record: MoodRecordDTO = {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getDiariesApi } from "@/apis/diary.api";
 import ApiErrorMessage from "@/components/common/ApiErrorMessage";
 import Loading from "@/components/common/Loading";
@@ -9,7 +9,7 @@ import DiaryHeader from "@/components/diary/DiaryHeader";
 import DiaryScreen from "@/components/diary/DiaryScreen";
 import { formatMonth, shiftMonth, todayKst } from "@/lib/date";
 
-const PAGE_SIZE = 20 // 서버에서 한 번에 가져올 일기 개수 (서버 최대 100)
+const PAGE_SIZE = 20 // 한 페이지(화면)에 보여줄 일기 개수
 const MIN_MONTH = "1900-01"
 
 function OutlineButton({ label, disabled, onPress }: { label: string, disabled?: boolean, onPress: () => void }) {
@@ -24,42 +24,37 @@ function OutlineButton({ label, disabled, onPress }: { label: string, disabled?:
     );
 }
 
-// 전체보기 (월별 보기, 스크롤하면 이어서 불러오기)
+// 전체보기 (월별 보기, 한 페이지에 20개씩 나눠 보기)
 export default function DiaryAllScreen() {
 
     const [month, setMonth] = useState("") // 비어 있으면 전체
+    const [page, setPage] = useState(0)
     const today = todayKst()
     const thisMonth = today.slice(0, 7)
 
-    const { data, error, isPending, hasNextPage, isFetching, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
-        queryKey: ["diaries", "list", "all", month],
-        queryFn: ({ pageParam }) => getDiariesApi(pageParam, PAGE_SIZE, month || undefined),
-        initialPageParam: 0,
-        getNextPageParam: (lastPage) => {
-            const next = lastPage.offset + lastPage.limit
-            return next < lastPage.totalCount ? next : undefined
-        },
+    // 이전 달·페이지의 일기를 남겨 두지 않는다 (달 표시와 일기가 어긋나 보이지 않게)
+    const { data, error, isPending } = useQuery({
+        queryKey: ["diaries", "list", "all", month, page],
+        queryFn: () => getDiariesApi(page * PAGE_SIZE, PAGE_SIZE, month || undefined),
         retry: false
     })
-    const diaries = data?.pages.flatMap((page) => page.items ?? []) ?? []
-    const totalCount = data?.pages[0]?.totalCount
 
-    // 실패한 뒤에는 스크롤로 다시 시도하지 않는다 ("더 보기"를 눌러 다시 시도)
-    const loadMore = () => {
-        if (hasNextPage && !isFetching && !error) fetchNextPage()
+    const changeMonth = (value: string) => {
+        setMonth(value)
+        setPage(0)
     }
 
     // ◀ ▶ 버튼과 좌우 밀기가 같이 쓴다 (갈 달이 없으면 undefined)
     const showPreviousMonth = month === "" || month > MIN_MONTH
-        ? () => setMonth(shiftMonth(month || thisMonth, -1))
+        ? () => changeMonth(shiftMonth(month || thisMonth, -1))
         : undefined
     const showNextMonth = month !== "" && month < thisMonth
-        ? () => setMonth(shiftMonth(month, 1))
+        ? () => changeMonth(shiftMonth(month, 1))
         : undefined
 
     return (
         // 오른쪽으로 밀면 이전 달, 왼쪽으로 밀면 다음 달
-        <DiaryScreen onEndReached={loadMore} swipePages={{ previous: showPreviousMonth, next: showNextMonth }}>
+        <DiaryScreen scrollResetKey={`${month}-${page}`} swipePages={{ previous: showPreviousMonth, next: showNextMonth }}>
             <DiaryHeader title="전체 일기" backHref="/diaries" />
 
             {/* 월 선택: 이전 달, 다음 달로 넘긴다 (비어 있으면 전체) */}
@@ -75,36 +70,36 @@ export default function DiaryAllScreen() {
                     disabled={!showNextMonth}
                     onPress={() => showNextMonth?.()}
                 />
-                <OutlineButton label="전체" disabled={!month} onPress={() => setMonth("")} />
+                <OutlineButton label="전체" disabled={!month} onPress={() => changeMonth("")} />
             </View>
 
             {isPending && <Loading />}
+            {error && <ApiErrorMessage error={error} />}
 
-            {data && (
+            {data && !error && (
                 <>
                     <Text className="px-1 text-sm text-slate-500">
-                        {totalCount ? `${totalCount}개의 일기` : "작성한 일기가 없습니다."}
+                        {data.totalCount ? `${data.totalCount}개의 일기` : "작성한 일기가 없습니다."}
                     </Text>
 
                     <View className="gap-3">
-                        {diaries.map((diary) => (
+                        {data.items?.map((diary) => (
                             <DiaryCard key={diary.diaryId} diary={diary} today={today} />
                         ))}
                     </View>
+
+                    {data.totalPages > 1 && (
+                        <View className="flex-row items-center justify-center gap-3">
+                            <OutlineButton label="이전" disabled={page === 0} onPress={() => setPage(page - 1)} />
+                            <Text className="text-sm">{page + 1} / {data.totalPages}</Text>
+                            <OutlineButton
+                                label="다음"
+                                disabled={page + 1 >= data.totalPages}
+                                onPress={() => setPage(page + 1)}
+                            />
+                        </View>
+                    )}
                 </>
-            )}
-
-            {error && <ApiErrorMessage error={error} />}
-
-            {/* 스크롤이 생기지 않는 큰 화면이나 불러오기에 실패했을 때를 위한 버튼 */}
-            {hasNextPage && (
-                <View className="items-center">
-                    <OutlineButton
-                        label={isFetchingNextPage ? "불러오는 중..." : "더 보기"}
-                        disabled={isFetching}
-                        onPress={() => fetchNextPage()}
-                    />
-                </View>
             )}
         </DiaryScreen>
     );

@@ -2,7 +2,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Href, router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { getDiariesApi, getDiaryHomeApi } from "@/apis/diary.api";
+import { getDiaryHomeApi } from "@/apis/diary.api";
 import ApiErrorMessage from "@/components/common/ApiErrorMessage";
 import Loading from "@/components/common/Loading";
 import SproutCharacter from "@/components/common/SproutCharacter";
@@ -11,9 +11,6 @@ import BottomNav from "@/components/common/BottomNav";
 import DiaryHeader from "@/components/diary/DiaryHeader";
 import DiaryScreen from "@/components/diary/DiaryScreen";
 import WeekRecord from "@/components/diary/WeekRecord";
-
-// 첫 화면에 보여줄 지난 일기 개수
-const RECENT_COUNT = 7
 
 // 마음 일기 첫 화면
 export default function DiaryHomeScreen() {
@@ -25,14 +22,8 @@ export default function DiaryHomeScreen() {
         retry: false
     })
 
-    // 일기 화면 API의 지난 일기는 5개까지라서 목록 API로 가져온다
-    const { data: recent, error: recentError } = useQuery({
-        queryKey: ["diaries", "list", "recent"],
-        queryFn: () => getDiariesApi(0, RECENT_COUNT),
-        staleTime: 0,
-        retry: false
-    })
-    const recentDiaries = recent?.items ?? []
+    // 지난 일기는 일기 화면 API가 7개까지 함께 준다
+    const recentDiaries = home?.recentDiaries ?? []
 
     // 하루 1개라서 오늘 일기가 이미 있으면 그 일기를 보여준다 (거기서 수정할 수 있다)
     const writeHref: Href = home?.todayDiaryId ? `/diaries/${home.todayDiaryId}` : "/diaries/new"
@@ -78,8 +69,7 @@ export default function DiaryHomeScreen() {
                         </Pressable>
                     </View>
 
-                    {recentError && <ApiErrorMessage error={recentError} />}
-                    {recent && !recentDiaries.length && (
+                    {!recentDiaries.length && (
                         <Text className="px-1 text-sm text-slate-500">아직 작성한 일기가 없습니다.</Text>
                     )}
                     {/* 지난 일기 목록만 따로 스크롤된다 (안쪽 스크롤) */}
