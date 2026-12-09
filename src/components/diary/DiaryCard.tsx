@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import MoodBadge from "@/components/diary/MoodBadge";
 import { inferMood } from "@/components/diary/inferMood";
+import { justSwiped } from "@/components/diary/useSwipeNavigation";
 import { formatDiaryDate } from "@/lib/date";
 import { DiaryItemDTO } from "@/types/diary.type";
 
@@ -13,7 +14,8 @@ export default function DiaryCard({ diary, today }: { diary: DiaryItemDTO, today
     return (
         <Pressable
             className="gap-2 rounded-3xl border border-slate-200 bg-white p-5 active:bg-slate-50"
-            onPress={() => router.push(`/diaries/${diary.diaryId}`)}
+            // 좌우로 밀던 손가락은 누른 것으로 치지 않는다
+            onPress={() => { if (!justSwiped()) router.push(`/diaries/${diary.diaryId}`) }}
         >
             <View className="min-h-6 flex-row items-center justify-between gap-2">
                 <Text className="font-semibold">
