@@ -12,7 +12,7 @@ interface CharacterCardProps {
   /** 보유 포인트 (불러오는 중이면 null) */
   totalPoints: number | null;
   character: CharacterLayerParams;
-  onPressChat?: () => void;
+  onPressChat: () => void;
 }
 
 /** 캐릭터 + 대화 CTA 영역 */

@@ -67,7 +67,8 @@ export default function Counsel() {
       <CounselTitleBar
         title="AI 상담"
         onPressBack={handleBack}
-        // TODO: "새 상담 시작" → 새 상담 생성 후 대화 화면 연결
+        // 상담은 서버가 하루 일정으로 만든다 (새로 만드는 API 없음) → 오늘의 상담 카드와 같이 들어간다
+        onPressNew={handlePressCard}
       />
       <View className="h-3" />
       <OngoingCounselCard

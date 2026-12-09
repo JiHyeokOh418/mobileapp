@@ -17,13 +17,11 @@ import ScheduleSheet from '@/components/record/ScheduleSheet';
 import { scoreToWeather } from '@/constants/mypage';
 import { useCalendarDay, useCalendarMonth, useMonthSchedules } from '@/hooks/useSchedule';
 import { goBack } from '@/lib/navigation';
-import { formatDate, formatMeridiemTime, shiftMonth, toDate, toDateKey, toMonthKey } from '@/lib/time';
+import { formatDate, formatMeridiemTime, pad, shiftMonth, toDate, toDateKey, toMonthKey } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { colors, layout } from '@/theme';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 해당 월을 주 단위로 자른 날짜 키 배열 (앞뒤 빈칸은 null) */
 function buildWeeks(monthKey: string) {

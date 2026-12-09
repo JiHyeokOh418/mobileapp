@@ -10,11 +10,33 @@ export const MYPAGE_IMAGES = {
   mascotRest: require('@/assets/images/mypage/mascot-rest.png'),
   mascotCloudy: require('@/assets/images/mypage/mascot-cloudy.png'),
   mascotBlanket: require('@/assets/images/mypage/mascot-blanket.png'),
-  faceGood: require('@/assets/images/mypage/face-good.png'),
   faceNormal: require('@/assets/images/mypage/face-normal.png'),
-  faceLow: require('@/assets/images/mypage/face-low.png'),
   faceAvatarCircle: require('@/assets/images/mypage/face-avatar-circle.png'),
 } satisfies Record<string, ImageSourcePropType>;
+
+/**
+ * 프로필 그림 목록 (마이페이지 프로필 그림 고르기). 서버(users.profile_image)에는 key 만 저장한다.
+ * 그림을 늘릴 때는 여기에만 추가한다. key 는 영문 소문자·숫자·- 만 (서버 검증과 같음). 첫 항목이 기본 그림.
+ */
+export const PROFILE_IMAGES = [
+  { key: 'flower-sprout', label: '새싹 마음이', source: require('@/assets/images/profile/profile2d_01_sprout.png') },
+  { key: 'flower-cherry', label: '벚꽃 마음이', source: require('@/assets/images/profile/profile2d_02_cherry.png') },
+  { key: 'flower-sunflower', label: '해바라기 마음이', source: require('@/assets/images/profile/profile2d_03_sunflower.png') },
+  { key: 'flower-seedling', label: '떡잎 마음이', source: require('@/assets/images/profile/profile2d_04_seedling.png') },
+  { key: 'flower-tulip', label: '튤립 마음이', source: require('@/assets/images/profile/profile2d_05_tulip.png') },
+  { key: 'flower-hydrangea', label: '수국 마음이', source: require('@/assets/images/profile/profile2d_06_hydrangea.png') },
+  { key: 'flower-daffodil', label: '수선화 마음이', source: require('@/assets/images/profile/profile2d_07_daffodil.png') },
+  { key: 'flower-peony', label: '작약 마음이', source: require('@/assets/images/profile/profile2d_08_peony.png') },
+  { key: 'flower-periwinkle', label: '일일초 마음이', source: require('@/assets/images/profile/profile2d_09_periwinkle.png') },
+  { key: 'flower-camellia', label: '동백 마음이', source: require('@/assets/images/profile/profile2d_10_camellia.png') },
+] as const satisfies readonly { key: string; label: string; source: ImageSourcePropType }[];
+
+export type ProfileImage = (typeof PROFILE_IMAGES)[number];
+
+/** 서버 key 에 맞는 프로필 그림. 고르기 전(null)이거나 목록에서 빠진 key 면 기본 그림(새싹 마음이) */
+export function getProfileImage(key: string | null): ProfileImage {
+  return PROFILE_IMAGES.find((image) => image.key === key) ?? PROFILE_IMAGES[0];
+}
 
 export type Gender = 'female' | 'male';
 
@@ -47,16 +69,6 @@ export const weathers: Weather[] = [
 
 export const scoreToWeather = (score: number): Weather => weathers[Math.min(5, Math.max(1, score)) - 1];
 export const weatherToScore = (id: WeatherId): number => weathers.findIndex((w) => w.id === id) + 1;
-
-/* ── 서버 moodLevel(good·neutral·bad) 얼굴 ── */
-
-export type MoodLevel = 'good' | 'neutral' | 'bad';
-
-export const MOOD_FACES: Record<MoodLevel, { label: string; image: ImageSourcePropType }> = {
-  good: { label: '기분 좋음', image: MYPAGE_IMAGES.faceGood },
-  neutral: { label: '기분 중간', image: MYPAGE_IMAGES.faceNormal },
-  bad: { label: '기분 별로', image: MYPAGE_IMAGES.faceLow },
-};
 
 /* ── 감정 10개 (서버 moodTag 와 같은 값, 시트: 4 / 4 / 2 배치) ── */
 

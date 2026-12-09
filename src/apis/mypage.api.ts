@@ -34,6 +34,8 @@ export interface MyProfile {
   gender: Gender | null;
   /** YYYY-MM-DD */
   birthDate: string | null;
+  /** 프로필 그림 key (constants/mypage PROFILE_IMAGES). null 이면 기본 그림 */
+  profileImage: string | null;
   age: number | null;
   /** YYYY-MM-DD */
   joinedAt: string | null;
@@ -46,11 +48,13 @@ export interface ProfileUpdateInput {
   name?: string;
   gender?: Gender;
   birthDate?: string;
+  /** null 이면 기본 그림으로 돌아간다 */
+  profileImage?: string | null;
 }
 
 /** GET /mypage: 프로필 카드 + 설정 */
 export interface MypageSummary {
-  profile: { nickname: string | null; today: string; daysTogether: number };
+  profile: { nickname: string | null; profileImage: string | null; today: string; daysTogether: number };
   setting: MySettings;
 }
 

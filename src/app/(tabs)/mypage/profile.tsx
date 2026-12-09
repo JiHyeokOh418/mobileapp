@@ -117,6 +117,7 @@ export default function Profile() {
       <View className="mt-3.5">
         <ProfileCard
           nickname={user.nickname}
+          profileImage={user.profileImage}
           dateLabel={formatDate(summary?.profile.today ?? new Date())}
           stageLabel={stage}
           daysTogether={hideStats ? null : (summary?.profile.daysTogether ?? null)}

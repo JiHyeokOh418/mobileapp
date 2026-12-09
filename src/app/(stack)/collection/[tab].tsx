@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
@@ -14,7 +14,6 @@ import {
   toExpressionCard,
   toFlowerCard,
   toSnackCard,
-  type CollectionCardModel,
   type CollectionTab,
   type SeasonFilter,
 } from '@/components/collection/collectionView';
@@ -24,19 +23,10 @@ import TitleBar from '@/components/layout/TitleBar';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useExpressionCollection, useFlowerCollection, useSnackCollection } from '@/hooks/useCollection';
 import { colors } from '@/theme';
+import { goBack } from '@/lib/navigation';
+import { toRows } from '@/lib/utils';
 
 const COLUMNS = 2;
-
-/** 2개씩 행으로 나눈다. 마지막 행이 모자라면 빈 칸(null)으로 채워 칸 너비를 유지한다 */
-function toRows(cards: CollectionCardModel[]): (CollectionCardModel | null)[][] {
-  const rows: (CollectionCardModel | null)[][] = [];
-  for (let i = 0; i < cards.length; i += COLUMNS) {
-    const row: (CollectionCardModel | null)[] = cards.slice(i, i + COLUMNS);
-    while (row.length < COLUMNS) row.push(null);
-    rows.push(row);
-  }
-  return rows;
-}
 
 /** 지금 탭의 도감 조회 결과를 공용 카드 목록으로 바꾼다 */
 function useCollectionCards(tab: CollectionTab) {
@@ -79,11 +69,6 @@ export default function CollectionDetail() {
   const hasSeasonFilter = tab !== 'expression';
   const visibleCards = hasSeasonFilter ? filterBySeason(cards, seasonFilter) : cards;
 
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/collection');
-  };
-
   const changeTab = (next: CollectionTab) => {
     setTab(next);
     setSeasonFilter('all');
@@ -93,7 +78,7 @@ export default function CollectionDetail() {
     <ScreenContainer>
       <TitleBar
         title={info.title}
-        onPressBack={goBack}
+        onPressBack={() => goBack('/collection')}
         right={<Text className="font-noto-bold text-15 text-primary">{count}</Text>}
       />
 
@@ -115,7 +100,7 @@ export default function CollectionDetail() {
         ) : visibleCards.length === 0 ? (
           <Text className="mt-10 text-center font-noto text-14 text-ink-sub">이 계절에는 아직 없어요.</Text>
         ) : (
-          toRows(visibleCards).map((row) => (
+          toRows(visibleCards, COLUMNS).map((row) => (
             <View key={row.map((card) => card?.key ?? 'empty').join('|')} className="flex-row gap-3">
               {row.map((card, index) =>
                 card ? (

@@ -5,14 +5,17 @@
  * - 로그인 토큰(src/lib/tokenStorage.ts)이 있으면 Authorization: Bearer 헤더로 보낸다. (앱은 쿠키 인증을 쓰지 않는다)
  * - 토큰을 보냈는데 401 이면 POST /auth/refresh 로 재발급 1번 → 원래 요청을 1번 다시 보낸다.
  *   재발급에 실패하면 토큰을 지우고 로그인 화면으로 보낸다.
- * - 403 CONSENT_REQUIRED 이고 필수 동의가 없으면 약관 화면으로 보낸다. (기능별 선택 동의 403 은 각 화면이 처리)
+ * - 403 CONSENT_REQUIRED: 필수 동의가 없으면 약관 화면으로 보내고, 기능별 선택 동의가 없으면 동의 팝업을 띄운다.
+ *   (어느 쪽이든 ApiError 는 그대로 던져 화면이 실패 상태를 그린다)
  */
 import { router } from 'expo-router';
 
 import type { MyConsents, RefreshRequest, RefreshResponse } from '@/apis/auth.api';
+import { CONSENT_REQUIRED_PREFIX } from '@/lib/consents';
 import { tokenStorage } from '@/lib/tokenStorage';
 import { queryClient } from '@/providers/ReactQueryProvider';
 import useAuthStore from '@/stores/useAuthStore';
+import useConsentPromptStore from '@/stores/useConsentPromptStore';
 import useSignupStore from '@/stores/useSignupStore';
 
 /** 에뮬레이터에서는 10.0.2.2 가 PC 의 localhost. 실기기는 .env 의 EXPO_PUBLIC_BACKEND_URL 로 PC IP(또는 터널 주소) 지정 */
@@ -24,8 +27,6 @@ const REFRESH_PATH = '/auth/refresh';
 /** 동의 API 경로 (이 요청들은 403 CONSENT_REQUIRED 처리를 하지 않는다 → 무한 반복 방지) */
 const CONSENTS_PATH = '/consents';
 
-/** 동의가 없을 때 서버 403 detail 의 앞부분 (필수 동의·기능별 선택 동의 공통) */
-const CONSENT_REQUIRED_PREFIX = 'CONSENT_REQUIRED';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -142,23 +143,25 @@ function resetTo(href: '/' | '/signup/terms') {
   router.replace(href);
 }
 
+/** 내 동의 상태 (auth.api.ts 가 이 파일을 import 하므로 순환을 피하려고 apiRequest 로 직접 부른다) */
+const getMyConsentsDirect = () => apiRequest<MyConsents>(`${CONSENTS_PATH}/me`);
+
 /**
  * 필수 동의를 모두 마쳤는지 (GET /consents/me 의 requiredCompleted).
  * 로그인 직후·앱 시작·사용 중 403 처리가 모두 이 기준을 쓴다.
- * (auth.api.ts 가 이 파일을 import 하므로 순환을 피하려고 apiRequest 로 직접 부른다)
  */
 export async function hasRequiredConsents(): Promise<boolean> {
-  const { requiredCompleted } = await apiRequest<MyConsents>(`${CONSENTS_PATH}/me`);
+  const { requiredCompleted } = await getMyConsentsDirect();
   return requiredCompleted;
 }
 
 /** 진행 중인 동의 확인 (여러 요청이 동시에 403 이어도 /consents/me 는 한 번만 부른다) */
-let consentChecking: Promise<boolean | null> | null = null;
+let consentChecking: Promise<MyConsents | null> | null = null;
 
-/** 필수 동의 여부. 확인에 실패하면 null */
-function checkRequiredConsentsOnce(): Promise<boolean | null> {
+/** 내 동의 상태. 확인에 실패하면 null */
+function checkConsentsOnce(): Promise<MyConsents | null> {
   if (!consentChecking) {
-    consentChecking = hasRequiredConsents()
+    consentChecking = getMyConsentsDirect()
       .catch((error: unknown) => {
         console.warn('[apiRequest] consent check failed', error);
         return null;
@@ -170,14 +173,25 @@ function checkRequiredConsentsOnce(): Promise<boolean | null> {
   return consentChecking;
 }
 
-/** 403 CONSENT_REQUIRED: 필수 동의가 없으면 약관 화면으로 (이미 약관 화면으로 보냈으면 다시 이동하지 않는다) */
-async function handleConsentRequired() {
-  const completed = await checkRequiredConsentsOnce();
-  const auth = useAuthStore.getState();
-  if (completed !== false || auth.needsConsent) return;
+/**
+ * 403 CONSENT_REQUIRED
+ * - 필수 동의가 없으면 약관 화면으로 (이미 약관 화면으로 보냈으면 다시 이동하지 않는다)
+ * - 기능별 선택 동의면 서버 문구("CONSENT_REQUIRED {항목 이름}, ... 동의가 필요합니다.")에 이름이 나온 미동의 항목으로 동의 팝업을 띄운다
+ */
+async function handleConsentRequired(detail: string) {
+  const consents = await checkConsentsOnce();
+  if (!consents) return;
 
-  auth.setNeedsConsent(true);
-  resetTo('/signup/terms');
+  if (!consents.requiredCompleted) {
+    const auth = useAuthStore.getState();
+    if (auth.needsConsent) return;
+    auth.setNeedsConsent(true);
+    resetTo('/signup/terms');
+    return;
+  }
+
+  const missing = consents.items.filter((item) => !item.isRequired && !item.agreed && detail.includes(item.title));
+  if (missing.length > 0) useConsentPromptStore.getState().open(missing);
 }
 
 export async function apiRequest<T>(path: string, { method = 'GET', query, body }: RequestOptions = {}): Promise<T> {
@@ -206,9 +220,9 @@ export async function apiRequest<T>(path: string, { method = 'GET', query, body 
 
   if (!response.ok) {
     const detail = toErrorDetail(json, response.statusText);
-    // 필수 동의가 없으면 약관 화면으로 보낸다. 기능별 선택 동의면 그대로 던져 각 화면이 처리한다
+    // 필수 동의가 없으면 약관 화면, 기능별 선택 동의가 없으면 동의 팝업
     if (response.status === 403 && detail.startsWith(CONSENT_REQUIRED_PREFIX) && !path.startsWith(CONSENTS_PATH)) {
-      await handleConsentRequired();
+      await handleConsentRequired(detail);
     }
     throw new ApiError(response.status, detail);
   }

@@ -112,6 +112,11 @@ export function SectionHeader({ title, caption, right }: { title: string; captio
   );
 }
 
+/** 카드 위 작은 회색 섹션 이름 (설정 화면 양식) */
+export function SectionLabel({ title }: { title: string }) {
+  return <Text className="mb-2 mt-5 font-noto text-12 text-ink-muted">{title}</Text>;
+}
+
 /** 흰 카드 (테두리만, 그림자 없음) */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return <View className={cn('rounded-card border border-line bg-surface', className)}>{children}</View>;

@@ -9,7 +9,7 @@ import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView
 import TitleBar from '@/components/layout/TitleBar';
 import { usePointHistories, usePointSummary } from '@/hooks/usePoints';
 import { goBack } from '@/lib/navigation';
-import { formatDate, formatMeridiemTime, toDateKey } from '@/lib/time';
+import { formatDate, formatMeridiemTime, groupByDay } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { colors, layout } from '@/theme';
 
@@ -20,18 +20,6 @@ const TABS = [
 ] as const satisfies readonly { value: PointHistoryTab; label: string }[];
 
 const TYPE_LABEL: Record<PointHistory['historyType'], string> = { earn: '포인트 적립', spend: '포인트 사용', cancel: '사용 취소' };
-
-/** 날짜별 묶음 (최신순 유지) */
-function groupByDay(items: PointHistory[]) {
-  const sections: { key: string; title: string; data: PointHistory[] }[] = [];
-  for (const item of items) {
-    const key = toDateKey(item.createdAt);
-    const last = sections[sections.length - 1];
-    if (last?.key === key) last.data.push(item);
-    else sections.push({ key, title: formatDate(key), data: [item] });
-  }
-  return sections;
-}
 
 function HistoryRow({ item }: { item: PointHistory }) {
   const minus = item.historyType === 'spend';
@@ -96,7 +84,7 @@ export default function PointHistoryScreen() {
   return (
     <View className="flex-1 bg-app">
       <SectionList
-        sections={groupByDay(items)}
+        sections={groupByDay(items, (item) => item.createdAt).map((g) => ({ key: g.key, title: formatDate(g.key), data: g.items }))}
         keyExtractor={(item) => String(item.historyId)}
         // 날짜 묶음 하나가 카드 하나: 첫 줄은 위 모서리, 마지막 줄은 아래 모서리를 둥글게
         renderItem={({ item, index, section }) => (

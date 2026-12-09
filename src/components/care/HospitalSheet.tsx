@@ -11,6 +11,7 @@ const WALK_METERS_PER_MINUTE = 67;
 
 export const HOSPITAL_SHEET_COPY = {
   consentRequired: '주변 병원을 찾으려면 위치정보 이용 동의가 필요해요',
+  openConsents: '동의하러 가기',
   loadFailed: '병원 정보를 불러오지 못했어요',
   retry: '다시 시도',
   empty: '주변에 찾은 병원이 없어요',
@@ -23,7 +24,7 @@ export const HOSPITAL_SHEET_COPY = {
 /** 시트에 보여줄 상태 */
 export type HospitalSheetState =
   | { kind: 'loading' }
-  | { kind: 'consent' }
+  | { kind: 'consent'; onOpenConsents: () => void }
   | { kind: 'error'; onRetry: () => void }
   | { kind: 'empty' }
   | {
@@ -57,6 +58,15 @@ function formatHospitalMeta(hospital: NearbyHospital) {
 
 function Message({ children }: { children: ReactNode }) {
   return <View className="min-h-[120px] items-center justify-center gap-3 px-4">{children}</View>;
+}
+
+/** 안내 아래 작은 알약 버튼 (다시 시도·동의하러 가기) */
+function MessageButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} className="rounded-full bg-soft-blue px-4 py-2 active:opacity-70">
+      <Text className="font-noto-bold text-13 text-primary">{label}</Text>
+    </Pressable>
+  );
 }
 
 function HospitalInfo({ hospital, onCall, onDirections, onRequest }: Extract<HospitalSheetState, { kind: 'hospital' }>) {
@@ -162,18 +172,13 @@ export default function HospitalSheet({ state, floating, bottomInset }: Hospital
         {state.kind === 'consent' && (
           <Message>
             <Text className="text-center font-noto text-14 text-ink-sub">{HOSPITAL_SHEET_COPY.consentRequired}</Text>
+            <MessageButton label={HOSPITAL_SHEET_COPY.openConsents} onPress={state.onOpenConsents} />
           </Message>
         )}
         {state.kind === 'error' && (
           <Message>
             <Text className="font-noto text-14 text-ink-sub">{HOSPITAL_SHEET_COPY.loadFailed}</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={state.onRetry}
-              className="rounded-full bg-soft-blue px-4 py-2 active:opacity-70"
-            >
-              <Text className="font-noto-bold text-13 text-primary">{HOSPITAL_SHEET_COPY.retry}</Text>
-            </Pressable>
+            <MessageButton label={HOSPITAL_SHEET_COPY.retry} onPress={state.onRetry} />
           </Message>
         )}
         {state.kind === 'empty' && (
