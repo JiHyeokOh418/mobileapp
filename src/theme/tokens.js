@@ -134,6 +134,21 @@ const colors = {
   'hospital-text': '#C2561E',
   /** 캘린더 기분 기록이 있는 날 칸 배경 */
   'cell-recorded': '#FFF7EC',
+  /** 기록 탭 노트 책장: 머리 영역 크림색 / 선반 판 / 제목 글자(갈색 계열) / 노트 이름표 */
+  'record-header': '#FBF7F0',
+  'record-shelf': '#E6D6C2',
+  'record-ink': '#6B4A3A',
+  'record-ink-sub': '#9A7F6A',
+  'book-label': '#FFFDF7',
+  /** 기록 탭 노트 4색 (표지 / 책등·영문 제목) */
+  'book-mood': '#F6D978',
+  'book-mood-spine': '#E39A2A',
+  'book-sleep': '#A9C6EE',
+  'book-sleep-spine': '#4E7BC6',
+  'book-diary': '#C6D79B',
+  'book-diary-spine': '#7E9648',
+  'book-calendar': '#F4AE96',
+  'book-calendar-spine': '#C9583A',
   /** 일요일 글자 */
   sunday: '#D04A3B',
   /** 쉬는 날 카드 달 아이콘 */
