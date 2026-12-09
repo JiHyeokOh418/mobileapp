@@ -47,7 +47,6 @@ function QuickRequestForm({ onClose }: { onClose: () => void }) {
     direct.mutate(
       { requestType: form.type, preferredTime: form.time ?? undefined, memo: form.memo.trim() || undefined },
       {
-        // TODO(crisis): 응답 status 가 crisis 여도 대기 화면에서 "진행 중인 진료 요청이 없어요"로 보인다 (팀 결정 전까지 보류)
         onSuccess: () => {
           onClose();
           router.push('/care/waiting');

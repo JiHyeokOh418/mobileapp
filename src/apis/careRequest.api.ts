@@ -2,7 +2,7 @@
  * 진료 요청·예약 채팅·담당 의사 등록 API (S6~S11).
  * - /me 는 진행 중(requested·contacting·connected)인 요청만 돌려준다. 예약됨·만료·취소·crisis 는 null.
  * - /me/latest 는 상태와 상관없이 가장 최근 요청 1건 (끝난 요청의 결과 표시용)
- * - 환자 응답에는 위험도 정보가 없다. status=crisis 는 화면에 따로 보여 주지 않는다 (명세 미정, 판단-07).
+ * - 환자 응답에는 위험도 정보가 없다. 새 요청은 crisis가 되지 않고 crisisGuide로 안내한다 (12-09 결정).
  */
 import { apiRequest } from '@/apis/client';
 
@@ -22,6 +22,8 @@ export interface CareRequest {
   expiresAt: string | null;
   /** connected·booked 일 때만 */
   hospital: { hospitalId: number; name: string; phone: string | null; address: string | null } | null;
+  /** true면 대기 화면에 상담전화 안내를 띄운다 (12-09 결정 D5) */
+  crisisGuide: boolean;
 }
 
 export type AppointmentStatus = 'booked' | 'completed' | 'cancelled' | 'no_show' | 'waiting' | 'in_progress';
