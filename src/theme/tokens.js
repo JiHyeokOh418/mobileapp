@@ -159,10 +159,10 @@ const colors = {
   'book-letter-peach': '#FFC48C',
   'book-letter-sky': '#BFE6FF',
   'book-letter-lilac': '#E2D4FF',
-  /** 기록 탭 노트 책장: 머리 영역 크림색 / 선반 판 / 제목 글자(갈색 계열) / 노트 이름표 */
-  'record-header': '#FBF7F0',
-  'record-shelf': '#E6D6C2',
-  'record-ink': '#6B4A3A',
+  /** 기록 탭 노트 책장: 머리 영역 미색 / 책이 서는 바닥 선 / 제목 글자(짙은 녹회색) / 노트 이름표 */
+  'record-header': '#F4F3EC',
+  'record-shelf': '#E4E1D6',
+  'record-ink': '#2F3A2C',
   'record-ink-sub': '#9A7F6A',
   'book-label': '#FFFDF7',
   /** 기록 탭 노트 4색 (표지 / 책등·영문 제목) */
@@ -174,6 +174,14 @@ const colors = {
   'book-diary-spine': '#7E9648',
   'book-calendar': '#F4AE96',
   'book-calendar-spine': '#C9583A',
+  /** 기록 탭 머리 책등 글자·아이콘 (표지색보다 진하게) */
+  'book-mood-ink': '#8A5A12',
+  'book-sleep-ink': '#2E5AA8',
+  'book-diary-ink': '#4F6427',
+  'book-calendar-ink': '#9E3F25',
+  /** 기록 탭 머리 책 사이 얇은 띠 책 */
+  'record-band-pink': '#F3B7DE',
+  'record-band-lime': '#E3F0A6',
   /** 일요일 글자 */
   sunday: '#D04A3B',
   /** 쉬는 날 카드 달 아이콘 */
