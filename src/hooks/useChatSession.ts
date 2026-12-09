@@ -69,10 +69,19 @@ async function loadChat(): Promise<{ session: ChatSession; history: ChatMessage[
   return { session, history };
 }
 
+/** 첫 인사 요청이 네트워크 오류로 실패했을 때만 보이는 예비 인사 (서버에 저장되지 않음) */
+const fallbackGreeting = (createdAt: string): ChatItem => ({
+  key: 'greeting-fallback',
+  role: 'assistant',
+  content: CHAT_GREETING,
+  createdAt,
+});
+
 /**
  * AI 상담 대화 상태.
  * - 화면 아래 "현재 대화" = 직전 내 메시지 + 그에 대한 AI 답변, 그 이전은 위쪽 로그
- * - 첫 인사는 서버에 저장되지 않는 고정 메시지로 맨 앞에 붙인다
+ * - 첫 인사는 서버가 만든다: 진행 중인데 대화가 비어 있으면 POST /opening 을 부르고,
+ *   인사가 올 때까지 "말 고르는 중…"을 보이며 입력을 막는다 (isOpening).
  */
 export function useChatSession() {
   const [session, setSession] = useState<ChatSession | null>(null);
@@ -80,8 +89,29 @@ export function useChatSession() {
   const [pending, setPending] = useState<PendingMessage | null>(null);
   const [loadState, setLoadState] = useState<ChatLoadState>('loading');
   const [isEnded, setIsEnded] = useState(false);
+  /** 첫 인사를 기다리는 중 (입력을 막는다) */
+  const [isOpening, setIsOpening] = useState(false);
   /** loadState 가 unavailable 일 때 그 이유 */
   const [unavailableAccess, setUnavailableAccess] = useState<CounselAccess | null>(null);
+
+  /** 대화가 비어 있으면 첫 인사를 받아 온다. 서버가 여러 번 불러도 같은 인사를 돌려주므로 중복 호출해도 안전하다. */
+  const requestOpening = useCallback((loaded: ChatSession) => {
+    setIsOpening(true);
+    chatApi
+      .openSession(loaded.id)
+      .then(
+        (greeting) => {
+          // null: 이미 사용자가 먼저 말한 세션. 입력을 막고 있으므로 보통은 생기지 않는다.
+          if (greeting) setMessages((prev) => (prev.length === 0 ? [toItem(greeting)] : prev));
+        },
+        (error: unknown) => {
+          console.warn('[useChatSession] opening failed', error);
+          const createdAt = loaded.startedAt ?? new Date().toISOString();
+          setMessages((prev) => (prev.length === 0 ? [fallbackGreeting(createdAt)] : prev));
+        },
+      )
+      .finally(() => setIsOpening(false));
+  }, []);
 
   const load = useCallback(() => {
     loadChat().then(
@@ -91,6 +121,7 @@ export function useChatSession() {
         setIsEnded(loaded.status !== 'active');
         setUnavailableAccess(null);
         setLoadState('ready');
+        if (loaded.status === 'active' && history.length === 0) requestOpening(loaded);
       },
       (error: unknown) => {
         if (error instanceof CounselUnavailableError) {
@@ -102,7 +133,7 @@ export function useChatSession() {
         setLoadState('error');
       },
     );
-  }, []);
+  }, [requestOpening]);
 
   useEffect(() => {
     load();
@@ -141,10 +172,10 @@ export function useChatSession() {
   const send = useCallback(
     (text: string) => {
       const content = text.trim();
-      if (!content || pending?.status === 'sending' || isEnded) return;
+      if (!content || pending?.status === 'sending' || isEnded || isOpening) return;
       deliver({ clientMessageId: createClientMessageId(), content, createdAt: new Date().toISOString(), status: 'sending' });
     },
-    [deliver, isEnded, pending],
+    [deliver, isEnded, isOpening, pending],
   );
 
   /** 실패한 메시지를 같은 clientMessageId 로 다시 보낸다 (서버가 중복 저장하지 않음) */
@@ -160,17 +191,8 @@ export function useChatSession() {
   }, [isEnded, session]);
 
   // ---- 화면 배치용으로 나누기 ----
-  const items: ChatItem[] = session
-    ? [
-        {
-          key: 'greeting',
-          role: 'assistant',
-          content: CHAT_GREETING,
-          createdAt: session.startedAt ?? new Date().toISOString(),
-        },
-        ...messages,
-      ]
-    : [];
+  // 첫 인사도 서버 메시지(seq 1)로 들어 있다. (요청 실패 시에만 예비 인사가 끼어 있다)
+  const items: ChatItem[] = session ? messages : [];
 
   let lastUserIndex = -1;
   for (let i = items.length - 1; i >= 0; i -= 1) {
@@ -212,6 +234,7 @@ export function useChatSession() {
     loadState,
     unavailableAccess,
     isEnded,
+    isOpening,
     pending,
     logItems,
     currentUser,

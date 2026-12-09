@@ -60,6 +60,12 @@ export interface SendMessageResponse {
 export interface ChatApi {
   getMainSession: () => Promise<MainSession | null>;
   startSession: (sessionId: number) => Promise<ChatSession>;
+  /**
+   * 첫 인사 (AI가 먼저 말을 건다). 대화가 비어 있을 때 부른다.
+   * - 여러 번 불러도 같은 인사를 돌려준다. 사용자가 먼저 말한 세션이면 null
+   * - 서버가 LLM 실패 시 고정 인사로 대신하므로 502는 없다.
+   */
+  openSession: (sessionId: number) => Promise<ChatMessage | null>;
   endSession: (sessionId: number) => Promise<ChatSession>;
   getMessages: (sessionId: number, afterSeq?: number, limit?: number) => Promise<MessageList>;
   sendMessage: (sessionId: number, request: SendMessageRequest) => Promise<SendMessageResponse>;
@@ -68,6 +74,7 @@ export interface ChatApi {
 export const chatApi: ChatApi = {
   getMainSession: () => apiRequest<MainSession | null>('/chat/sessions/main'),
   startSession: (sessionId) => apiRequest<ChatSession>(`/chat/sessions/${sessionId}/start`, { method: 'POST' }),
+  openSession: (sessionId) => apiRequest<ChatMessage | null>(`/chat/sessions/${sessionId}/opening`, { method: 'POST' }),
   endSession: (sessionId) => apiRequest<ChatSession>(`/chat/sessions/${sessionId}/end`, { method: 'POST' }),
   getMessages: (sessionId, afterSeq, limit = 100) =>
     apiRequest<MessageList>(`/chat/sessions/${sessionId}/messages`, { query: { afterSeq, limit } }),

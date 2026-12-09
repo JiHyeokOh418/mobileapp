@@ -40,6 +40,8 @@ const colors = {
   'badge-point': '#FFB700',
   /** 활성 탭 알약, 아이콘 원 배경 */
   'soft-blue': '#EAF1FF',
+  /** AI 상담 카드 마음이 발밑 그림자 (연한 보라빛 파랑 타원). 마이룸의 mascot-shadow(갈색)와 다른 색 */
+  'counsel-mascot-shadow': '#C9D0EA',
 
   chip: 'rgba(255, 255, 255, 0.72)',
   placeholder: '#E9ECF2',
