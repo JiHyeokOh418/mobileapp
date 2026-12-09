@@ -68,6 +68,7 @@ export default function MyPage() {
         ) : (
           <ProfileCard
             nickname={summary.data.profile.nickname}
+            profileImage={summary.data.profile.profileImage}
             dateLabel={formatDate(summary.data.profile.today)}
             stageLabel={stage}
             daysTogether={hideStats ? null : summary.data.profile.daysTogether}

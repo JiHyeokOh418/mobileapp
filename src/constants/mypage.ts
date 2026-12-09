@@ -14,6 +14,25 @@ export const MYPAGE_IMAGES = {
   faceAvatarCircle: require('@/assets/images/mypage/face-avatar-circle.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
+/**
+ * 프로필 그림 목록 (마이페이지 프로필 그림 고르기). 서버(users.profile_image)에는 key 만 저장한다.
+ * 그림을 늘릴 때는 여기에만 추가한다. key 는 영문 소문자·숫자·- 만 (서버 검증과 같음).
+ */
+export const PROFILE_IMAGES = [
+  { key: 'mascot-default', label: '기본 마음이', source: MYPAGE_IMAGES.mascotDefault },
+  { key: 'mascot-flower', label: '꽃 든 마음이', source: MYPAGE_IMAGES.mascotFlower },
+  { key: 'mascot-rest', label: '쉬는 마음이', source: MYPAGE_IMAGES.mascotRest },
+  { key: 'mascot-cloudy', label: '흐린 날 마음이', source: MYPAGE_IMAGES.mascotCloudy },
+  { key: 'mascot-blanket', label: '담요 덮은 마음이', source: MYPAGE_IMAGES.mascotBlanket },
+] as const satisfies readonly { key: string; label: string; source: ImageSourcePropType }[];
+
+export type ProfileImage = (typeof PROFILE_IMAGES)[number];
+
+/** 서버 key 에 맞는 프로필 그림. 고르기 전(null)이거나 목록에서 빠진 key 면 기본 마음이 */
+export function getProfileImage(key: string | null): ProfileImage {
+  return PROFILE_IMAGES.find((image) => image.key === key) ?? PROFILE_IMAGES[0];
+}
+
 export type Gender = 'female' | 'male';
 
 export const NICKNAME_MAX = 10;
