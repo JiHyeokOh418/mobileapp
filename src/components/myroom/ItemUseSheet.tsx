@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { BagItem } from '@/apis/bag.api';
 import { PLAY_DAILY_LIMIT, type InteractionResponse } from '@/apis/interaction.api';
-import { getStageLabel, isLevelUp } from '@/components/character/characterAssets';
 import {
   DEFAULT_CHARACTER_NAME,
   STAT_LABELS,
@@ -31,8 +30,6 @@ interface ItemUseSheetProps {
   step: ItemUseStep;
   /** 결과 (complete 단계) */
   result: InteractionResponse | null;
-  /** 요청 전 캐릭터 레벨 (성장 안내용) */
-  levelBefore: number | null;
   /** 지금 캐릭터 상태 (이름·배고픔·더러움 표시, 불러오는 중이면 null) */
   character: CharacterProfile | null;
   isUsing: boolean;
@@ -143,7 +140,7 @@ function SheetButton({
   );
 }
 
-type ConfirmContentProps = Omit<SheetBodyProps, 'step' | 'target' | 'result' | 'levelBefore'> & { item: BagItem };
+type ConfirmContentProps = Omit<SheetBodyProps, 'step' | 'target' | 'result'> & { item: BagItem };
 
 function ConfirmContent({
   item,
@@ -229,7 +226,7 @@ function ConfirmContent({
 
 type CompleteContentProps = Omit<SheetBodyProps, 'step' | 'result'> & { result: InteractionResponse };
 
-function CompleteContent({ target, result, levelBefore, character, onClose }: CompleteContentProps) {
+function CompleteContent({ target, result, character, onClose }: CompleteContentProps) {
   const name = `${character?.name ?? DEFAULT_CHARACTER_NAME}`;
   const nameWithParticle = `${name}${subjectParticle(name)}`;
   const kind = target.kind === 'play' ? 'play' : target.item.category === 'snack' ? 'snack' : 'care';
@@ -240,14 +237,8 @@ function CompleteContent({ target, result, levelBefore, character, onClose }: Co
         ? `${nameWithParticle} 맛있게 먹었어요`
         : `${nameWithParticle} 깨끗해졌어요`;
 
+  // 단계 상승은 성장 연출(LevelUpOverlay)이 먼저 보여 주므로 여기서는 도감·계정 레벨만 안내한다
   const notices: string[] = [];
-  if (levelBefore !== null && isLevelUp(levelBefore, result.characterLevel)) {
-    notices.push(
-      result.characterLevel < levelBefore
-        ? '꽃이 지고 다시 새싹이 돋았어요!'
-        : `${getStageLabel(result.characterLevel)} 단계로 자랐어요!`,
-    );
-  }
   const flowerName = result.currentFlower?.name;
   if (result.newFlowerRegistered && flowerName) {
     notices.push(`${flowerName}${subjectParticle(flowerName)} 도감에 등록됐어요`);

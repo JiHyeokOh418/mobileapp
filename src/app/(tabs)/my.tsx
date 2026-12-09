@@ -5,6 +5,7 @@ import { Alert, View } from 'react-native';
 
 import type { BagItem } from '@/apis/bag.api';
 import type { InteractionResponse } from '@/apis/interaction.api';
+import { getLevelUpEffect, type LevelUpEffect } from '@/components/character/characterAnim';
 import { DEFAULT_CHARACTER_LAYERS, DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
 import { BASIC_ITEM_IDS, getFurnitureKey, isBasicItem } from '@/components/item/itemAssets';
 import FullBleedContainer from '@/components/layout/FullBleedContainer';
@@ -12,6 +13,7 @@ import CareActionRow from '@/components/myroom/CareActionRow';
 import CareSheet from '@/components/myroom/CareSheet';
 import InventoryPanel from '@/components/myroom/InventoryPanel';
 import ItemUseSheet, { type InteractionTarget, type ItemUseStep } from '@/components/myroom/ItemUseSheet';
+import LevelUpOverlay from '@/components/myroom/LevelUpOverlay';
 import RoomStage, { type RoomSelection } from '@/components/myroom/RoomStage';
 import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
 import { useBagQuery } from '@/hooks/useBag';
@@ -74,6 +76,10 @@ export default function My() {
   const removeFurniture = useRemoveFurnitureMutation();
   const isRequesting = itemUse.isPending || play.isPending;
   const [sheet, setSheet] = useState<SheetState | null>(null);
+  // 성장 연출. 있으면 결과 시트보다 먼저 보여 주고, 닫으면 결과 시트가 이어서 열린다
+  const [levelUp, setLevelUp] = useState<LevelUpEffect | null>(null);
+  // 연출이 끝나는 타이머가 다시 그려질 때마다 초기화되지 않게 함수를 고정한다
+  const closeLevelUp = useCallback(() => setLevelUp(null), []);
   // 방에서 터치로 고른 가구·마음이 (그 아래에 옮기기·배치 해제 버튼)
   const [selection, setSelection] = useState<RoomSelection | null>(null);
   // 상점 구매 완료 → "마이룸에서 주기/꾸미기" 로 오면 bag=open
@@ -108,13 +114,25 @@ export default function My() {
     else router.replace('/home');
   };
 
+  /** 요청 성공 → 결과 시트를 연다. 단계가 올랐으면 성장 연출을 먼저 띄운다 (before = 요청 전 레벨·꽃) */
+  const showResult = (
+    target: InteractionTarget,
+    result: InteractionResponse,
+    levelBefore: number | null,
+    flowerBefore: number | null,
+  ) => {
+    setLevelUp(levelBefore === null ? null : getLevelUpEffect(levelBefore, result.characterLevel, flowerBefore));
+    setSheet({ target, step: 'complete', result, levelBefore });
+  };
+
   /** 아이템 사용 요청. 성공하면 결과 단계로 시트를 연다 (가방·캐릭터 갱신은 훅에서) */
   const requestItemUse = (item: BagItem, onError?: (message: string) => void) => {
     const levelBefore = character?.level ?? null;
+    const flowerBefore = character?.flowerId ?? null;
     itemUse.mutate(
       { itemId: item.itemId },
       {
-        onSuccess: (result) => setSheet({ target: { kind: 'item', item }, step: 'complete', result, levelBefore }),
+        onSuccess: (result) => showResult({ kind: 'item', item }, result, levelBefore, flowerBefore),
         onError: (error) => onError?.(getInteractionErrorMessage(error, ITEM_USE_ERROR_FALLBACK)),
       },
     );
@@ -123,8 +141,9 @@ export default function My() {
   /** 놀아주기 요청. 하루 횟수 초과는 서버가 400 으로 막고, 그 문구를 그대로 보여 준다 */
   const requestPlay = (label: string) => {
     const levelBefore = character?.level ?? null;
+    const flowerBefore = character?.flowerId ?? null;
     play.mutate(undefined, {
-      onSuccess: (result) => setSheet({ target: { kind: 'play' }, step: 'complete', result, levelBefore }),
+      onSuccess: (result) => showResult({ kind: 'play' }, result, levelBefore, flowerBefore),
       onError: (error) => Alert.alert(label, getInteractionErrorMessage(error, PLAY_ERROR_FALLBACK)),
     });
   };
@@ -245,11 +264,13 @@ export default function My() {
         </View>
       </CareSheet>
 
+      <LevelUpOverlay effect={levelUp} onClose={closeLevelUp} />
+
       <ItemUseSheet
-        target={sheet?.target ?? null}
+        // 성장 연출 중에는 숨겨 두었다가 연출을 닫으면 연다
+        target={levelUp ? null : (sheet?.target ?? null)}
         step={sheet?.step ?? 'confirm'}
         result={sheet?.result ?? null}
-        levelBefore={sheet?.levelBefore ?? null}
         character={character}
         isUsing={isRequesting}
         errorMessage={
