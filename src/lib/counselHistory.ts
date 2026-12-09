@@ -9,6 +9,8 @@ export interface CounselItem {
   minutes: number;
   /** 끝까지 마치지 못한 상담 (endReason 이 completed 가 아님) */
   stoppedEarly: boolean;
+  /** 서버 session_type (morning·lunch·evening·night·assessment·intake·counseling) */
+  sessionType: string;
 }
 
 /** 시작했고 끝난 상담만 (예약·놓침·취소·진행 중은 뺌), 최근 순 */
@@ -24,6 +26,7 @@ export function toCounselItems(sessions: PastSession[]): CounselItem[] {
         endedAt: s.endedAt ?? null,
         minutes: Math.max(1, Math.round((end - start) / 60000)),
         stoppedEarly: s.endReason !== 'completed',
+        sessionType: s.sessionType,
       };
     })
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));

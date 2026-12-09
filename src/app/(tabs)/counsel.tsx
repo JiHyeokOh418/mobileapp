@@ -95,7 +95,9 @@ export default function Counsel() {
         items={items.slice(0, RECENT_COUNT).map((item) => ({
           id: item.id,
           dateLabel: formatDate(item.startedAt),
-          preview: `${formatMeridiemTime(item.startedAt)} · ${item.minutes}분 대화${item.stoppedEarly ? ' · 중간 종료' : ''}`,
+          preview: `${formatMeridiemTime(item.startedAt)} · ${item.minutes}분 대화`,
+          sessionType: item.sessionType,
+          stoppedEarly: item.stoppedEarly,
         }))}
         onPressItem={(id) => router.push({ pathname: '/counsel/history/[id]', params: { id } })}
         onPressViewAll={() => router.push('/counsel/history')}
