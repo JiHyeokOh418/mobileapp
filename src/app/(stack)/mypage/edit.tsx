@@ -6,7 +6,7 @@ import type { MyProfile } from '@/apis/mypage.api';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import CenterTitleBar from '@/components/layout/CenterTitleBar';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import { MYPAGE_IMAGES, NICKNAME_MAX, type Gender } from '@/constants/mypage';
+import { getProfileImage, NICKNAME_MAX, type Gender } from '@/constants/mypage';
 import { useProfile, useUpdateProfile } from '@/hooks/useMypage';
 import { goBack } from '@/lib/navigation';
 import { parseBirth } from '@/lib/time';
@@ -76,7 +76,7 @@ function EditProfile({ profile }: { profile: MyProfile }) {
       <View className="mt-7 items-center">
         <View className="h-[88px] w-[88px] items-center justify-center rounded-full border border-primary bg-selected">
           <Image
-            source={MYPAGE_IMAGES.mascotDefault}
+            source={getProfileImage(profile.profileImage).source}
             resizeMode="contain"
             style={{ width: 48, height: 50 }}
             accessibilityLabel="프로필 캐릭터"
