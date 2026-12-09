@@ -31,7 +31,7 @@ export default function CounselChat() {
   const scrolledCountRef = useRef(0);
   const chat = useChatSession();
   const character = useCharacter().data ?? DEFAULT_CHARACTER_LAYERS;
-  const { session, loadState, unavailableAccess, isEnded, pending, logItems, currentUser, currentAssistant } = chat;
+  const { session, loadState, unavailableAccess, isEnded, isOpening, pending, logItems, currentUser, currentAssistant } = chat;
 
   // 나가기를 확정했으면 더 이상 막지 않는다
   const [isLeaving, setIsLeaving] = useState(false);
@@ -99,7 +99,8 @@ export default function CounselChat() {
         />
       );
     }
-    if (isSending) {
+    // 답변 대기 또는 첫 인사 대기
+    if (isSending || isOpening) {
       return (
         <ChatBubble role="assistant" variant="current">
           <ChatThinkingText />
@@ -190,7 +191,7 @@ export default function CounselChat() {
           <View className="mt-5">
             <ChatInput
               onSend={chat.send}
-              disabled={loadState !== 'ready' || isEnded}
+              disabled={loadState !== 'ready' || isEnded || isOpening}
               isSending={isSending}
               isEnded={isEnded}
             />
