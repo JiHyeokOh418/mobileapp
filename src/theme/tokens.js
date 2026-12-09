@@ -42,6 +42,9 @@ const colors = {
   'soft-blue': '#EAF1FF',
   /** AI 상담 카드 마음이 발밑 그림자 (연한 보라빛 파랑 타원). 마이룸의 mascot-shadow(갈색)와 다른 색 */
   'counsel-mascot-shadow': '#C9D0EA',
+  /** 홈 "이번 주 함께한 날" 꽃 도장: 함께한 날(노랑) / 아직 안 온 날(연회색) */
+  'week-stamp': '#FFD54F',
+  'week-stamp-off': '#EEF0F3',
 
   chip: 'rgba(255, 255, 255, 0.72)',
   placeholder: '#E9ECF2',
