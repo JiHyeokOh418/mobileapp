@@ -1,4 +1,5 @@
 import { Platform } from "react-native"
+import { apiRequest, ApiError as AppApiError } from "@/apis/client"
 import { ApiResponseDTO } from "@/types/common.type"
 
 // 서버 주소: .env의 EXPO_PUBLIC_BACKEND_URL (env_memo.txt 참고)
@@ -32,7 +33,26 @@ const refreshAccessToken = () => {
     return refreshing
 }
 
+// 앱(iOS·Android)은 쿠키를 쓸 수 없어서 로그인 토큰을 Authorization 헤더로 보낸다.
+// 헤더 붙이기, 만료 시 재발급, 로그인 만료·동의 처리는 apis/client.ts의 apiRequest가 한다 (다른 기능과 같은 방식)
+const apiFetchWithToken = async <T>(path: string, init?: RequestInit): Promise<T> => {
+    const method = (init?.method ?? "GET") as "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
+    const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined
+    try {
+        return await apiRequest<T>(path, { method, body })
+    } catch (e) {
+        if (e instanceof AppApiError) {
+            throw new ApiError(e.status, e.status === 422 ? "입력한 값을 확인해주세요." : e.detail)
+        }
+        // 서버가 꺼져 있거나 주소가 틀리면 fetch가 TypeError를 던진다
+        throw new ApiError(0, "서버에 연결할 수 없습니다.")
+    }
+}
+
 export const apiFetch = async <T>(path: string, init?: RequestInit): Promise<T> => {
+    if (Platform.OS !== "web") return apiFetchWithToken<T>(path, init)
+
+    // 웹은 쿠키(access_token, refresh_token)로 로그인한다
     let response: Response
     try {
         response = await send(path, init)
