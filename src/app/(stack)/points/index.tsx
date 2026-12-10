@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, SectionList, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PointHistory, PointHistoryTab } from '@/apis/points.api';
-import { ChipGroup } from '@/components/common/Chip';
-import { IconTile } from '@/components/common/ListRow';
+import Emoji from '@/components/common/Emoji';
 import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
 import TitleBar from '@/components/layout/TitleBar';
 import { usePointHistories, usePointSummary } from '@/hooks/usePoints';
@@ -21,6 +20,7 @@ const TABS = [
 
 const TYPE_LABEL: Record<PointHistory['historyType'], string> = { earn: '포인트 적립', spend: '포인트 사용', cancel: '사용 취소' };
 
+/** 내역 한 줄: 따로 떨어진 흰 카드 + 연노랑 타일 (적립·취소는 P 동전, 사용은 쇼핑백) */
 function HistoryRow({ item }: { item: PointHistory }) {
   const minus = item.historyType === 'spend';
   const amount = `${minus ? '-' : '+'}${item.amount.toLocaleString()}P`;
@@ -29,9 +29,11 @@ function HistoryRow({ item }: { item: PointHistory }) {
     <View
       accessible
       accessibilityLabel={`${title}, ${amount}, 남은 포인트 ${item.balanceAfter}`}
-      className="min-h-[64px] flex-row items-center gap-3 border-x border-line bg-surface px-4 py-3"
+      className="min-h-[56px] flex-row items-center gap-3 rounded-item border-[1.5px] border-line bg-surface px-3.5 py-2.5"
     >
-      <IconTile icon={minus ? 'bag-handle-outline' : 'sparkles-outline'} />
+      <View className="h-10 w-10 items-center justify-center rounded-button bg-chat-cream">
+        <Emoji name={minus ? 'shopping_bags' : 'point_coin'} size={28} />
+      </View>
       <View className="flex-1">
         <Text className="font-noto-medium text-15 text-ink" numberOfLines={1}>
           {title}
@@ -40,7 +42,29 @@ function HistoryRow({ item }: { item: PointHistory }) {
           {formatMeridiemTime(item.createdAt)} · 남은 {item.balanceAfter.toLocaleString()}P
         </Text>
       </View>
-      <Text className={cn('font-noto-bold text-15', minus ? 'text-ink-sub' : 'text-accent-blue')}>{amount}</Text>
+      <Text className={cn('font-noto-bold text-13', minus ? 'text-warn-text' : 'text-accent-green')}>{amount}</Text>
+    </View>
+  );
+}
+
+/** 3칸 세그먼트 (흰 바탕 안 파랑 알약). ChipGroup 에 이 모양이 없어 이 화면에서만 쓴다 */
+function Segment({ value, onChange }: { value: PointHistoryTab; onChange: (v: PointHistoryTab) => void }) {
+  return (
+    <View className="h-11 flex-row rounded-[22px] border border-line bg-surface p-[3px]" accessibilityRole="tablist">
+      {TABS.map((t) => {
+        const on = t.value === value;
+        return (
+          <Pressable
+            key={t.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(t.value)}
+            className={cn('flex-1 items-center justify-center rounded-[19px]', on && 'bg-primary')}
+          >
+            <Text className={cn('font-noto-bold text-13', on ? 'text-on-primary' : 'text-ink-sub')}>{t.label}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -56,22 +80,34 @@ export default function PointHistoryScreen() {
   const header = (
     <>
       <TitleBar title="포인트 내역" onPressBack={() => goBack()} />
-      <View className="mt-4 rounded-card-lg border border-line bg-surface px-4 py-4">
-        <Text className="font-noto text-12 text-ink-sub">지금 가진 포인트</Text>
-        <Text className="mt-1 font-noto-bold text-22 text-ink">
-          {summary ? `${summary.pointBalance.toLocaleString()}P` : '-'}
-        </Text>
-        <View className="mt-3 flex-row gap-4 border-t border-divider pt-3">
-          <Text className="font-noto text-13 text-ink-sub">
-            오늘 <Text className="font-noto-bold text-primary">+{summary?.earnedToday ?? 0}P</Text>
-          </Text>
-          <Text className="font-noto text-13 text-ink-sub">
-            이번 달 <Text className="font-noto-bold text-primary">+{summary?.earnedThisMonth ?? 0}P</Text>
+      <View className="mt-3 flex-row items-center gap-3 rounded-card-lg border border-chat-cream bg-chat-cream p-5">
+        <View className="flex-1 gap-2">
+          <View className="h-[26px] flex-row items-center gap-1 self-start rounded-full bg-badge-point pl-1.5 pr-2.5">
+            <Emoji name="point_coin" size={16} />
+            <Text className="font-noto-bold text-12 text-ink">포인트</Text>
+          </View>
+          <Text className="font-noto text-12 text-ink-sub">지금 가진 포인트</Text>
+          <Text className="font-noto-bold text-[32px] leading-[38px] text-accent-blue">
+            {summary ? summary.pointBalance.toLocaleString() : '-'}
+            <Text className="text-18">P</Text>
           </Text>
         </View>
+        <Emoji name="money_bag" size={80} />
       </View>
-      <View className="mb-1 mt-5">
-        <ChipGroup options={TABS} value={tab} onChange={setTab} />
+      {/* 가정: 시안의 모은/쓴 포인트 합계는 API 에 없어 오늘·이번 달 모은 포인트로 보여 준다 */}
+      <View className="mt-4 h-[72px] flex-row items-center rounded-card border border-line bg-surface">
+        <View className="flex-1 items-center gap-0.5">
+          <Text className="font-noto-bold text-18 text-accent-green">+{(summary?.earnedToday ?? 0).toLocaleString()}P</Text>
+          <Text className="font-noto text-12 text-ink-sub">오늘 모은 포인트</Text>
+        </View>
+        <View className="h-10 w-px bg-divider" />
+        <View className="flex-1 items-center gap-0.5">
+          <Text className="font-noto-bold text-18 text-accent-green">+{(summary?.earnedThisMonth ?? 0).toLocaleString()}P</Text>
+          <Text className="font-noto text-12 text-ink-sub">이번 달 모은 포인트</Text>
+        </View>
+      </View>
+      <View className="mb-1 mt-4">
+        <Segment value={tab} onChange={setTab} />
       </View>
     </>
   );
@@ -86,26 +122,11 @@ export default function PointHistoryScreen() {
       <SectionList
         sections={groupByDay(items, (item) => item.createdAt).map((g) => ({ key: g.key, title: formatDate(g.key), data: g.items }))}
         keyExtractor={(item) => String(item.historyId)}
-        // 날짜 묶음 하나가 카드 하나: 첫 줄은 위 모서리, 마지막 줄은 아래 모서리를 둥글게
-        renderItem={({ item, index, section }) => (
-          <View
-            className={cn(
-              'overflow-hidden',
-              index === 0 && 'rounded-t-card border-t border-line',
-              index === section.data.length - 1 && 'rounded-b-card border-b border-line',
-            )}
-          >
-            <HistoryRow item={item} />
-          </View>
-        )}
+        renderItem={({ item }) => <HistoryRow item={item} />}
         renderSectionHeader={({ section }) => (
           <Text className="mb-2 mt-5 font-noto text-12 text-ink-muted">{section.title}</Text>
         )}
-        ItemSeparatorComponent={() => (
-          <View className="border-x border-line bg-surface">
-            <View className="mx-4 h-px bg-line" />
-          </View>
-        )}
+        ItemSeparatorComponent={() => <View className="h-2" />}
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
@@ -116,8 +137,8 @@ export default function PointHistoryScreen() {
           if (histories.hasNextPage && !histories.isFetchingNextPage) void histories.fetchNextPage();
         }}
         onEndReachedThreshold={0.4}
-        contentContainerClassName="px-4"
-        contentContainerStyle={{ paddingTop: insets.top + layout.screenPaddingTop, paddingBottom: insets.bottom + 16 }}
+        // 웹에서 SectionList contentContainerClassName 이 적용되지 않아 좌우 여백도 style 로 준다
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + layout.screenPaddingTop, paddingBottom: insets.bottom + 16 }}
         showsVerticalScrollIndicator={false}
       />
     </View>

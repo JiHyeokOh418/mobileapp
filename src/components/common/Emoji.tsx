@@ -58,6 +58,7 @@ const EMOJI = {
   page_facing_up: require('@/assets/images/emoji/page_facing_up.png'),
   pencil: require('@/assets/images/emoji/pencil.png'),
   pill: require('@/assets/images/emoji/pill.png'),
+  point_coin: require('@/assets/images/emoji/point_coin.png'),
   rainbow: require('@/assets/images/emoji/rainbow.png'),
   red_heart: require('@/assets/images/emoji/red_heart.png'),
   red_question_mark: require('@/assets/images/emoji/red_question_mark.png'),
