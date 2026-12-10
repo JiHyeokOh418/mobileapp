@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import type { ItemCategory, Season, ShopItem } from '@/apis/shop.api';
+import { PURCHASE_QUANTITY_MAX, PURCHASE_QUANTITY_MIN, type ItemCategory, type Season, type ShopItem } from '@/apis/shop.api';
 import { getItemImage, isBasicItem } from '@/components/item/itemAssets';
 
 /** 상점 탭 (간식 / 가구). 배경·케어 카테고리는 아직 상점 탭이 없다 */
@@ -42,6 +42,12 @@ export const getLockLabel = (level: number) => `Lv.${level}이 되면 열려요`
 export const getShopItemImage = (item: ShopItem): ImageSourcePropType | null => getItemImage(item.itemId);
 
 export const formatPoint = (point: number) => `${point.toLocaleString('ko-KR')}P`;
+
+/** 살 수 있는 최대 개수: 남는 포인트 안에서, 서버 한도(PURCHASE_QUANTITY_MAX)까지. 가게 상관없이 같은 규칙 */
+export function getMaxPurchaseQuantity(item: ShopItem, pointBalance: number): number {
+  const affordable = item.price > 0 ? Math.floor(pointBalance / item.price) : PURCHASE_QUANTITY_MAX;
+  return Math.max(PURCHASE_QUANTITY_MIN, Math.min(PURCHASE_QUANTITY_MAX, affordable));
+}
 
 /** 목적격 조사: 받침 있으면 '을', 없으면 '를' (붕어빵을 / 소파를). 한글이 아니면 '을(를)' */
 export function withObjectParticle(word: string): string {
