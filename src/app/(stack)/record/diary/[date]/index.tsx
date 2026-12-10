@@ -106,7 +106,7 @@ function DiaryForm({ date, diary }: { date: string; diary: Diary | null }) {
         </Text>
       </View>
 
-      <Text className="mt-6 font-noto text-12 text-ink-muted">선생님께 보여 줄지는 내 정보 › 공유 설정을 따라요</Text>
+      <Text className="mt-6 font-noto text-12 text-ink-muted">‘의료진 제공’에 동의하면 담당 선생님이 일기를 볼 수 있어요 (설정 › 약관·개인정보 동의 관리)</Text>
 
       <View className="min-h-8 flex-1" />
 
