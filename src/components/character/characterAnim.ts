@@ -83,7 +83,8 @@ const IDLE_SOURCES: Record<number, number[]> = {
 
 /**
  * 포인트를 받았을 때 한 번 뛰는 캐릭터 (assets/images/character/anim/point_jump).
- * - 352×534 애니메이션 WebP, 50ms × 44프레임 = 2.2초, 1회 재생
+ * - 352×534 애니메이션 WebP, 50ms × 41프레임 = 2.05초, 1회 재생
+ * - 원본(assets/webps/point_jump @2x, 44프레임)을 절반으로 줄이고, 착지 뒤 몸이 납작해져 바닥으로 꺼져 보이는 29~31 프레임은 뺐다
  * - idle 캔버스 위에 70px 를 더한 캔버스 (가로 위치·배율은 idle 과 같다)
  */
 const POINT_JUMP_SOURCES: Record<number, number> = {
@@ -94,7 +95,7 @@ const POINT_JUMP_SOURCES: Record<number, number> = {
 };
 
 /** point_jump 한 번 재생 시간 */
-export const POINT_JUMP_DURATION_MS = 2200;
+export const POINT_JUMP_DURATION_MS = 2050;
 
 /** 움직이는 그림이 있는 단계·꽃인지 (3·4단계는 벚꽃뿐) */
 function hasAnim(level: number, flowerId: number | null | undefined): boolean {
