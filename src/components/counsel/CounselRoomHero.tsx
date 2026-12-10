@@ -31,7 +31,8 @@ interface CounselRoomHeroProps {
   character: LivelyCharacterParams;
   onPress: () => void;
   onPressBack: () => void;
-  onPressNew: () => void;
+  /** 넘기면 타이틀 오른쪽에 "새 상담 시작"(+) 버튼 (지금 화면에서는 쓰지 않음) */
+  onPressNew?: () => void;
 }
 
 /**

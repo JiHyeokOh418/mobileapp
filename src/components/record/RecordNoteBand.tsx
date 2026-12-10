@@ -1,9 +1,16 @@
 import { Text, View } from 'react-native';
 
 import Emoji from '@/components/common/Emoji';
-import { BOOK_TONE } from '@/components/record/NotebookCard';
 import { recordBooks, type RecordBookId } from '@/constants/record';
 import { cn } from '@/lib/utils';
+
+/** 노트 색 (표지 / 책등 / 진한 글자). NativeWind 는 클래스 이름을 조합하면 못 읽어서 통째로 적는다 */
+const BOOK_TONE: Record<RecordBookId, { cover: string; spine: string; ink: string }> = {
+  mood: { cover: 'bg-book-mood', spine: 'bg-book-mood-spine', ink: 'text-book-mood-ink' },
+  sleep: { cover: 'bg-book-sleep', spine: 'bg-book-sleep-spine', ink: 'text-book-sleep-ink' },
+  diary: { cover: 'bg-book-diary', spine: 'bg-book-diary-spine', ink: 'text-book-diary-ink' },
+  calendar: { cover: 'bg-book-calendar', spine: 'bg-book-calendar-spine', ink: 'text-book-calendar-ink' },
+};
 
 interface RecordNoteBandProps {
   id: RecordBookId;

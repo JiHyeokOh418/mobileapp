@@ -12,7 +12,7 @@ import TitleBar from '@/components/layout/TitleBar';
 import EmotionTag from '@/components/mypage/EmotionTag';
 import MoodRecordSheet, { type MoodDraft } from '@/components/mypage/MoodRecordSheet';
 import Toggle from '@/components/mypage/Toggle';
-import WeatherMoodCard from '@/components/mypage/WeatherMoodCard';
+import EmotionSkyHero from '@/components/record/EmotionSkyHero';
 import { MYPAGE_IMAGES, scoreToWeather, weatherToScore } from '@/constants/mypage';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useMoodDay, useSaveMood } from '@/hooks/useRecord';
@@ -113,24 +113,15 @@ export default function EmotionDetail() {
   return (
     <View className="flex-1">
       <ScreenContainer>
-        <TitleBar title={title} onPressBack={close} />
-
-        <WeatherMoodCard
+        {/* 그날 날씨 하늘 장면 (홈과 같은 장면) + 날짜·말풍선·그날 표정의 마음이·날씨 이름 */}
+        <EmotionSkyHero
           weather={weather}
-          character={{ level: character.level, expressionId: weather.expressionId, flowerId: character.flowerId }}
-          className="mt-4"
-        >
-          <Text className="mt-2 font-noto-bold text-20 text-ink">{weather.label}</Text>
-          {record.moodTag && (
-            <View className="mt-2">
-              <EmotionTag label={record.moodTag} />
-            </View>
-          )}
-          <View className="mt-2 flex-row items-center gap-0.5">
-            <Ionicons name="checkmark" size={14} color={colors['ink-sub']} />
-            <Text className="font-noto text-12 text-ink-sub">{formatMeridiemTime(record.updatedAt ?? record.createdAt)}</Text>
-          </View>
-        </WeatherMoodCard>
+          character={character}
+          title={title}
+          onPressBack={close}
+          moodTag={record.moodTag ?? null}
+          timeText={formatMeridiemTime(record.updatedAt ?? record.createdAt)}
+        />
 
         {record.memo ? (
           <Card title="남긴 말">
@@ -151,7 +142,7 @@ export default function EmotionDetail() {
         )}
 
         {isGloomy && (
-          <View className="mt-4 h-[117px] flex-row items-center gap-[15px] rounded-card-lg border border-line-blue bg-soft-blue pl-[26px] pr-4">
+          <View className="mt-4 h-[117px] flex-row items-center gap-[15px] rounded-card-lg border border-line-soft-blue bg-soft-blue pl-[26px] pr-4">
             <Image source={MYPAGE_IMAGES.mascotBlanket} style={{ width: 43, height: 50 }} accessibilityIgnoresInvertColors />
             <View className="flex-1 gap-1">
               <Text className="font-noto-medium text-15 text-ink">흐린 날엔 쉬어 가도 괜찮아요</Text>

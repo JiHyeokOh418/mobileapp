@@ -94,7 +94,7 @@ export default function RoomTopOverlay({
   return (
     <View
       pointerEvents="box-none"
-      className="absolute inset-x-0 top-0 px-3"
+      className="absolute inset-x-0 top-0 px-4"
       // 상태바 인셋은 기기마다 달라 className 으로 줄 수 없음 (ScreenContainer 와 같은 계산)
       style={{ paddingTop: insets.top + layout.screenPaddingTop }}
     >
@@ -141,7 +141,7 @@ export default function RoomTopOverlay({
             </View>
           )}
         </View>
-        <View pointerEvents="box-none" className="-mr-3 items-end gap-3">
+        <View pointerEvents="box-none" className="-mr-4 items-end gap-3">
           <RoomMenuButton label="상점" icon="shop" onPress={onPressShop} />
           <RoomMenuButton label="도감" icon="book" onPress={onPressBook} />
         </View>
