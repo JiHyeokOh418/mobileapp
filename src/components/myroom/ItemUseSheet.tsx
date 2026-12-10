@@ -116,7 +116,8 @@ function InfoBox({ children }: { children: ReactNode }) {
   );
 }
 
-function SheetButton({
+/** 마이룸 나무판 창의 초록(primary)·크림(secondary) 버튼. 해금 알림 카드도 같이 쓴다 */
+export function SheetButton({
   label,
   onPress,
   variant,
