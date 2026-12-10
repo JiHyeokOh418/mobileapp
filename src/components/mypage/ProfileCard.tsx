@@ -1,11 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Alert, Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 
 import Emoji from '@/components/common/Emoji';
 import ProfileImageSheet from '@/components/mypage/ProfileImageSheet';
 import { getProfileImage } from '@/constants/mypage';
-import { useUpdateProfile } from '@/hooks/useMypage';
 import { colors } from '@/theme';
 
 /** 01·02 상단 프로필 카드 (높이 97): 프로필 그림 + 날짜 + 인사 + 단계 칩 + 함께한 날. 그림을 누르면 프로필 그림 고르기 */
@@ -29,18 +28,7 @@ export default function ProfileCard({
   daysTogether,
 }: ProfileCardProps) {
   const image = getProfileImage(profileImage);
-  const updateProfile = useUpdateProfile();
   const [sheetOpen, setSheetOpen] = useState(false);
-
-  const saveProfileImage = (key: string) => {
-    updateProfile.mutate(
-      { profileImage: key },
-      {
-        onSuccess: () => setSheetOpen(false),
-        onError: () => Alert.alert('저장하지 못했어요', '잠시 후 다시 시도해 주세요.'),
-      },
-    );
-  };
 
   return (
     <View className="h-[97px] flex-row items-center gap-[22px] rounded-card-lg border border-line bg-surface px-4">
@@ -82,13 +70,7 @@ export default function ProfileCard({
         </View>
       </View>
 
-      <ProfileImageSheet
-        visible={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        value={profileImage}
-        onSave={saveProfileImage}
-        saving={updateProfile.isPending}
-      />
+      <ProfileImageSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} value={profileImage} />
     </View>
   );
 }
