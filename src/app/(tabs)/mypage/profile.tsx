@@ -156,13 +156,6 @@ export default function Profile() {
           disabled={!settings.isSuccess}
           onChange={(shareReport) => updateSettings.mutate({ shareReport })}
         />
-        <ShareRow
-          title="일기 내용 공유하기"
-          desc="끄면 요약만 전달돼요"
-          value={(settings.data ?? user.setting).shareDiary}
-          disabled={!settings.isSuccess}
-          onChange={(shareDiary) => updateSettings.mutate({ shareDiary })}
-        />
       </View>
 
       <View className="mb-4 mt-[30px] flex-row justify-center gap-12">

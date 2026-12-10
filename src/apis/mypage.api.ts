@@ -9,10 +9,6 @@ export interface MySettings {
   hideStats: boolean;
   /** 마음 리포트를 담당 선생님께 공유 */
   shareReport: boolean;
-  /** 일기 본문도 공유 */
-  shareDiary: boolean;
-  /** 일기 AI 분석 동의 */
-  diaryAiConsent: boolean;
 }
 
 export interface LinkedDoctor {

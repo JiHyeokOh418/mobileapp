@@ -22,10 +22,8 @@ const SECTIONS: { title: string; rows: { key: ToggleKey; label: string; caption?
     title: '공유',
     rows: [
       { key: 'shareReport', label: '마음 리포트를 담당 선생님께 공유', caption: '감정·수면 기록 요약을 선생님이 함께 볼 수 있어요' },
-      { key: 'shareDiary', label: '일기 내용도 공유하기', caption: '끄면 일기 본문은 빼고 공유해요' },
     ],
   },
-  { title: '일기 분석', rows: [{ key: 'diaryAiConsent', label: '일기 AI 분석 동의', caption: '끄면 이후에 쓰는 일기는 분석하지 않아요' }] },
   { title: '화면', rows: [{ key: 'hideStats', label: '숫자·기록 현황 숨기기' }] },
 ];
 
