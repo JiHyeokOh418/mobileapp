@@ -121,11 +121,12 @@ export default function FloatingMascot({ character, sparkle }: FloatingMascotPro
       </Animated.View>
       <Animated.View style={[{ marginBottom: 6 }, floatStyle]}>
         {sparkle && SPARKLES.map((spec, i) => <Sparkle key={i} spec={spec} reduceMotion={reduceMotion} />)}
-        <Pressable accessibilityRole="button" accessibilityLabel="마음이 캐릭터, 누르면 반응해요" onPress={() => lively.react('touch')}>
+        <Pressable accessibilityRole="button" accessibilityLabel="마음이 캐릭터, 누르면 반응해요" onPress={lively.touch}>
           <CharacterFigure
             level={character.level}
             flowerId={character.flowerId}
             expressionId={lively.expressionId}
+            jumping={lively.jumping}
             className="h-[136px] w-[93px]"
             accessibilityLabel="마음이 캐릭터"
           />

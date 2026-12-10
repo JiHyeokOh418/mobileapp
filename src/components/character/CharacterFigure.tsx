@@ -15,7 +15,7 @@ interface CharacterFigureProps extends CharacterLayerParams {
   accessibilityLabel?: string;
   /** false 면 움직이는 그림(idle)이 있어도 정적 레이어로 보여 준다 (예: 마이룸) */
   animated?: boolean;
-  /** true 면 포인트 받을 때 뛰는 그림(point_jump)을 재생한다. 그림이 없으면(벚꽃이 아닌 3·4단계) 평소 모습 */
+  /** true 면 뛰는 그림(point_jump, 터치·포인트 받을 때)을 재생한다. 그림이 없으면(벚꽃이 아닌 3·4단계) 평소 모습 */
   jumping?: boolean;
 }
 

@@ -36,7 +36,7 @@ export default function CharacterCard({ characterName, totalPoints, character, o
       </View>
 
       <View className="mt-5 h-[108px] flex-row items-center">
-        <Pressable accessibilityRole="button" accessibilityLabel={`${label}, 누르면 반응해요`} onPress={() => lively.react('touch')}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label}, 누르면 반응해요`} onPress={lively.touch}>
           <CharacterFigure
             level={character.level}
             flowerId={character.flowerId}

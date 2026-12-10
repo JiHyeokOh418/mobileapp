@@ -25,9 +25,9 @@ interface LivelyExpressionOptions {
 
 /**
  * 캐릭터를 살아 있어 보이게 하는 표정 변화 (규칙은 characterExpression.ts).
- * - 상태·밤 표정, 가만히 있을 때 가끔 다른 표정, 터치·돌봄 반응, 포인트 점프
- * - 동작 줄이기 설정이면 가끔 섞기와 점프는 하지 않는다
- * 반환: expressionId·jumping 은 CharacterFigure 에 넘기고, react('touch') 는 캐릭터를 눌렀을 때 부른다
+ * - 상태·밤 표정, 가만히 있을 때 가끔 다른 표정, 돌봄 반응, 터치·포인트 점프
+ * - 동작 줄이기 설정이면 가끔 섞기와 점프는 하지 않는다 (터치하면 표정만 바뀐다)
+ * 반환: expressionId·jumping 은 CharacterFigure 에 넘기고, touch() 는 캐릭터를 눌렀을 때 부른다
  */
 export function useLivelyExpression(
   { expressionId, hunger, dirtiness }: LivelyCharacterParams,
@@ -38,13 +38,20 @@ export function useLivelyExpression(
   const [reactionId, setReactionId] = useState<number | null>(null);
   const [jumping, setJumping] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const jumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimers = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   }, []);
 
-  useEffect(() => clearTimers, [clearTimers]);
+  useEffect(
+    () => () => {
+      clearTimers();
+      if (jumpTimer.current) clearTimeout(jumpTimer.current);
+    },
+    [clearTimers],
+  );
 
   /** 표정을 순서대로 잠깐씩 보여 주고 기본 표정으로 돌아간다 (진행 중인 반응은 끊고 새로 시작) */
   const playSteps = useCallback(
@@ -61,6 +68,19 @@ export function useLivelyExpression(
   );
 
   const react = useCallback((kind: ReactionKind) => playSteps(REACTIONS[kind]), [playSteps]);
+
+  /** point_jump 한 번 재생. 뛰는 중이면 그대로 둔다 (같은 그림이라 처음부터 다시 재생되지 않는다) */
+  const jump = useCallback(() => {
+    if (reduceMotion || jumping) return;
+    setJumping(true);
+    jumpTimer.current = setTimeout(() => setJumping(false), POINT_JUMP_DURATION_MS);
+  }, [reduceMotion, jumping]);
+
+  /** 캐릭터를 누름: 한 번 뛰고 표정도 바뀐다 (뛰는 그림이 없으면 표정만) */
+  const touch = useCallback(() => {
+    jump();
+    react('touch');
+  }, [jump, react]);
 
   // 가만히 있을 때 가끔 다른 표정 (반응 중이 아닐 때만 다음 차례를 잡는다)
   useEffect(() => {
@@ -89,15 +109,9 @@ export function useLivelyExpression(
       if (points === undefined || points === null) return;
       const before = seenPoints.current;
       seenPoints.current = points;
-      if (before === null || points <= before || reduceMotion) return;
-      setJumping(true);
-      const timer = setTimeout(() => setJumping(false), POINT_JUMP_DURATION_MS);
-      return () => {
-        clearTimeout(timer);
-        setJumping(false);
-      };
-    }, [points, reduceMotion]),
+      if (before !== null && points > before) jump();
+    }, [points, jump]),
   );
 
-  return { expressionId: reactionId ?? base.expressionId, jumping, react };
+  return { expressionId: reactionId ?? base.expressionId, jumping, touch };
 }
