@@ -8,6 +8,7 @@ import RecordShelfHeader from '@/components/record/RecordShelfHeader';
 import { recordBooks } from '@/constants/record';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useRecordSummary } from '@/hooks/useRecordSummary';
+import { todayEmotionHref } from '@/lib/navigation';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -42,7 +43,7 @@ export default function Record() {
                 book={book}
                 status={status[book.id]}
                 nameTag={nameTag}
-                onPress={() => router.push(book.href)}
+                onPress={() => router.push(book.id === 'mood' ? todayEmotionHref() : book.href)}
               />
             ))}
           </View>

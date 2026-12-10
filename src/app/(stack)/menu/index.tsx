@@ -4,13 +4,14 @@ import { Animated, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Emoji, { type EmojiName } from '@/components/common/Emoji';
+import { todayEmotionHref } from '@/lib/navigation';
 import { toDateKey } from '@/lib/time';
 
 const WIDGETS: { label: string; icon: EmojiName; href: () => Href }[] = [
   { label: '일기 쓰기', icon: 'notebook_with_decorative_cover', href: () => ({ pathname: '/record/diary/[date]', params: { date: toDateKey(new Date()) } }) },
   { label: '수면 기록', icon: 'crescent_moon', href: () => '/record/sleep' },
   // 운동 기록(화면-11)은 백엔드 API 가 없어 숨김
-  { label: '마음 기록', icon: 'slightly_smiling_face', href: () => '/record/emotion' },
+  { label: '마음 기록', icon: 'slightly_smiling_face', href: todayEmotionHref },
   { label: '캘린더', icon: 'spiral_calendar', href: () => '/record/calendar' },
   { label: '내 정보', icon: 'bust_in_silhouette', href: () => '/mypage/profile' },
 ];
