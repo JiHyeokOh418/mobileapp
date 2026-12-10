@@ -37,7 +37,7 @@ function OutlineButton({ label, disabled, onPress }: { label: string, disabled?:
     );
 }
 
-// 한 달(비어 있으면 전체)의 화면. 밀 때 옆에 보이는 달도 이걸로 그린다
+// 한 달(비어 있으면 전체)의 화면
 function MonthView({ month, page, onMonth, onPage }: {
     month: string,
     page: number,
@@ -109,22 +109,9 @@ export default function DiaryAllScreen() {
         setPage(0)
     }
 
-    const previous = previousMonth(month, thisMonth)
-    const next = nextMonth(month, thisMonth)
-    const sideView = (value: string) => <MonthView month={value} page={0} onMonth={changeMonth} onPage={setPage} />
-
     return (
-        // 오른쪽으로 밀면 이전 달(과거), 왼쪽으로 밀면 다음 달(최근)
-        <DiaryScreen
-            scrollResetKey={`${month}-${page}`}
-            swipePages={{
-                key: month,
-                previous: previous ? () => changeMonth(previous) : undefined,
-                next: next ? () => changeMonth(next) : undefined,
-                previousView: previous ? sideView(previous) : undefined,
-                nextView: next ? sideView(next) : undefined
-            }}
-        >
+        // 좌우 밀기는 쓰지 않는다. 달은 ◀ ▶ 버튼으로 바꾼다
+        <DiaryScreen scrollResetKey={`${month}-${page}`} swipeable={false}>
             <MonthView month={month} page={page} onMonth={changeMonth} onPage={setPage} />
         </DiaryScreen>
     );

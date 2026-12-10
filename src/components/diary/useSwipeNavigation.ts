@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import { usePanGesture } from "react-native-gesture-handler";
 import { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
@@ -30,25 +30,12 @@ let swipedAt = 0
 const markSwipe = () => { swipedAt = Date.now() }
 export const justSwiped = () => Date.now() - swipedAt < 300
 
-// 화면 이동 대신 한 화면 안에서 넘길 때 (예: 달 바꾸기). 없는 방향은 비워 둔다
-export interface SwipePages {
-    key: string             // 지금 보는 페이지. 바뀌면 화면을 제자리에 둔다
-    previous?: () => void   // 오른쪽으로 밀기
-    next?: () => void       // 왼쪽으로 밀기
-    previousView?: ReactNode // 밀 때 왼쪽에 함께 따라오는 화면
-    nextView?: ReactNode     // 밀 때 오른쪽에 함께 따라오는 화면
-}
-
 // 좌우로 밀기: 화면이 손가락을 따라온다.
 // 오른쪽으로 밀면 이전 화면, 왼쪽으로 밀면 방금 떠난 화면으로 다시 간다
-// pages를 주면 화면 이동 대신 pages를 넘긴다 (아이폰처럼 옆 화면이 붙어서 따라온다)
-export default function useSwipeNavigation(pages?: SwipePages) {
+export default function useSwipeNavigation(enabled = true) {
 
-    const paged = !!pages
-    const hasPreviousPage = !!pages?.previous
-    const hasNextPage = !!pages?.next
-    // 아이폰에서 화면을 이동할 때만 뒤로 밀기를 iOS에 맡긴다
-    const nativeBack = IS_IOS && !paged
+    // 아이폰은 뒤로 밀기를 iOS에 맡긴다
+    const nativeBack = IS_IOS && enabled
 
     const navigation = useNavigation()
     const pathname = usePathname()
@@ -74,37 +61,21 @@ export default function useSwipeNavigation(pages?: SwipePages) {
         if (key && lastScreen && lastScreen.index > index) forwardHrefs.set(key, lastScreen.href)
         lastScreen = { index, href: ownHref }
 
-        if (!paged) {
-            canPrevious.set(router.canGoBack())
-            canNext.set(!!key && forwardHrefs.has(key))
-        }
+        canPrevious.set(router.canGoBack())
+        canNext.set(!!key && forwardHrefs.has(key))
 
         // 밀어서 들어온 화면은 옆에서 미끄러져 들어온다
         translateX.set(enterFrom > 0 ? width : enterFrom < 0 ? -width * PARALLAX : 0)
         if (enterFrom !== 0) translateX.set(withTiming(0, { duration: DURATION }))
         enterFrom = 0
-    }, [navigation, paged, ownHref, width, canPrevious, canNext, translateX]))
-
-    useEffect(() => {
-        if (!paged) return
-        canPrevious.set(hasPreviousPage)
-        canNext.set(hasNextPage)
-    }, [paged, hasPreviousPage, hasNextPage, canPrevious, canNext])
-
-    // 옆 화면이 가운데까지 온 뒤에 내용을 바꾸므로, 바뀐 내용을 그리면서 바로 제자리에 둔다
-    const pageKey = pages?.key
-    useLayoutEffect(() => {
-        if (pageKey !== undefined) translateX.set(0)
-    }, [pageKey, translateX])
+    }, [navigation, ownHref, width, canPrevious, canNext, translateX]))
 
     const goPrevious = () => {
-        if (pages) return pages.previous?.()
         enterFrom = -1
         router.back()
     }
 
     const goNext = () => {
-        if (pages) return pages.next?.()
         const key = currentKey()
         const href = key ? forwardHrefs.get(key) : undefined
         if (!key || !href) return
@@ -119,6 +90,7 @@ export default function useSwipeNavigation(pages?: SwipePages) {
         router.push(href as Href)
     }
 
+    // enabled가 false여도 가로 밀기는 알아챈다 (민 손가락이 카드를 누른 것으로 처리되지 않게). 화면은 움직이지 않는다
     const gesture = usePanGesture({
         // 가로로 밀 때만 시작하고, 세로로 먼저 움직이면 포기한다 (세로 스크롤은 그대로)
         // 아이폰에서 오른쪽으로 미는 동작은 iOS에 넘긴다
@@ -129,12 +101,14 @@ export default function useSwipeNavigation(pages?: SwipePages) {
             scheduleOnRN(markSwipe)
         },
         onUpdate: ({ translationX }) => {
+            if (!enabled) return
             const x = nativeBack ? Math.min(translationX, 0) : translationX
             const allowed = x > 0 ? canPrevious.get() : canNext.get()
             translateX.set(allowed ? x : x * RESISTANCE)
         },
         onDeactivate: ({ translationX, velocityX, canceled }) => {
             scheduleOnRN(markSwipe)
+            if (!enabled) return
             const passed = Math.abs(translationX) > width * SWIPE_RATIO
                 || (Math.abs(velocityX) > FLICK_SPEED && velocityX * translationX > 0)
 
