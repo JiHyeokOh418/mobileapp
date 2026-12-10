@@ -112,10 +112,10 @@ function DayDetail({ day, onPressSchedule }: { day: string; onPressSchedule: (s:
         </View>
       </View>
 
-      {/* 기분 기록: 있으면 상세(08)로, 없으면 안내 */}
+      {/* 마음 기록: 있으면 상세(08)로, 없으면 안내 */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={data.mood ? `마음 날씨 ${scoreToWeather(data.mood.score).label}, 자세히 보기` : '기분 기록 보기'}
+        accessibilityLabel={data.mood ? `마음 날씨 ${scoreToWeather(data.mood.score).label}, 자세히 보기` : '마음 기록 보기'}
         onPress={() => router.push({ pathname: '/record/emotion/[date]', params: { date: day } })}
         className="mt-2.5 flex-row items-center gap-2 rounded-item bg-fill px-3 py-3 active:opacity-80"
       >
@@ -126,7 +126,7 @@ function DayDetail({ day, onPressSchedule }: { day: string; onPressSchedule: (s:
             {data.mood.tag && <EmotionTag label={data.mood.tag} />}
           </>
         ) : (
-          <Text className="font-noto text-13 text-ink-sub">기분 기록이 없어요</Text>
+          <Text className="font-noto text-13 text-ink-sub">마음 기록이 없어요</Text>
         )}
         <View className="flex-1" />
         <Ionicons name="chevron-forward" size={18} color={colors.chevron} />
