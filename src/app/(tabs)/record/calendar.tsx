@@ -222,7 +222,7 @@ function DayDetail({ day, onPressSchedule }: { day: string; onPressSchedule: (s:
   );
 }
 
-// 04 캘린더 (기록 탭 안, 탭바 유지). ?date=YYYY-MM-DD 로 들어오면 그 날을 고른 채로 연다
+// 04 캘린더 (기록 탭 안, 2뎁스라 탭바 없음). ?date=YYYY-MM-DD 로 들어오면 그 날을 고른 채로 연다
 export default function Calendar() {
   const params = useLocalSearchParams<{ date?: string }>();
   const initialDay = params.date ?? toDateKey(new Date());
@@ -245,7 +245,8 @@ export default function Calendar() {
   // 칸 크기는 모든 달에 같게: 5주짜리 달이 첫 화면에 꽉 차는 높이로 고정 (6주짜리 달은 조금 스크롤)
   const rowHeight = Math.max(
     88,
-    Math.floor((windowHeight - insets.top - calendarTop - layout.tabBarHeight - insets.bottom) / 5),
+    // 2뎁스 화면이라 탭바가 없어 탭바 높이는 빼지 않는다
+    Math.floor((windowHeight - insets.top - calendarTop - insets.bottom) / 5),
   );
 
   const scrollRef = useRef<ScrollViewInstance>(null);

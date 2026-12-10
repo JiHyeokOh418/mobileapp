@@ -1,3 +1,4 @@
+import { useSegments } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,11 +27,21 @@ const TABS: Record<string, TabConfig> = {
 const ICON_SIZE = 24;
 const ICON_SIZE_ACTIVE = 30;
 
-/** 공통 Footer 탭바: 높이 56 + 하단 인셋 */
+/**
+ * 공통 Footer 탭바: 높이 56 + 하단 인셋.
+ * 탭 안 2뎁스 화면(기록 탭 캘린더·마음 일기, 마이페이지 캘린더·마음 일기·내 정보)에서는 숨긴다.
+ * 각 탭의 첫 화면(index)과 마이페이지 첫 화면에서는 보인다
+ */
 export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   // 탭바 버튼이 없는 탭(마이페이지)에 있을 때는 어느 탭도 활성으로 보이지 않는다
   const activeName = state.routes[state.index]?.name;
+  // 지금 화면 경로 (그룹 포함). 예: ['(tabs)', 'record'] = 기록 메뉴, ['(tabs)', 'record', 'calendar'] = 2뎁스.
+  // 탭 위에 (stack) 화면이 떠 있을 때는 '(stack)' 으로 시작해서 여기 걸리지 않는다 (가려진 탭바는 그대로)
+  // (index 화면은 경로에 나오지 않는다)
+  const segments: string[] = useSegments();
+  const isNestedScreen = segments[0] === '(tabs)' && segments[1] === activeName && segments.length > 2;
+  if (isNestedScreen) return null;
 
   return (
     <View
