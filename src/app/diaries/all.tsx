@@ -44,16 +44,17 @@ export default function DiaryAllScreen() {
         setPage(0)
     }
 
-    // ◀ ▶ 버튼과 좌우 밀기가 같이 쓴다 (갈 달이 없으면 undefined)
-    const showPreviousMonth = month === "" || month > MIN_MONTH
-        ? () => changeMonth(shiftMonth(month || thisMonth, -1))
-        : undefined
-    const showNextMonth = month !== "" && month < thisMonth
-        ? () => changeMonth(shiftMonth(month, 1))
-        : undefined
+    // ◀ ▶ 버튼과 좌우 밀기가 같이 쓴다 (갈 곳이 없으면 undefined)
+    // 전체 -> 이번 달(최신) -> 지난달 -> ... 순서로 이전 일자를 보고, ▶로 돌아온다
+    const showPreviousMonth = month === ""
+        ? () => changeMonth(thisMonth)
+        : month > MIN_MONTH ? () => changeMonth(shiftMonth(month, -1)) : undefined
+    const showNextMonth = month === ""
+        ? undefined
+        : month < thisMonth ? () => changeMonth(shiftMonth(month, 1)) : () => changeMonth("")
 
     return (
-        // 오른쪽으로 밀면 이전 달, 왼쪽으로 밀면 다음 달
+        // 오른쪽으로 밀면 이전 달(과거), 왼쪽으로 밀면 다음 달(최근, 이번 달 다음은 전체)
         <DiaryScreen scrollResetKey={`${month}-${page}`} swipePages={{ previous: showPreviousMonth, next: showNextMonth }}>
             <DiaryHeader title="전체 일기" backHref="/diaries" />
 
