@@ -53,18 +53,22 @@ export type WeatherId = 'rain' | 'cloudy' | 'partly' | 'clear' | 'sunny';
 export interface Weather {
   id: WeatherId;
   label: string;
+  /** 3D 날씨 아이콘 (Fluent Emoji 256px, assets/images/emoji). 날씨 고르기·달력·돌아보기 공용 */
   image: ImageSourcePropType;
+  /** 마음 기록 상세에서 마음이가 짓는 표정 (CHARACTER_EXPRESSIONS id) */
+  expressionId: number;
   /** tokens.js 의 weather-* 색 키 */
   colorKey: `weather-${WeatherId}`;
 }
 
 /** 날씨 선택 순서(비 → 화창). 인덱스 + 1 이 moodScore */
 export const weathers: Weather[] = [
-  { id: 'rain', label: '비 와요', image: require('@/assets/images/mypage/weather-rain.png'), colorKey: 'weather-rain' },
-  { id: 'cloudy', label: '흐려요', image: require('@/assets/images/mypage/weather-cloudy.png'), colorKey: 'weather-cloudy' },
-  { id: 'partly', label: '구름 조금', image: require('@/assets/images/mypage/weather-partly.png'), colorKey: 'weather-partly' },
-  { id: 'clear', label: '맑아요', image: require('@/assets/images/mypage/weather-clear.png'), colorKey: 'weather-clear' },
-  { id: 'sunny', label: '화창해요', image: require('@/assets/images/mypage/weather-sunny.png'), colorKey: 'weather-sunny' },
+  // 표정: 6 슬픔 · 7 졸림 · 4 점눈 · 2 웃는 눈 · 3 활짝 웃음
+  { id: 'rain', label: '비 와요', image: require('@/assets/images/emoji/cloud_with_rain.png'), expressionId: 6, colorKey: 'weather-rain' },
+  { id: 'cloudy', label: '흐려요', image: require('@/assets/images/emoji/cloud.png'), expressionId: 7, colorKey: 'weather-cloudy' },
+  { id: 'partly', label: '구름 조금', image: require('@/assets/images/emoji/sun_behind_small_cloud.png'), expressionId: 4, colorKey: 'weather-partly' },
+  { id: 'clear', label: '맑아요', image: require('@/assets/images/emoji/sun.png'), expressionId: 2, colorKey: 'weather-clear' },
+  { id: 'sunny', label: '화창해요', image: require('@/assets/images/emoji/sun_with_face.png'), expressionId: 3, colorKey: 'weather-sunny' },
 ];
 
 export const scoreToWeather = (score: number): Weather => weathers[Math.min(5, Math.max(1, score)) - 1];

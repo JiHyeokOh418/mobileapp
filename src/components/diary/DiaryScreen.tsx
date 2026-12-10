@@ -1,34 +1,19 @@
 import { ReactNode, useLayoutEffect, useRef } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View, type ScrollViewInstance } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, type ScrollViewInstance } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
-import useSwipeNavigation, { SwipePages } from "@/components/diary/useSwipeNavigation";
-
-// 밀 때 옆에서 따라오는 화면 (보기만 하고 누를 수 없다)
-function SidePage({ side, children }: { side: "left" | "right", children: ReactNode }) {
-    return (
-        <View
-            aria-hidden
-            pointerEvents="none"
-            style={{ position: "absolute", top: 0, bottom: 0, width: "100%", left: side === "left" ? "-100%" : "100%" }}
-        >
-            <ScrollView className="flex-1" contentContainerClassName="gap-4 p-5" scrollEnabled={false}>
-                {children}
-            </ScrollView>
-        </View>
-    );
-}
+import useSwipeNavigation from "@/components/diary/useSwipeNavigation";
 
 // 마음 일기 화면 공통 틀 (배경색, 여백, 스크롤, 키보드가 올라와도 입력창이 가려지지 않게)
 // footer는 스크롤되지 않고 화면 아래에 고정된다 (하단 탭 바)
 // scrollResetKey가 바뀌면 맨 위로 올라간다 (페이지나 달을 넘길 때)
-export default function DiaryScreen({ children, footer, scrollResetKey, swipePages }: {
+export default function DiaryScreen({ children, footer, scrollResetKey, swipeable = true }: {
     children: ReactNode,
     footer?: ReactNode,
     scrollResetKey?: string | number,
-    swipePages?: SwipePages // 주면 좌우 밀기가 화면 이동 대신 이것을 넘긴다
+    swipeable?: boolean // false면 좌우 밀기를 끈다
 }) {
-    const { gesture, animatedStyle } = useSwipeNavigation(swipePages)
+    const { gesture, animatedStyle } = useSwipeNavigation(swipeable)
 
     const scrollRef = useRef<ScrollViewInstance>(null)
     useLayoutEffect(() => {
@@ -52,8 +37,6 @@ export default function DiaryScreen({ children, footer, scrollResetKey, swipePag
                     >
                         {children}
                     </ScrollView>
-                    {swipePages?.previousView && <SidePage side="left">{swipePages.previousView}</SidePage>}
-                    {swipePages?.nextView && <SidePage side="right">{swipePages.nextView}</SidePage>}
                 </Animated.View>
             </GestureDetector>
             {footer}

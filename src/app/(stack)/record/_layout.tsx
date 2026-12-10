@@ -6,8 +6,8 @@ export default function SubStackLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="diary/[date]/index" options={{title: '마음 일기 쓰기'}} />
-      <Stack.Screen name="emotion/index" options={{title: '감정 기록'}} />
-      <Stack.Screen name="emotion/[date]/index" options={{title: '기분 기록 상세'}} />
+      <Stack.Screen name="emotion/index" options={{title: '마음 기록'}} />
+      <Stack.Screen name="emotion/[date]/index" options={{title: '마음 기록 상세'}} />
       <Stack.Screen name="sleep/index" options={{title: '수면 기록'}} />
       <Stack.Screen name="exercise/index" options={{title: '운동 기록'}} />
       <Stack.Screen name="goal/index" options={{title: '일일목표'}} />

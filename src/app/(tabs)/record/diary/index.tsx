@@ -86,7 +86,6 @@ export default function DiaryList() {
       <TitleBar
         title="마음 일기"
         onPressBack={() => goBack('/record')}
-        rightAction={{ icon: 'pencil-outline', accessibilityLabel: '오늘 일기 쓰기', onPress: () => openDiary(today) }}
       />
 
       {/* 말풍선 + 오늘 일기 쓰기 */}
