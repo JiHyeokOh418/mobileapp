@@ -35,7 +35,7 @@ export default function DiaryHomeScreen() {
             {/* 쓰기 버튼은 조회 결과와 상관없이 항상 맨 위에서 누를 수 있다 */}
             <View className="gap-4 rounded-3xl border border-slate-200 bg-white p-5">
                 <View className="flex-row items-center gap-3">
-                    <SproutCharacter size={64} />
+                    <SproutCharacter size={64} animated />
                     <View className="flex-1 rounded-2xl bg-[#f6f7fb] p-4">
                         <Text className="font-bold">
                             {home?.nickname && `${home.nickname}님, `}오늘 마음은 어땠어요?
