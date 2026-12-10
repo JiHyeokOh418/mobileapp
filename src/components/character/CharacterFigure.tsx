@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import Animated, { FadeOut } from 'react-native-reanimated';
 
 import AnimatedImage from '@/components/common/AnimatedImage';
 import { cn } from '@/lib/utils';
@@ -7,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { getIdleAnimSource, getPointJumpSource } from './characterAnim';
 import { getCharacterLayers, type CharacterLayerParams } from './characterAssets';
 
-/** 표정이 바뀔 때 겹쳐 바꾸는 시간 */
+/** 표정이 바뀔 때·점프가 끝날 때 겹쳐 바꾸는 시간 */
 const FIGURE_TRANSITION_MS = 150;
 
 interface CharacterFigureProps extends CharacterLayerParams {
@@ -33,7 +34,7 @@ interface CharacterFigureProps extends CharacterLayerParams {
  * - point_jump 352×534 캔버스는 idle 캔버스 위로 70 을 더한 것: 높이 118.67% (= 534 / 450), 위 -17.22% (= -77.5 / 450)
  * - 표정이 바뀔 때는 idle 그림을 짧게 겹쳐 바꿔서 툭 끊기지 않게 한다
  * - 점프는 idle 그림을 갈아 끼우지 않고 위에 따로 올린다. 점프 그림이 화면에 나타나면 idle 을 숨기고,
- *   점프가 끝나면 점프 그림을 치워 계속 재생되던 idle 을 바로 보여 준다.
+ *   점프가 끝나면 계속 재생되던 idle 을 보여 주고 점프 그림은 짧게 흐려지며 사라진다.
  *   (같은 칸에서 점프 ↔ idle 로 갈아 끼우면 iOS 에서 바뀌는 순간 캐릭터가 아래로 내려갔다 올라오는 것처럼 보였다)
  */
 export default function CharacterFigure({
@@ -70,13 +71,15 @@ export default function CharacterFigure({
               className={cn('absolute left-[-7.03%] top-[-1.67%] h-[103.11%] w-[115.03%]', jumpDisplayed && 'opacity-0')}
             />
             {jumpSource && (
-              <AnimatedImage
-                source={jumpSource}
-                autoplay
-                contentFit="contain"
-                onDisplay={() => setJumpDisplayed(true)}
-                className="absolute left-[-7.03%] top-[-17.22%] h-[118.67%] w-[115.03%]"
-              />
+              <Animated.View exiting={FadeOut.duration(FIGURE_TRANSITION_MS)} style={StyleSheet.absoluteFill}>
+                <AnimatedImage
+                  source={jumpSource}
+                  autoplay
+                  contentFit="contain"
+                  onDisplay={() => setJumpDisplayed(true)}
+                  className="absolute left-[-7.03%] top-[-17.22%] h-[118.67%] w-[115.03%]"
+                />
+              </Animated.View>
             )}
           </>
         ) : (

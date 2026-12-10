@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { POINT_JUMP_DURATION_MS } from '@/components/character/characterAnim';
+import { getPointJumpSource, POINT_JUMP_DURATION_MS } from '@/components/character/characterAnim';
 import {
   BLEND_DURATION_MS,
   BLEND_EXPRESSION_IDS,
@@ -26,11 +26,13 @@ interface LivelyExpressionOptions {
 /**
  * 캐릭터를 살아 있어 보이게 하는 표정 변화 (규칙은 characterExpression.ts).
  * - 상태·밤 표정, 가만히 있을 때 가끔 다른 표정, 돌봄 반응, 터치·포인트 점프
- * - 동작 줄이기 설정이면 가끔 섞기와 점프는 하지 않는다 (터치하면 표정만 바뀐다)
+ * - 터치하면 뛰는 그림이 있으면 점프만 한다 (그림 안에 표정 연기가 있어 표정 반응을 겹치면 끝에 표정이 여러 번 바뀐다).
+ *   뛰는 그림이 없거나(벚꽃이 아닌 3·4단계) 동작 줄이기 설정이면 표정만 바뀐다
+ * - 동작 줄이기 설정이면 가끔 섞기와 점프는 하지 않는다
  * 반환: expressionId·jumping 은 CharacterFigure 에 넘기고, touch() 는 캐릭터를 눌렀을 때 부른다
  */
 export function useLivelyExpression(
-  { expressionId, hunger, dirtiness }: LivelyCharacterParams,
+  { level, flowerId, expressionId, hunger, dirtiness }: LivelyCharacterParams,
   { points, celebrateCare = false }: LivelyExpressionOptions = {},
 ) {
   const reduceMotion = useReducedMotion();
@@ -69,27 +71,32 @@ export function useLivelyExpression(
 
   const react = useCallback((kind: ReactionKind) => playSteps(REACTIONS[kind]), [playSteps]);
 
-  /** point_jump 한 번 재생. 뛰는 중이면 그대로 둔다 (같은 그림이라 처음부터 다시 재생되지 않는다) */
+  const canJump = !reduceMotion && getPointJumpSource({ level, flowerId }) !== null;
+
+  /** point_jump 한 번 재생. 뛰는 중이면 그대로 둔다 */
   const jump = useCallback(() => {
-    if (reduceMotion || jumping) return;
+    if (!canJump || jumping) return;
+    clearTimers();
+    setReactionId(null);
     setJumping(true);
     jumpTimer.current = setTimeout(() => setJumping(false), POINT_JUMP_DURATION_MS);
-  }, [reduceMotion, jumping]);
+  }, [canJump, jumping, clearTimers]);
 
-  /** 캐릭터를 누름: 한 번 뛰고 표정도 바뀐다 (뛰는 그림이 없으면 표정만) */
+  /** 캐릭터를 누름: 뛰는 그림이 있으면 점프만, 없으면 표정 반응. 뛰는 중에 다시 누르면 무시한다 */
   const touch = useCallback(() => {
-    jump();
-    react('touch');
-  }, [jump, react]);
+    if (jumping) return;
+    if (canJump) jump();
+    else react('touch');
+  }, [jumping, canJump, jump, react]);
 
-  // 가만히 있을 때 가끔 다른 표정 (반응 중이 아닐 때만 다음 차례를 잡는다)
+  // 가만히 있을 때 가끔 다른 표정 (반응·점프 중이 아닐 때만 다음 차례를 잡는다)
   useEffect(() => {
-    if (!base.canBlend || reduceMotion || reactionId !== null) return;
+    if (!base.canBlend || reduceMotion || reactionId !== null || jumping) return;
     const delay = BLEND_INTERVAL_MIN_MS + Math.random() * (BLEND_INTERVAL_MAX_MS - BLEND_INTERVAL_MIN_MS);
     const blendId = BLEND_EXPRESSION_IDS[Math.floor(Math.random() * BLEND_EXPRESSION_IDS.length)];
     const timer = setTimeout(() => playSteps([[blendId, BLEND_DURATION_MS]]), delay);
     return () => clearTimeout(timer);
-  }, [base.canBlend, reduceMotion, reactionId, playSteps]);
+  }, [base.canBlend, reduceMotion, reactionId, jumping, playSteps]);
 
   // 돌봄 뒤 처음 보일 때 기뻐한다
   const caredPending = useCharacterReactionStore((state) => state.caredPending);
