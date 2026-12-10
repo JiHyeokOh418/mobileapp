@@ -261,6 +261,37 @@ const colors = {
   /** 포인트 부족·구매 실패 안내 글자 */
   danger: '#D04A3B',
 
+  /* 편의점 (간식 상점, 13번 상점 리뉴얼). 흰색 + 파랑 띠 + 노랑 포인트, 형광등처럼 밝게 */
+  /** 간판 파랑 띠·주 버튼 */
+  'cvs-blue': '#1F6FE0',
+  'cvs-blue-deep': '#134A9C',
+  /** 선반 가격 라벨 */
+  'cvs-yellow': '#FFD84A',
+  'cvs-yellow-line': '#D9A60C',
+  /** 계산대 LCD (포인트 잔액) */
+  'cvs-lcd-frame': '#2B313C',
+  'cvs-lcd-bg': '#1C2A22',
+  'cvs-lcd-text': '#9BF5AE',
+  /** 영수증 종이·점선 */
+  'cvs-paper': '#FFFFFF',
+  'cvs-paper-line': '#C3C8D1',
+  /** "입고 예정" 스티커·보유 수량 스티커 */
+  'cvs-sticker': '#E8483A',
+  /** 잠긴 간식 실루엣 */
+  'cvs-silhouette': '#3B4356',
+
+  /* 가구점 (쇼룸, 13번 상점 리뉴얼). 크림·월넛 갈색, 조명 아래 차분하게 */
+  /** 표지판·주 버튼 월넛 */
+  'furn-walnut': '#7A5236',
+  'furn-walnut-deep': '#4E3322',
+  /** 가격 태그·장부 카드 종이 */
+  'furn-paper': '#FBF6EC',
+  'furn-paper-line': '#D8C7AA',
+  /** 보유 가구 "SOLD" 스티커 */
+  'furn-sold': '#C8402F',
+  /** 잠긴 가구 실루엣 */
+  'furn-silhouette': '#5A4A3C',
+
   /* 미디자인 화면 (2026-12-06) */
   /** 연한 민트 배경 (완료·연결됨 안내) */
   'mint-bg': '#E0F8F1',

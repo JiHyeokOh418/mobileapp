@@ -1,41 +1,59 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ShopItem } from '@/apis/shop.api';
-import ScreenContainer from '@/components/layout/ScreenContainer';
-import TitleBar from '@/components/layout/TitleBar';
-import Emoji from '@/components/common/Emoji';
-import PointBalanceCard from '@/components/shop/PointBalanceCard';
-import PurchaseSheet, { type PurchaseStep } from '@/components/shop/PurchaseSheet';
-import ShopCategoryTabs from '@/components/shop/ShopCategoryTabs';
-import ShopItemCard from '@/components/shop/ShopItemCard';
-import { isVisibleInShop, SEASON_LABEL, type ShopTab } from '@/components/shop/shopItemView';
+import FullBleedContainer from '@/components/layout/FullBleedContainer';
+import RoundIconButton from '@/components/layout/RoundIconButton';
+import PointDisplay from '@/components/shop/convenience/PointDisplay';
+import ReceiptSheet, { type ReceiptStep } from '@/components/shop/ReceiptSheet';
+import { getShelfLayout } from '@/components/shop/convenience/shelfLayout';
+import SnackShelf from '@/components/shop/convenience/SnackShelf';
+import { getLockedLevel, isVisibleInShop, SEASON_LABEL } from '@/components/shop/shopItemView';
 import { usePointSummary } from '@/hooks/usePoints';
 import { usePurchaseMutation, useShopQuery } from '@/hooks/useShop';
-import { colors } from '@/theme';
 import { goBack } from '@/lib/navigation';
-import { toRows } from '@/lib/utils';
+import { colors, layout } from '@/theme';
 
-const COLUMNS = 2;
+const BACKGROUND = require('@/assets/images/shop/convenience-store.png');
 
-// 화면 포인트샵 (마이룸 상점 버튼에서 진입). 시안: design/PointShop/*.png
-// 상품 수가 계절별 몇 개뿐이라 FlatList 대신 행 단위 map (ScreenContainer 의 ScrollView 안에 중첩 가상화 목록을 두지 않기 위해)
-export default function Shop() {
-  const [tab, setTab] = useState<ShopTab>('snack');
-  const [purchase, setPurchase] = useState<{ item: ShopItem; step: PurchaseStep } | null>(null);
+/** 위쪽 버튼 줄(44) 아래와 진열대 사이 */
+const TOP_BAR_HEIGHT = 44;
+const SHELF_GAP = 14;
+/** 오른쪽 아래 "가구점으로" 버튼 (가구점의 "편의점으로" 버튼과 같은 높이·여백) */
+const STORE_LINK_HEIGHT = 44;
+const STORE_LINK_MARGIN = 16;
+
+// 편의점 (간식 상점, 마이룸 상점 버튼에서 진입). 13번 상점 리뉴얼: 가게마다 개성 있는 UI
+// - 공통은 왼쪽 위 뒤로가기 하나뿐. 포인트 잔액은 오른쪽 위 계산대 LCD
+// - 배경까지 상태바 아래로 꽉 차게 FullBleedContainer, 진열대 좌표는 화면 크기로 계산(shelfLayout)
+export default function ConvenienceStore() {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [purchase, setPurchase] = useState<{ item: ShopItem; step: ReceiptStep } | null>(null);
   const shopQuery = useShopQuery();
   const purchaseMutation = usePurchaseMutation();
   const shop = shopQuery.data;
   // 보유 포인트는 홈·마이룸과 같은 포인트 요약을 쓴다
   const pointBalance = usePointSummary().data?.pointBalance ?? null;
 
+  const topBarTop = insets.top + layout.screenPaddingTop;
+  const shelf = getShelfLayout(width, height, topBarTop + TOP_BAR_HEIGHT + SHELF_GAP);
+
+  // 이번 계절 간식만, 해금 레벨 순 (1단 Lv.1·5, 2단 Lv.10·15)
+  const snacks =
+    shop?.items
+      .filter((item) => item.category === 'snack' && isVisibleInShop(item, shop.season))
+      .sort((a, b) => (a.unlockLevel ?? 0) - (b.unlockLevel ?? 0)) ?? [];
+
+  // 잠긴 간식은 눌러도 시트를 열지 않는다 (스티커로 입고 레벨을 보여 줌)
   const openPurchase = (item: ShopItem) => {
+    if (!shop || getLockedLevel(item, shop.accountLevel) !== null) return;
     purchaseMutation.reset();
     setPurchase({ item, step: 'confirm' });
   };
-
-  const closePurchase = () => setPurchase(null);
 
   const confirmPurchase = (quantity: number) => {
     if (!purchase) return;
@@ -47,83 +65,74 @@ export default function Shop() {
 
   const goMyRoom = () => {
     setPurchase(null);
-    // 스택에서 마이룸 탭까지 되돌아가면서 가방을 연다 (없으면 현재 화면을 교체)
+    // 스택에서 마이룸 탭까지 되돌아가면서 가방을 연다
     router.dismissTo({ pathname: '/my', params: { bag: 'open' } });
   };
 
-  // 아이템 전체가 오므로 기본 아이템·다른 계절 상품은 빼고, 레벨 미달 상품은 카드에서 잠김 처리
-  const items = shop?.items.filter((item) => item.category === tab && isVisibleInShop(item, shop.season)) ?? [];
-
   return (
-    <ScreenContainer>
-      <TitleBar title="상점" onPressBack={() => goBack('/my')} />
+    <FullBleedContainer>
+      <Image source={BACKGROUND} resizeMode="cover" className="absolute inset-0 h-full w-full" accessibilityIgnoresInvertColors />
 
-      <View className="mt-3">
-        <PointBalanceCard points={pointBalance} onPressHistory={() => router.push('/points')} />
+      {shop ? (
+        <SnackShelf layout={shelf} items={snacks} accountLevel={shop.accountLevel} season={shop.season} onPressItem={openPurchase} />
+      ) : (
+        <View className="absolute inset-0 items-center justify-center gap-3">
+          {shopQuery.isError ? (
+            <>
+              <Text className="font-noto-bold text-14 text-ink">편의점 문을 열지 못했어요</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void shopQuery.refetch()}
+                className="h-11 justify-center rounded-full bg-cvs-blue px-5 active:opacity-80"
+              >
+                <Text className="font-noto-bold text-14 text-on-primary">다시 시도</Text>
+              </Pressable>
+            </>
+          ) : (
+            <ActivityIndicator color={colors['cvs-blue']} />
+          )}
+        </View>
+      )}
+
+      {/* 위쪽 줄: 뒤로가기 / 계산대 LCD */}
+      <View
+        pointerEvents="box-none"
+        className="absolute inset-x-0 flex-row items-center px-4"
+        // 상태바 인셋은 기기마다 달라 className 으로 줄 수 없음 (ScreenContainer 와 같은 계산)
+        style={{ top: topBarTop, height: TOP_BAR_HEIGHT }}
+      >
+        <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={() => goBack('/my')} />
+        <View className="flex-1" />
+        <PointDisplay points={pointBalance} onPress={() => router.push('/points')} />
       </View>
 
-      <View className="mt-6">
-        <ShopCategoryTabs value={tab} onChange={setTab} />
-      </View>
-
-      <View className="mt-6">
-        <Text className="font-noto-bold text-18 text-ink" accessibilityRole="header">
-          {tab === 'snack' ? `이번 계절 간식 · ${shop ? SEASON_LABEL[shop.season] : ''}` : '방 꾸미기 가구'}
-        </Text>
-        <Text className="font-noto text-12 text-ink-sub">
-          {tab === 'snack' ? '계절이 바뀌면 새 간식이 나와요' : '가구는 하나씩만 가질 수 있어요'}
-        </Text>
-      </View>
-
-      <View className="mt-4 gap-4">
-        {shopQuery.isPending ? (
-          <View className="h-40 items-center justify-center">
-            <ActivityIndicator color={colors.primary} />
-          </View>
-        ) : shopQuery.isError || !shop ? (
-          <View className="h-40 items-center justify-center gap-3">
-            <Text className="font-noto text-14 text-ink-sub">상점을 불러오지 못했어요</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void shopQuery.refetch()}
-              className="h-9 justify-center rounded-full border border-divider bg-surface px-4 active:opacity-70"
-            >
-              <Text className="font-noto-bold text-13 text-accent-blue">다시 시도</Text>
-            </Pressable>
-          </View>
-        ) : (
-          toRows(items, COLUMNS).map((row, rowIndex) => (
-            <View key={rowIndex} className="flex-row gap-4">
-              {row.map((item, colIndex) =>
-                item ? (
-                  <ShopItemCard key={item.itemId} item={item} accountLevel={shop.accountLevel} onPress={openPurchase} />
-                ) : (
-                  <View key={`empty-${colIndex}`} className="flex-1" />
-                ),
-              )}
-            </View>
-          ))
-        )}
-      </View>
-
-      <View className="mt-6 h-11 flex-row items-center gap-2.5 rounded-card border border-line bg-surface px-4">
-        <Emoji name="light_bulb" size={16} />
-        <Text className="flex-1 font-noto text-12 text-ink-sub">꾸미기와 소품은 레벨이 오르면 하나씩 열려요</Text>
-      </View>
+      {/* 오른쪽 아래: 가구점으로 (가구점에서는 왼쪽 아래 "편의점으로"로 돌아온다) */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="가구점으로 가기"
+        onPress={() => router.push('/shop/furniture')}
+        className="absolute right-4 flex-row items-center gap-1 rounded-lg bg-cvs-blue pl-4 pr-3 active:opacity-80 ios:shadow-card android:elevation-card"
+        // 아래 인셋에 맞춘 위치 (런타임 계산 값)
+        style={{ bottom: insets.bottom + STORE_LINK_MARGIN, height: STORE_LINK_HEIGHT }}
+      >
+        <Text className="font-noto-bold text-14 text-on-primary">가구점으로</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors['on-primary']} />
+      </Pressable>
 
       {shop && pointBalance !== null && (
-        <PurchaseSheet
+        <ReceiptSheet
           item={purchase?.item ?? null}
           step={purchase?.step ?? 'confirm'}
-          season={shop.season}
+          tone="convenience"
+          storeLabel={`마음 편의점 · ${SEASON_LABEL[shop.season]} 간식 코너`}
           pointBalance={pointBalance}
           isPurchasing={purchaseMutation.isPending}
-          errorMessage={purchaseMutation.isError ? '구매하지 못했어요. 잠시 후 다시 시도해 주세요.' : null}
-          onClose={closePurchase}
+          errorMessage={purchaseMutation.isError ? '결제하지 못했어요. 잠시 후 다시 시도해 주세요.' : null}
+          onClose={() => setPurchase(null)}
           onConfirm={confirmPurchase}
           onGoMyRoom={goMyRoom}
         />
       )}
-    </ScreenContainer>
+    </FullBleedContainer>
   );
 }
