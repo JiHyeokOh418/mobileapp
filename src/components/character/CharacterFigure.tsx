@@ -10,6 +10,8 @@ interface CharacterFigureProps extends CharacterLayerParams {
   /** 캐릭터를 넣을 자리의 크기 클래스. 예) "h-[108px] w-[76px]" */
   className?: string;
   accessibilityLabel?: string;
+  /** false 면 움직이는 그림(idle)이 있어도 정적 레이어로 보여 준다 (예: 마이룸) */
+  animated?: boolean;
 }
 
 /**
@@ -29,9 +31,10 @@ export default function CharacterFigure({
   flowerId,
   className,
   accessibilityLabel = '캐릭터',
+  animated = true,
 }: CharacterFigureProps) {
   const layers = getCharacterLayers({ level, expressionId, flowerId });
-  const idleSource = getIdleAnimSource({ level, expressionId, flowerId });
+  const idleSource = animated ? getIdleAnimSource({ level, expressionId, flowerId }) : null;
 
   return (
     <View
