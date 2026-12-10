@@ -48,7 +48,7 @@ export default function CharacterFigure({
 }: CharacterFigureProps) {
   const layers = getCharacterLayers({ level, expressionId, flowerId });
   const idleSource = animated ? getIdleAnimSource({ level, expressionId, flowerId }) : null;
-  const jumpSource = animated && jumping ? getPointJumpSource({ level, flowerId }) : null;
+  const jumpSource = animated && jumping ? getPointJumpSource(level, flowerId) : null;
   /** 점프 그림이 화면에 나타났는지 (나타나기 전에 idle 을 숨기면 잠깐 비어 보인다) */
   const [jumpDisplayed, setJumpDisplayed] = useState(false);
   if (!jumpSource && jumpDisplayed) setJumpDisplayed(false);

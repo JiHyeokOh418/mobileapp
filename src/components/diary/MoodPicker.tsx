@@ -2,6 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createMoodRecordApi, getMoodRecordApi, updateMoodRecordApi } from "@/apis/mood.api";
 import ApiErrorMessage from "@/components/common/ApiErrorMessage";
+import { checkPointGain } from "@/lib/pointGain";
 import { inferMood } from "@/components/diary/inferMood";
 import { daysBetween, todayKst } from "@/lib/date";
 import { MOOD_TAGS, MoodRecordSaveDTO, MoodTag } from "@/types/mood.type";
@@ -35,6 +36,8 @@ export default function MoodPicker({ date, title = "그날의 마음", content }
     const save = useMutation({
         mutationFn: (dto: MoodRecordSaveDTO) =>
             record ? updateMoodRecordApi(record.emotionId, dto) : createMoodRecordApi(date, dto),
+        // 오늘 기록이면 일일목표 달성 → 포인트 획득 배너
+        onSuccess: () => void checkPointGain(),
         // 실패해도(다른 곳에서 먼저 기록한 409 등) 최신 상태를 다시 읽는다
         onSettled: () => Promise.all([
             queryClient.invalidateQueries({ queryKey }),

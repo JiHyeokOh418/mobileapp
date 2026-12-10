@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Alert, View } from 'react-native';
 
 import type { BagItem } from '@/apis/bag.api';
@@ -13,6 +13,7 @@ import CareActionRow from '@/components/myroom/CareActionRow';
 import CareSheet from '@/components/myroom/CareSheet';
 import InventoryPanel from '@/components/myroom/InventoryPanel';
 import ItemUseSheet, { type InteractionTarget, type ItemUseStep } from '@/components/myroom/ItemUseSheet';
+import AccountLevelUpOverlay, { type AccountLevelUp } from '@/components/myroom/AccountLevelUpOverlay';
 import LevelUpOverlay from '@/components/myroom/LevelUpOverlay';
 import RoomStage, { type RoomSelection } from '@/components/myroom/RoomStage';
 import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
@@ -28,6 +29,7 @@ import {
 import { usePointSummary } from '@/hooks/usePoints';
 import { useRoomSheet } from '@/hooks/useRoomSheet';
 import { useShopQuery } from '@/hooks/useShop';
+import { usePointGainHold } from '@/lib/pointGain';
 import { careActions, type CareActionId } from '@/constants/myroom';
 
 const ITEM_USE_ERROR_FALLBACK = '사용하지 못했어요. 잠시 후 다시 시도해 주세요.';
@@ -55,7 +57,8 @@ export default function My() {
   } = useRoomSheet();
   const pointBalance = usePointSummary().data?.pointBalance ?? null;
   // 계정 레벨은 상점 응답에만 온다 (백엔드에 진행률 필드가 생기면 바꿀 것, TODO 4번)
-  const accountLevel = useShopQuery().data?.accountLevel ?? null;
+  const shop = useShopQuery().data;
+  const accountLevel = shop?.accountLevel ?? null;
   // 불러오기 전에는 기본 모습만 그리고, 정보 카드는 숨긴다
   const character = useCharacter().data ?? null;
   const allBagItems = useBagQuery().data?.items ?? [];
@@ -73,6 +76,12 @@ export default function My() {
   const [sheet, setSheet] = useState<SheetState | null>(null);
   // 성장 연출. 있으면 결과 시트보다 먼저 보여 주고, 닫으면 결과 시트가 이어서 열린다
   const [levelUp, setLevelUp] = useState<LevelUpEffect | null>(null);
+  // 계정 레벨업 연출 (성장 연출 다음, 결과 시트보다 먼저). 끝날 때까지 상단 알약은 이전 레벨을 보여 준다
+  const [accountLevelUp, setAccountLevelUp] = useState<AccountLevelUp | null>(null);
+  const closeAccountLevelUp = useCallback(() => setAccountLevelUp(null), []);
+  const levelPillRef = useRef<ComponentRef<typeof View>>(null);
+  // 결과 시트·연출(Modal)이 떠 있는 동안은 포인트 획득 배너를 기다리게 한다 (Modal 아래에 가려지므로)
+  usePointGainHold(sheet !== null || levelUp !== null || accountLevelUp !== null);
   // 연출이 끝나는 타이머가 다시 그려질 때마다 초기화되지 않게 함수를 고정한다
   const closeLevelUp = useCallback(() => setLevelUp(null), []);
   // 방에서 터치로 고른 가구·마음이 (그 아래에 옮기기·배치 해제 버튼)
@@ -109,14 +118,42 @@ export default function My() {
     else router.replace('/home');
   };
 
+  /**
+   * 계정 레벨이 올랐으면 연출 내용. 간식이 열리는 레벨(5·10·15)이면 지금 계절 간식을 같이 넘긴다
+   * (상점 캐시의 unlockLevel 이 (이전 레벨, 새 레벨] 인 지금 계절 간식)
+   */
+  const getAccountLevelUp = (before: number | null, result: InteractionResponse): AccountLevelUp | null => {
+    if (!result.accountLevelUp || before === null || result.accountLevel <= before) return null;
+    const unlockedSnack =
+      shop?.items
+        .filter(
+          (item) =>
+            item.category === 'snack' &&
+            item.season === shop.season &&
+            item.unlockLevel != null &&
+            item.unlockLevel > before &&
+            item.unlockLevel <= result.accountLevel,
+        )
+        .at(-1) ?? null;
+    return { from: before, to: result.accountLevel, unlockedSnack, season: shop?.season ?? null };
+  };
+
+  /** 해금 카드의 "상점 가기": 연출이 닫힌 뒤 결과 시트는 건너뛰고 상점으로 */
+  const goShopFromUnlock = () => {
+    closeSheet();
+    router.push('/shop');
+  };
+
   /** 요청 성공 → 결과 시트를 연다. 단계가 올랐으면 성장 연출을 먼저 띄운다 (before = 요청 전 레벨·꽃) */
   const showResult = (
     target: InteractionTarget,
     result: InteractionResponse,
     levelBefore: number | null,
     flowerBefore: number | null,
+    accountLevelBefore: number | null,
   ) => {
     setLevelUp(levelBefore === null ? null : getLevelUpEffect(levelBefore, result.characterLevel, flowerBefore));
+    setAccountLevelUp(getAccountLevelUp(accountLevelBefore, result));
     setSheet({ target, step: 'complete', result, levelBefore });
   };
 
@@ -124,10 +161,11 @@ export default function My() {
   const requestItemUse = (item: BagItem, onError?: (message: string) => void) => {
     const levelBefore = character?.level ?? null;
     const flowerBefore = character?.flowerId ?? null;
+    const accountLevelBefore = accountLevel;
     itemUse.mutate(
       { itemId: item.itemId },
       {
-        onSuccess: (result) => showResult({ kind: 'item', item }, result, levelBefore, flowerBefore),
+        onSuccess: (result) => showResult({ kind: 'item', item }, result, levelBefore, flowerBefore, accountLevelBefore),
         onError: (error) => onError?.(getInteractionErrorMessage(error, ITEM_USE_ERROR_FALLBACK)),
       },
     );
@@ -137,8 +175,9 @@ export default function My() {
   const requestPlay = (label: string) => {
     const levelBefore = character?.level ?? null;
     const flowerBefore = character?.flowerId ?? null;
+    const accountLevelBefore = accountLevel;
     play.mutate(undefined, {
-      onSuccess: (result) => showResult({ kind: 'play' }, result, levelBefore, flowerBefore),
+      onSuccess: (result) => showResult({ kind: 'play' }, result, levelBefore, flowerBefore, accountLevelBefore),
       onError: (error) => Alert.alert(label, getInteractionErrorMessage(error, PLAY_ERROR_FALLBACK)),
     });
   };
@@ -234,7 +273,9 @@ export default function My() {
 
       <RoomTopOverlay
         points={pointBalance}
-        accountLevel={accountLevel}
+        // 계정 레벨업 연출이 끝날 때까지는 이전 레벨 (숫자는 연출 속 알약에서 바뀐다)
+        accountLevel={accountLevelUp ? accountLevelUp.from : accountLevel}
+        levelPillRef={levelPillRef}
         mascot={character}
         onPressBack={goBack}
         onPressShop={() => router.push('/shop')}
@@ -259,9 +300,17 @@ export default function My() {
 
       <LevelUpOverlay effect={levelUp} onClose={closeLevelUp} />
 
+      {/* 성장 연출 다음 → 결과 시트 전 */}
+      <AccountLevelUpOverlay
+        effect={levelUp ? null : accountLevelUp}
+        anchorRef={levelPillRef}
+        onDone={closeAccountLevelUp}
+        onPressShop={goShopFromUnlock}
+      />
+
       <ItemUseSheet
-        // 성장 연출 중에는 숨겨 두었다가 연출을 닫으면 연다
-        target={levelUp ? null : (sheet?.target ?? null)}
+        // 성장·계정 레벨업 연출 중에는 숨겨 두었다가 연출이 끝나면 연다
+        target={levelUp || accountLevelUp ? null : (sheet?.target ?? null)}
         step={sheet?.step ?? 'confirm'}
         result={sheet?.result ?? null}
         character={character}

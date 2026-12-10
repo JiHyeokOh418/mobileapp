@@ -2,15 +2,10 @@ import type { ReactNode } from 'react';
 import { Animated, View, type LayoutChangeEvent } from 'react-native';
 
 import { cn } from '@/lib/utils';
-import { colors, layout } from '@/theme';
+import { WOOD_STYLE } from '@/components/myroom/woodStyles';
+import { layout } from '@/theme';
 
 const { sheetClosedHeight, careDockHeight } = layout.room;
-
-/** 나무판 그라데이션·윗면 빛·그림자 (className 으로 줄 수 없어 RN 내장 backgroundImage / boxShadow 로 전달) */
-const WOOD_STYLE = {
-  backgroundImage: `linear-gradient(180deg, ${colors['room-wood-top']} 0%, ${colors['room-wood-bottom']} 100%)`,
-  boxShadow: 'inset 0px 3px 0px rgba(255, 255, 255, 0.25), 0px -4px 12px rgba(60, 30, 10, 0.25)',
-} as const;
 
 interface CareSheetProps {
   /** 시트를 아래로 내리는 값 (useRoomSheet 의 sheetTranslateY, 네이티브 드라이버) */
@@ -40,7 +35,7 @@ export default function CareSheet({ translateY, visible, onContentLayout, childr
       <View pointerEvents="box-none" onLayout={onContentLayout}>
         {/* 나무판 위 빈 자리: 타일이 튀어나오는 공간이고, 터치는 아래 방으로 통과시킨다 */}
         <View pointerEvents="none" style={{ height: sheetClosedHeight - careDockHeight }} />
-        <View className="rounded-t-[22px] border-t-[3px] border-room-wood-line pb-3" style={WOOD_STYLE}>
+        <View className="rounded-t-[22px] border-t-[3px] border-room-wood-line pb-3" style={WOOD_STYLE.sheet}>
           {/* 나뭇결 */}
           <View pointerEvents="none" className="absolute inset-x-0 top-6 h-[1.5px] bg-room-wood-grain" />
           <View pointerEvents="none" className="absolute inset-x-0 top-12 h-[1.5px] bg-room-wood-grain" />

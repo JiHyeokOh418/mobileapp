@@ -9,6 +9,7 @@ import { CHARACTER_QUERY_KEY } from '@/hooks/useCharacter';
 import { COLLECTION_QUERY_KEY } from '@/hooks/useCollection';
 import { ME_QUERY_KEY } from '@/hooks/useMe';
 import { POINT_SUMMARY_QUERY_KEY } from '@/hooks/usePoints';
+import { checkPointGain } from '@/lib/pointGain';
 import { SHOP_QUERY_KEY } from '@/hooks/useShop';
 import useCharacterReactionStore from '@/stores/useCharacterReactionStore';
 
@@ -73,6 +74,8 @@ export function usePlayMutation() {
       void queryClient.invalidateQueries({ queryKey: TODAY_CARE_TASK_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: POINT_SUMMARY_QUERY_KEY });
+      // 그날 첫 놀아주기면 포인트 획득 배너 (마이룸은 결과 시트를 닫을 때까지 usePointGainHold 로 기다리게 한다)
+      void checkPointGain();
     },
   });
 }

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 
 import { diaryApi, moodApi, reflectionApi, type MoodRecordInput } from '@/apis/record.api';
 import { TODAY_CARE_TASK_QUERY_KEY } from '@/hooks/useCareTask';
+import { checkPointGain } from '@/lib/pointGain';
 import { ME_QUERY_KEY } from '@/hooks/useMe';
 import { POINT_SUMMARY_QUERY_KEY } from '@/hooks/usePoints';
 import { CALENDAR_QUERY_KEY } from '@/hooks/useSchedule';
@@ -54,7 +55,11 @@ export function useSaveMood() {
         input: Partial<MoodRecordInput> & { isShared?: boolean };
         recordDate?: string;
       }) => (id ? moodApi.update(id, input) : moodApi.create({ ...(input as MoodRecordInput), recordDate })),
-      onSuccess,
+      onSuccess: () => {
+        onSuccess();
+        // 오늘 기록이면 서버가 '마음 기록' 일일목표를 달성시킨다 → 포인트 획득 배너
+        void checkPointGain();
+      },
     }),
     remove: useMutation({ mutationFn: moodApi.remove, onSuccess }),
   };
@@ -71,7 +76,11 @@ export function useSaveDiary() {
   return {
     create: useMutation({
       mutationFn: ({ date, content }: { date: string; content: string }) => diaryApi.create(date, content),
-      onSuccess,
+      onSuccess: () => {
+        onSuccess();
+        // 오늘 일기면 서버가 '한 줄 일기 쓰기' 일일목표를 달성시킨다 → 포인트 획득 배너
+        void checkPointGain();
+      },
     }),
     update: useMutation({
       mutationFn: ({ id, content }: { id: number; content: string }) => diaryApi.update(id, content),

@@ -78,6 +78,15 @@ const colors = {
   'season-winter': '#6C5CE7',
   'season-autumn': '#C2610A',
 
+  /* AI 상담 */
+  /** 상담 기록 시간대 pill (배경 / 글자). 아침은 노랑 위라 흰 글자 대신 진갈색 */
+  'session-morning': '#FFC83D',
+  'session-morning-text': '#5A3B00',
+  'session-lunch': '#3B8BF5',
+  'session-evening': '#8B5CF6',
+  'session-night': '#1E2448',
+  'session-assessment': '#22A06B',
+
   /* 기록 */
   /** 일기 카드 보더 */
   'line-blue': '#DBE5FB',

@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,6 +7,7 @@ import RoundIconButton from '@/components/layout/RoundIconButton';
 import HudPill from '@/components/myroom/HudPill';
 import MascotInfoCard from '@/components/myroom/MascotInfoCard';
 import RoomIcon, { type RoomIconName } from '@/components/myroom/RoomIcon';
+import { EDGE_TAB_SHADOW } from '@/components/myroom/woodStyles';
 import { colors, layout } from '@/theme';
 
 /** 방 위에 바로 올라가는 흰 숫자: RN 은 글자 테두리가 없어서 짙은 갈색 그림자로 테두리처럼 보이게 한다 */
@@ -39,9 +41,6 @@ function RoomStat({ icon, label, value }: { icon: RoomIconName; label: string; v
   );
 }
 
-/** 반투명 탭 테두리·그림자 (바깥 옅은 회색 선 + 아래 그림자, className 으로 줄 수 없어 boxShadow 로 전달) */
-const EDGE_TAB_SHADOW = '0px 0px 0px 1px rgba(120, 110, 100, 0.25), -2px 3px 8px rgba(60, 30, 10, 0.18)';
-
 /** 오른쪽 메뉴 버튼: 화면 오른쪽 끝에 붙은 반투명 반원 탭 (안에 아이콘 + 이름) */
 function RoomMenuButton({ label, icon, onPress }: { label: string; icon: RoomIconName; onPress?: () => void }) {
   return (
@@ -70,6 +69,8 @@ interface RoomTopOverlayProps {
   onPressBack: () => void;
   onPressShop?: () => void;
   onPressBook?: () => void;
+  /** 레벨 알약 위치를 재는 ref (계정 레벨업 연출이 같은 자리에 알약을 겹쳐 그린다) */
+  levelPillRef?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -85,6 +86,7 @@ export default function RoomTopOverlay({
   onPressBack,
   onPressShop,
   onPressBook,
+  levelPillRef,
 }: RoomTopOverlayProps) {
   const insets = useSafeAreaInsets();
   const pointLabel = points === null ? '-' : `${points.toLocaleString('ko-KR')}P`;
@@ -101,17 +103,20 @@ export default function RoomTopOverlay({
         <View pointerEvents="none" className="flex-1" />
         <View pointerEvents="box-none" className="flex-row items-center gap-2">
           {accountLevel !== null && (
-            <HudPill icon="medal" width={78} accessibilityLabel={`계정 레벨 ${accountLevel}`}>
-              <Text
-                numberOfLines={1}
-                // 레벨·포인트가 길어져도 알약 밖으로 넘치지 않게 글자를 줄인다
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
-                className="flex-1 text-center font-noto-bold text-14 text-room-ink"
-              >
-                Lv.{accountLevel}
-              </Text>
-            </HudPill>
+            // collapsable={false}: Android 에서 감싸는 View 가 최적화로 빠지면 위치를 잴 수 없다
+            <View ref={levelPillRef} collapsable={false}>
+              <HudPill icon="medal" width={78} accessibilityLabel={`계정 레벨 ${accountLevel}`}>
+                <Text
+                  numberOfLines={1}
+                  // 레벨·포인트가 길어져도 알약 밖으로 넘치지 않게 글자를 줄인다
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                  className="flex-1 text-center font-noto-bold text-14 text-room-ink"
+                >
+                  Lv.{accountLevel}
+                </Text>
+              </HudPill>
+            </View>
           )}
           <HudPill icon="coin" width={80} accessibilityLabel={`보유 포인트 ${pointLabel}`}>
             <Text

@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createDiaryApi, getDiariesApi } from "@/apis/diary.api";
 import ApiErrorMessage from "@/components/common/ApiErrorMessage";
+import { checkPointGain } from "@/lib/pointGain";
 import { ApiError } from "@/lib/api";
 
 const MAX_LENGTH = 5000
@@ -23,6 +24,8 @@ export default function DiaryWrite({ date, children }: { date: string, children?
             queryClient.invalidateQueries({ queryKey: ["diaries"] })
             // 상세 화면의 "도장을 받았어요" 안내에 사용
             queryClient.setQueryData(["stamp", String(diary.diaryId)], diary.stamp)
+            // 오늘 일기면 일일목표 달성 → 포인트 획득 배너
+            void checkPointGain()
             router.replace(`/diaries/${diary.diaryId}`)
         },
         // 하루 1개: 이미 쓴 날짜(409)면 그 일기를 찾아 이동할 수 있게 한다

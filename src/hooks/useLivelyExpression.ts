@@ -71,7 +71,7 @@ export function useLivelyExpression(
 
   const react = useCallback((kind: ReactionKind) => playSteps(REACTIONS[kind]), [playSteps]);
 
-  const canJump = !reduceMotion && getPointJumpSource({ level, flowerId }) !== null;
+  const canJump = !reduceMotion && getPointJumpSource(level, flowerId) !== null;
 
   /** point_jump 한 번 재생. 뛰는 중이면 그대로 둔다 */
   const jump = useCallback(() => {
