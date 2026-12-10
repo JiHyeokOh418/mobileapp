@@ -132,6 +132,17 @@ const colors = {
   'weather-icon-partly': '#9AA8C2',
   'weather-icon-cloudy': '#7F8DA8',
   'weather-icon-rain': '#3B6EF5',
+  /** 마음 기록 상세 카드: 날씨별 하늘색(위 → 흰색 그라데이션) · 빗방울 · 햇빛 · 반짝이 · 발밑 그림자 */
+  'weather-sky-rain': '#D9E3F4',
+  'weather-sky-cloudy': '#E3E7EF',
+  'weather-sky-partly': '#DDEEFB',
+  'weather-sky-clear': '#D8F3E8',
+  'weather-sky-sunny': '#FFEDC2',
+  'weather-drop': '#5B8DEF',
+  'weather-glow': 'rgba(255, 205, 80, 0.5)',
+  'weather-glow-fade': 'rgba(255, 205, 80, 0)',
+  'weather-sparkle': '#FFC83D',
+  'weather-floor': 'rgba(80, 100, 140, 0.12)',
   /** 캘린더 개인 일정 띠지 (병원 일정은 기존 hospital 색을 쓴다) */
   'bar-personal': '#FFF1B8',
   'bar-personal-text': '#6B5200',
