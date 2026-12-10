@@ -10,7 +10,7 @@ import ListRow, { Card } from '@/components/common/ListRow';
 import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
 import TitleBar from '@/components/layout/TitleBar';
 import { useCareAppointment } from '@/hooks/useCareRequest';
-import { goBack } from '@/lib/navigation';
+import { goBack, resetTo } from '@/lib/navigation';
 import { formatDateTime, formatMeridiemTime, toDateKey } from '@/lib/time';
 import { colors, layout } from '@/theme';
 
@@ -92,6 +92,8 @@ export default function CareConfirmed() {
             />
           ) : null}
         </View>
+        {/* 진료 요청 화면들을 닫고 홈으로 (뒤로 가기로 요청 화면에 돌아가지 않게) */}
+        <SecondaryButton label="홈으로" onPress={() => resetTo('/home')} className="mt-2" />
       </>
     );
   }

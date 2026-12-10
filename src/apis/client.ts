@@ -8,10 +8,10 @@
  * - 403 CONSENT_REQUIRED: 필수 동의가 없으면 약관 화면으로 보내고, 기능별 선택 동의가 없으면 동의 팝업을 띄운다.
  *   (어느 쪽이든 ApiError 는 그대로 던져 화면이 실패 상태를 그린다)
  */
-import { router } from 'expo-router';
 
 import type { MyConsents, RefreshRequest, RefreshResponse } from '@/apis/auth.api';
 import { CONSENT_REQUIRED_PREFIX } from '@/lib/consents';
+import { resetTo } from '@/lib/navigation';
 import { tokenStorage } from '@/lib/tokenStorage';
 import { queryClient } from '@/providers/ReactQueryProvider';
 import useAuthStore from '@/stores/useAuthStore';
@@ -137,11 +137,6 @@ async function expireSession() {
   goToEntry();
 }
 
-/** 화면 기록을 모두 지우고 href 로 이동 (뒤로 가기로 이전 화면에 돌아가지 않게) */
-function resetTo(href: '/' | '/signup/terms') {
-  if (router.canDismiss()) router.dismissAll();
-  router.replace(href);
-}
 
 /** 내 동의 상태 (auth.api.ts 가 이 파일을 import 하므로 순환을 피하려고 apiRequest 로 직접 부른다) */
 const getMyConsentsDirect = () => apiRequest<MyConsents>(`${CONSENTS_PATH}/me`);

@@ -10,7 +10,7 @@ import { Card, IconTile } from '@/components/common/ListRow';
 import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
 import TitleBar from '@/components/layout/TitleBar';
 import { useCancelCareRequest, useLatestCareRequest } from '@/hooks/useCareRequest';
-import { goBack } from '@/lib/navigation';
+import { goBack, resetTo } from '@/lib/navigation';
 import { formatDateTime, formatMeridiemTime } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { colors, layout } from '@/theme';
@@ -172,14 +172,19 @@ function Booked({ request }: { request: LatestCareRequest }) {
           {[request.hospital?.name, appointment && formatDateTime(appointment.scheduledAt)].filter(Boolean).join(' · ')}
         </Text>
       </View>
-      {appointment ? (
-        <PrimaryButton
-          label="예약 보기"
-          onPress={() =>
-            router.push({ pathname: '/care/confirm/[id]', params: { id: appointment.appointmentId } })
-          }
-        />
-      ) : null}
+      {/* 연결이 끝났으니 진료 요청 화면들을 닫고 홈으로 돌아갈 수 있게 한다 */}
+      <View className="flex-row gap-2">
+        <SecondaryButton label="홈으로" onPress={() => resetTo('/home')} className="flex-1" />
+        {appointment ? (
+          <PrimaryButton
+            label="예약 보기"
+            onPress={() =>
+              router.push({ pathname: '/care/confirm/[id]', params: { id: appointment.appointmentId } })
+            }
+            className="flex-1"
+          />
+        ) : null}
+      </View>
     </>
   );
 }
