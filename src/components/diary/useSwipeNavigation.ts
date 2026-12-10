@@ -35,7 +35,7 @@ export const justSwiped = () => Date.now() - swipedAt < 300
 export default function useSwipeNavigation(enabled = true) {
 
     // 아이폰은 뒤로 밀기를 iOS에 맡긴다
-    const nativeBack = IS_IOS
+    const nativeBack = IS_IOS && enabled
 
     const navigation = useNavigation()
     const pathname = usePathname()
@@ -90,8 +90,8 @@ export default function useSwipeNavigation(enabled = true) {
         router.push(href as Href)
     }
 
+    // enabled가 false여도 가로 밀기는 알아챈다 (민 손가락이 카드를 누른 것으로 처리되지 않게). 화면은 움직이지 않는다
     const gesture = usePanGesture({
-        enabled,
         // 가로로 밀 때만 시작하고, 세로로 먼저 움직이면 포기한다 (세로 스크롤은 그대로)
         // 아이폰에서 오른쪽으로 미는 동작은 iOS에 넘긴다
         activeOffsetX: [-START_DISTANCE, nativeBack ? 10000 : START_DISTANCE],
@@ -101,12 +101,14 @@ export default function useSwipeNavigation(enabled = true) {
             scheduleOnRN(markSwipe)
         },
         onUpdate: ({ translationX }) => {
+            if (!enabled) return
             const x = nativeBack ? Math.min(translationX, 0) : translationX
             const allowed = x > 0 ? canPrevious.get() : canNext.get()
             translateX.set(allowed ? x : x * RESISTANCE)
         },
         onDeactivate: ({ translationX, velocityX, canceled }) => {
             scheduleOnRN(markSwipe)
+            if (!enabled) return
             const passed = Math.abs(translationX) > width * SWIPE_RATIO
                 || (Math.abs(velocityX) > FLICK_SPEED && velocityX * translationX > 0)
 
