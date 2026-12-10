@@ -12,6 +12,19 @@ import { formatMonth, shiftMonth, todayKst } from "@/lib/date";
 const PAGE_SIZE = 20 // 한 페이지(화면)에 보여줄 일기 개수
 const MIN_MONTH = "1900-01"
 
+// 한 달(비어 있으면 전체)의 한 페이지 조회
+const listQuery = (month: string, page: number) => ({
+    queryKey: ["diaries", "list", "all", month, page],
+    queryFn: () => getDiariesApi(page * PAGE_SIZE, PAGE_SIZE, month || undefined),
+    retry: false
+})
+
+// 이번 달(최신) -> 지난달 -> ... 순서로 이전 일자를 본다. "전체"에서 ◀를 누르면 이번 달로 간다
+const previousMonth = (month: string, thisMonth: string) =>
+    month === "" ? thisMonth : month > MIN_MONTH ? shiftMonth(month, -1) : undefined
+const nextMonth = (month: string, thisMonth: string) =>
+    month !== "" && month < thisMonth ? shiftMonth(month, 1) : undefined
+
 function OutlineButton({ label, disabled, onPress }: { label: string, disabled?: boolean, onPress: () => void }) {
     return (
         <Pressable
@@ -24,54 +37,32 @@ function OutlineButton({ label, disabled, onPress }: { label: string, disabled?:
     );
 }
 
-// 전체보기 (월별 보기, 한 페이지에 20개씩 나눠 보기)
-export default function DiaryAllScreen() {
-
-    const [month, setMonth] = useState("") // 비어 있으면 전체
-    const [page, setPage] = useState(0)
+// 한 달(비어 있으면 전체)의 화면. 밀 때 옆에 보이는 달도 이걸로 그린다
+function MonthView({ month, page, onMonth, onPage }: {
+    month: string,
+    page: number,
+    onMonth: (month: string) => void,
+    onPage: (page: number) => void
+}) {
     const today = todayKst()
     const thisMonth = today.slice(0, 7)
 
     // 이전 달·페이지의 일기를 남겨 두지 않는다 (달 표시와 일기가 어긋나 보이지 않게)
-    const { data, error, isPending } = useQuery({
-        queryKey: ["diaries", "list", "all", month, page],
-        queryFn: () => getDiariesApi(page * PAGE_SIZE, PAGE_SIZE, month || undefined),
-        retry: false
-    })
+    const { data, error, isPending } = useQuery(listQuery(month, page))
 
-    const changeMonth = (value: string) => {
-        setMonth(value)
-        setPage(0)
-    }
-
-    // ◀ ▶ 버튼과 좌우 밀기가 같이 쓴다 (갈 곳이 없으면 undefined)
-    // 전체 -> 이번 달(최신) -> 지난달 -> ... 순서로 이전 일자를 보고, ▶로 돌아온다
-    const showPreviousMonth = month === ""
-        ? () => changeMonth(thisMonth)
-        : month > MIN_MONTH ? () => changeMonth(shiftMonth(month, -1)) : undefined
-    const showNextMonth = month === ""
-        ? undefined
-        : month < thisMonth ? () => changeMonth(shiftMonth(month, 1)) : () => changeMonth("")
+    const previous = previousMonth(month, thisMonth)
+    const next = nextMonth(month, thisMonth)
 
     return (
-        // 오른쪽으로 밀면 이전 달(과거), 왼쪽으로 밀면 다음 달(최근, 이번 달 다음은 전체)
-        <DiaryScreen scrollResetKey={`${month}-${page}`} swipePages={{ previous: showPreviousMonth, next: showNextMonth }}>
+        <>
             <DiaryHeader title="전체 일기" backHref="/diaries" />
 
             {/* 월 선택: 이전 달, 다음 달로 넘긴다 (비어 있으면 전체) */}
             <View className="flex-row items-center gap-2">
-                <OutlineButton
-                    label="◀"
-                    disabled={!showPreviousMonth}
-                    onPress={() => showPreviousMonth?.()}
-                />
+                <OutlineButton label="◀" disabled={!previous} onPress={() => previous && onMonth(previous)} />
                 <Text className="flex-1 text-center font-semibold">{month ? formatMonth(month) : "전체"}</Text>
-                <OutlineButton
-                    label="▶"
-                    disabled={!showNextMonth}
-                    onPress={() => showNextMonth?.()}
-                />
-                <OutlineButton label="전체" disabled={!month} onPress={() => changeMonth("")} />
+                <OutlineButton label="▶" disabled={!next} onPress={() => next && onMonth(next)} />
+                <OutlineButton label="전체" disabled={!month} onPress={() => onMonth("")} />
             </View>
 
             {isPending && <Loading />}
@@ -91,17 +82,50 @@ export default function DiaryAllScreen() {
 
                     {data.totalPages > 1 && (
                         <View className="flex-row items-center justify-center gap-3">
-                            <OutlineButton label="이전" disabled={page === 0} onPress={() => setPage(page - 1)} />
+                            <OutlineButton label="이전" disabled={page === 0} onPress={() => onPage(page - 1)} />
                             <Text className="text-sm">{page + 1} / {data.totalPages}</Text>
                             <OutlineButton
                                 label="다음"
                                 disabled={page + 1 >= data.totalPages}
-                                onPress={() => setPage(page + 1)}
+                                onPress={() => onPage(page + 1)}
                             />
                         </View>
                     )}
                 </>
             )}
+        </>
+    );
+}
+
+// 전체보기: 이번 달부터 월별로 보여주고, 한 달에 20개가 넘으면 다음 페이지로 나눈다
+export default function DiaryAllScreen() {
+
+    const thisMonth = todayKst().slice(0, 7)
+    const [month, setMonth] = useState(thisMonth) // 처음에는 이번 달, 비어 있으면 전체
+    const [page, setPage] = useState(0)
+
+    const changeMonth = (value: string) => {
+        setMonth(value)
+        setPage(0)
+    }
+
+    const previous = previousMonth(month, thisMonth)
+    const next = nextMonth(month, thisMonth)
+    const sideView = (value: string) => <MonthView month={value} page={0} onMonth={changeMonth} onPage={setPage} />
+
+    return (
+        // 오른쪽으로 밀면 이전 달(과거), 왼쪽으로 밀면 다음 달(최근)
+        <DiaryScreen
+            scrollResetKey={`${month}-${page}`}
+            swipePages={{
+                key: month,
+                previous: previous ? () => changeMonth(previous) : undefined,
+                next: next ? () => changeMonth(next) : undefined,
+                previousView: previous ? sideView(previous) : undefined,
+                nextView: next ? sideView(next) : undefined
+            }}
+        >
+            <MonthView month={month} page={page} onMonth={changeMonth} onPage={setPage} />
         </DiaryScreen>
     );
 }
