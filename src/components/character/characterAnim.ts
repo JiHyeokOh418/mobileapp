@@ -93,8 +93,13 @@ const POINT_JUMP_SOURCES: Record<number, number> = {
   4: require('@/assets/images/character/anim/point_jump/point_jump_4_bloom.webp'),
 };
 
-/** point_jump 한 번 재생 시간 */
-export const POINT_JUMP_DURATION_MS = 2200;
+/**
+ * point_jump 를 보여 주는 시간. 그림 길이(2.2초)보다 짧게 잡는다.
+ * - 그림 끝에 맞추면, 평소 그림으로 바꾸기 전에 그림이 처음부터 다시 재생돼(Android 는 1회 재생 설정을 무시할 수 있음)
+ *   시작의 웅크리는 동작(2~6 프레임)이 잠깐 보여 캐릭터가 아래로 내려갔다 올라오는 것처럼 보인다
+ * - 32 프레임(1.6초) 뒤로는 평소 자세 그대로라, 그 사이(38 프레임)에 바꾼다
+ */
+export const POINT_JUMP_DURATION_MS = 1900;
 
 /** 움직이는 그림이 있는 단계·꽃인지 (3·4단계는 벚꽃뿐) */
 function hasAnim(level: number, flowerId: number | null | undefined): boolean {
