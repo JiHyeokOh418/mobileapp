@@ -52,6 +52,18 @@ const colors = {
   'home-sparkle': '#FBD15B',
   'home-dot-pink': '#F7C6D6',
   'home-figure-shadow': 'rgba(31, 38, 51, 0.08)',
+  /** 홈 위쪽 날씨 장면: 하늘 위 진한 글자 / 보조 글자 */
+  'home-sky-ink': '#16304F',
+  'home-sky-ink-sub': '#2E4A6B',
+  /** 하늘 위 반투명 칸(bg-chip)의 흰 테두리 */
+  'glass-line': 'rgba(255, 255, 255, 0.9)',
+  /** 홈 배지: 레벨(연하늘 + 진파랑 글자) / 포인트(연노랑 + 진갈색 글자) */
+  'home-badge-level': '#CFE6F7',
+  'home-badge-level-text': '#1F4E85',
+  'home-badge-point': '#F6E27A',
+  'home-badge-point-text': '#6E470C',
+  /** 언덕 위 마음이 발밑 그림자 */
+  'home-hill-shadow': 'rgba(50, 80, 40, 0.2)',
   /** 연한 선: 홈 완료한 돌봄 카드 테두리, 캐릭터 장식 점 (초록 테마) */
   'line-soft-blue': '#C9E0B5',
 
