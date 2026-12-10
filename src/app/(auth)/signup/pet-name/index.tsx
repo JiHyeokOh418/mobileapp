@@ -7,8 +7,11 @@ import AuthPrimaryButton from '@/components/auth/AuthPrimaryButton';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import SignupHeader, { SIGNUP_TOTAL_STEPS } from '@/components/auth/SignupHeader';
 import { PET_NAME_MAX_LENGTH } from '@/constants/auth';
+import { useRenameCharacter } from '@/hooks/useCharacter';
 import useSignupStore from '@/stores/useSignupStore';
 import { colors } from '@/theme';
+
+const SAVE_ERROR_MESSAGE = '이름을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
 // 회원가입 2/2 마음이 이름 짓기 (약관 동의 다음)
 export default function SignupPetName() {
@@ -18,17 +21,32 @@ export default function SignupPetName() {
   const trimmed = petName.trim();
   const isValid = trimmed.length > 0;
 
+  const renameMutation = useRenameCharacter();
+
+  // 이름을 캐릭터에 저장하고 홈으로 (서버가 앞뒤 공백을 지우지만 보내기 전에도 지운다)
   const onPressNext = () => {
-    // TODO: 마음이 이름 저장 API 연결 (보류). 저장 전까지는 입력값을 쓰지 않고 가입 임시값만 비운다
-    saved.reset();
-    router.replace('/home');
+    if (renameMutation.isPending) return;
+    renameMutation.mutate(trimmed, {
+      onSuccess: () => {
+        saved.reset();
+        router.replace('/home');
+      },
+      onError: (error) => console.warn('[SignupPetName] save failed', error),
+    });
   };
 
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <AuthScreenContainer
         // 소셜 가입으로 이미 로그인한 상태라 "로그인" 링크는 두지 않는다
-        footer={<AuthPrimaryButton label="다음" onPress={onPressNext} disabled={!isValid} />}
+        footer={
+          <>
+            {renameMutation.isError && (
+              <Text className="mb-3 text-center font-noto text-14 text-ink-sub">{SAVE_ERROR_MESSAGE}</Text>
+            )}
+            <AuthPrimaryButton label="다음" onPress={onPressNext} disabled={!isValid || renameMutation.isPending} />
+          </>
+        }
       >
         <SignupHeader step={2} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
 
