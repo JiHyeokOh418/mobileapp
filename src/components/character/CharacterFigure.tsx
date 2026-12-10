@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image, View } from 'react-native';
 
 import AnimatedImage from '@/components/common/AnimatedImage';
@@ -6,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { getIdleAnimSource, getPointJumpSource } from './characterAnim';
 import { getCharacterLayers, type CharacterLayerParams } from './characterAssets';
 
-/** 그림이 바뀔 때 겹쳐 바꾸는 시간 */
+/** 표정이 바뀔 때 겹쳐 바꾸는 시간 */
 const FIGURE_TRANSITION_MS = 150;
 
 interface CharacterFigureProps extends CharacterLayerParams {
@@ -30,9 +31,10 @@ interface CharacterFigureProps extends CharacterLayerParams {
  * - idle 352×464 캔버스는 480 캔버스의 (64.5, 7.5) 에서 시작하는 같은 배율 영역
  * - 프레임 기준: 너비 115.03% (= 352 / 306), 높이 103.11% (= 464 / 450), 왼쪽 -7.03% (= -21.5 / 306), 위 -1.67% (= -7.5 / 450)
  * - point_jump 352×534 캔버스는 idle 캔버스 위로 70 을 더한 것: 높이 118.67% (= 534 / 450), 위 -17.22% (= -77.5 / 450)
- * - idle·점프 모두 점프 캔버스 크기 상자 하나에 넣고 아래에 맞춘다 (idle 은 아래 464 부분에 그대로 들어간다).
- *   상자 크기가 바뀌면 겹쳐 바꾸는 동안 이전 그림이 새 상자에 맞춰 줄어 보이므로 상자는 바꾸지 않는다
- * - 그림이 바뀔 때(표정 변화·점프) 짧게 겹쳐 바꿔서 툭 끊기지 않게 한다
+ * - 표정이 바뀔 때는 idle 그림을 짧게 겹쳐 바꿔서 툭 끊기지 않게 한다
+ * - 점프는 idle 그림을 갈아 끼우지 않고 위에 따로 올린다. 점프 그림이 화면에 나타나면 idle 을 숨기고,
+ *   점프가 끝나면 점프 그림을 치워 계속 재생되던 idle 을 바로 보여 준다.
+ *   (같은 칸에서 점프 ↔ idle 로 갈아 끼우면 iOS 에서 바뀌는 순간 캐릭터가 아래로 내려갔다 올라오는 것처럼 보였다)
  */
 export default function CharacterFigure({
   level,
@@ -46,6 +48,9 @@ export default function CharacterFigure({
   const layers = getCharacterLayers({ level, expressionId, flowerId });
   const idleSource = animated ? getIdleAnimSource({ level, expressionId, flowerId }) : null;
   const jumpSource = animated && jumping ? getPointJumpSource({ level, flowerId }) : null;
+  /** 점프 그림이 화면에 나타났는지 (나타나기 전에 idle 을 숨기면 잠깐 비어 보인다) */
+  const [jumpDisplayed, setJumpDisplayed] = useState(false);
+  if (!jumpSource && jumpDisplayed) setJumpDisplayed(false);
 
   return (
     <View
@@ -56,14 +61,24 @@ export default function CharacterFigure({
     >
       <View className="aspect-[0.68] h-full">
         {idleSource ? (
-          <AnimatedImage
-            source={jumpSource ?? idleSource}
-            autoplay
-            contentFit="contain"
-            contentPosition="bottom"
-            transition={FIGURE_TRANSITION_MS}
-            className="absolute left-[-7.03%] top-[-17.22%] h-[118.67%] w-[115.03%]"
-          />
+          <>
+            <AnimatedImage
+              source={idleSource}
+              autoplay
+              contentFit="contain"
+              transition={FIGURE_TRANSITION_MS}
+              className={cn('absolute left-[-7.03%] top-[-1.67%] h-[103.11%] w-[115.03%]', jumpDisplayed && 'opacity-0')}
+            />
+            {jumpSource && (
+              <AnimatedImage
+                source={jumpSource}
+                autoplay
+                contentFit="contain"
+                onDisplay={() => setJumpDisplayed(true)}
+                className="absolute left-[-7.03%] top-[-17.22%] h-[118.67%] w-[115.03%]"
+              />
+            )}
+          </>
         ) : (
           <View className="absolute left-[-28.1%] top-[-3.33%] aspect-square w-[156.86%]">
             {[layers.body, layers.expression, layers.plant].map((source, index) => (
