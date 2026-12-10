@@ -28,6 +28,7 @@ import {
 import { usePointSummary } from '@/hooks/usePoints';
 import { useRoomSheet } from '@/hooks/useRoomSheet';
 import { useShopQuery } from '@/hooks/useShop';
+import { usePointGainHold } from '@/lib/pointGain';
 import { careActions, type CareActionId } from '@/constants/myroom';
 
 const ITEM_USE_ERROR_FALLBACK = '사용하지 못했어요. 잠시 후 다시 시도해 주세요.';
@@ -73,6 +74,8 @@ export default function My() {
   const [sheet, setSheet] = useState<SheetState | null>(null);
   // 성장 연출. 있으면 결과 시트보다 먼저 보여 주고, 닫으면 결과 시트가 이어서 열린다
   const [levelUp, setLevelUp] = useState<LevelUpEffect | null>(null);
+  // 결과 시트·성장 연출(Modal)이 떠 있는 동안은 포인트 획득 배너를 기다리게 한다 (Modal 아래에 가려지므로)
+  usePointGainHold(sheet !== null || levelUp !== null);
   // 연출이 끝나는 타이머가 다시 그려질 때마다 초기화되지 않게 함수를 고정한다
   const closeLevelUp = useCallback(() => setLevelUp(null), []);
   // 방에서 터치로 고른 가구·마음이 (그 아래에 옮기기·배치 해제 버튼)

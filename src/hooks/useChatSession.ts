@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { MISSION_ID } from '@/apis/careTask.api';
 import { chatApi, type ChatExpression, type ChatMessage, type ChatSession, type MessageRole } from '@/apis/chat.api';
 import { CHAT_GREETING } from '@/components/counsel/chat/chatCopy';
 import { canEnterCounsel, getCounselAccess, type CounselAccess } from '@/hooks/useMainSession';
+import { checkPointGain } from '@/lib/pointGain';
 
 /** 화면에 그리는 말풍선 1개 */
 export interface ChatItem {
@@ -160,6 +162,8 @@ export function useChatSession() {
         ]);
         setPending(null);
         if (response.sessionStatus !== 'active') setIsEnded(true);
+        // 첫 메시지면 서버가 '마음이와 대화하기' 일일목표를 달성시킨다 → 답변 말풍선이 먼저 보이게 조금 늦게 배너
+        void checkPointGain({ missionId: MISSION_ID.chat, delayMs: 600 });
       } catch (error) {
         console.warn('[useChatSession] send failed', error);
         setPending({ ...message, status: 'failed' });
