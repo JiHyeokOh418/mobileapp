@@ -36,7 +36,7 @@ export default function ProfileCard({
         accessibilityRole="button"
         accessibilityLabel={`프로필 그림 바꾸기, 지금 ${image.label}`}
         onPress={() => setSheetOpen(true)}
-        className="h-[72px] w-[72px] items-center justify-center rounded-card-lg border-2 border-line-blue bg-fill active:opacity-70"
+        className="h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-line-blue bg-fill active:opacity-70"
       >
         <Image
           source={image.source}
