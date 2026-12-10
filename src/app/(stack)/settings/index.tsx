@@ -46,14 +46,14 @@ export default function Settings() {
   const { requestLogout } = useLogout();
 
   const confirmWithdraw = () =>
-    Alert.alert('회원 탈퇴', '탈퇴하면 그동안의 기록을 다시 볼 수 없어요. 정말 탈퇴할까요?', [
-      { text: '조금 더 있을게요', style: 'cancel' },
+    Alert.alert('회원 탈퇴', '탈퇴하면 기록과 포인트가 모두 사라지고 되돌릴 수 없어요. 정말 탈퇴할까요?', [
+      { text: '취소', style: 'cancel' },
       {
         text: '탈퇴하기',
         style: 'destructive',
         onPress: () =>
           withdraw.mutate(undefined, {
-            onError: () => Alert.alert('잠시 처리하지 못했어요', '조금 뒤에 다시 시도해 주세요'),
+            onError: () => Alert.alert('탈퇴하지 못했어요', '잠시 후 다시 시도해 주세요.'),
           }),
       },
     ]);
