@@ -65,7 +65,7 @@ function SheetBody({ step, target, ...props }: SheetBodyProps) {
   const insets = useSafeAreaInsets();
   const [slide] = useState(() => new Animated.Value(1));
 
-  // 아래에서 올라오는 등장 애니메이션 (PurchaseSheet 와 같은 방식)
+  // 아래에서 올라오는 등장 애니메이션
   useEffect(() => {
     Animated.timing(slide, { toValue: 0, duration: 250, useNativeDriver: true }).start();
   }, [slide]);

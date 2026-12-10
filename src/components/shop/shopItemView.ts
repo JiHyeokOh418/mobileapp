@@ -1,15 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { PURCHASE_QUANTITY_MAX, PURCHASE_QUANTITY_MIN, type ItemCategory, type Season, type ShopItem } from '@/apis/shop.api';
+import { PURCHASE_QUANTITY_MAX, PURCHASE_QUANTITY_MIN, type Season, type ShopItem } from '@/apis/shop.api';
 import { getItemImage, isBasicItem } from '@/components/item/itemAssets';
-
-/** 상점 탭 (간식 / 가구). 배경·케어 카테고리는 아직 상점 탭이 없다 */
-export type ShopTab = Extract<ItemCategory, 'snack' | 'furniture'>;
-
-export const SHOP_TABS: { id: ShopTab; label: string }[] = [
-  { id: 'snack', label: '간식' },
-  { id: 'furniture', label: '가구' },
-];
 
 export const SEASON_LABEL: Record<Season, string> = {
   spring: '봄',
@@ -35,8 +27,6 @@ export function getLockedLevel(item: ShopItem, accountLevel: number): number | n
   if (unlockLevel > accountLevel) return unlockLevel;
   return item.locked ? unlockLevel : null;
 }
-
-export const getLockLabel = (level: number) => `Lv.${level}이 되면 열려요`;
 
 /** 에셋은 모두 앱에 있으므로 고정 id 로 찾는다 (imageUrl 은 쓰지 않음) */
 export const getShopItemImage = (item: ShopItem): ImageSourcePropType | null => getItemImage(item.itemId);

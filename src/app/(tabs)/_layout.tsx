@@ -8,7 +8,12 @@ import BottomTabBar from '@/components/layout/BottomTabBar';
  */
 export default function TabsLayout() {
   return (
-    <Tabs tabBar={(props) => <BottomTabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tabs
+      tabBar={(props) => <BottomTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
+      // 뒤로가기: 첫 탭(홈) 대신 직전에 있던 탭으로
+      backBehavior="history"
+    >
       <Tabs.Screen name="home" options={{ title: '홈' }} />
       <Tabs.Screen name="counsel" options={{ title: '대화' }} />
       <Tabs.Screen name="record" options={{ title: '기록' }} />

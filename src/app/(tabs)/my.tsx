@@ -33,6 +33,7 @@ import { useRoomSheet } from '@/hooks/useRoomSheet';
 import { useShopQuery } from '@/hooks/useShop';
 import { usePointGainHold } from '@/lib/pointGain';
 import { careActions, type CareActionId } from '@/constants/myroom';
+import { layout } from '@/theme';
 
 const ITEM_USE_ERROR_FALLBACK = '사용하지 못했어요. 잠시 후 다시 시도해 주세요.';
 const PLAY_ERROR_FALLBACK = '놀아주지 못했어요. 잠시 후 다시 시도해 주세요.';
@@ -86,8 +87,20 @@ export default function My() {
   const [careEffect, setCareEffect] = useState<CareEffect | null>(null);
   const endCareEffect = useCallback(() => setCareEffect(null), []);
   const reduceMotion = useReducedMotion();
+  // 가방이 열린 채로 돌봄을 하면 연출이 끝날 때까지 가방을 닫아 둔다 ("짠!" 연출이 올라온 시트에 가려지지 않게).
+  // 닫히는 동안(isBagClosing)은 연출·결과 창을 미뤘다가, 다 닫히면 시작한다. 결과 창을 닫으면 다시 연다
+  const [isBagClosing, setIsBagClosing] = useState(false);
+  const reopenBagRef = useRef(false);
+  const bagCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 요청 성공 콜백은 요청할 때의 렌더를 잡고 있으므로, 응답 시점의 가방 상태는 ref 로 읽는다
+  const isInventoryOpenRef = useRef(isInventoryOpen);
+  useEffect(() => {
+    isInventoryOpenRef.current = isInventoryOpen;
+  }, [isInventoryOpen]);
   // 결과 시트·연출(Modal)이 떠 있는 동안은 포인트 획득 배너를 기다리게 한다 (Modal 아래에 가려지므로)
-  usePointGainHold(sheet !== null || levelUp !== null || accountLevelUp !== null || careEffect !== null);
+  usePointGainHold(
+    sheet !== null || levelUp !== null || accountLevelUp !== null || careEffect !== null || isBagClosing,
+  );
   // 연출이 끝나는 타이머가 다시 그려질 때마다 초기화되지 않게 함수를 고정한다
   const closeLevelUp = useCallback(() => setLevelUp(null), []);
   // 방에서 터치로 고른 가구·마음이 (그 아래에 옮기기·배치 해제 버튼)
@@ -111,6 +124,19 @@ export default function My() {
 
   // 다른 화면으로 나가면 선택을 푼다 (배치 화면에서 돌아왔을 때 버튼이 남아 있지 않게)
   useFocusEffect(useCallback(() => () => setSelection(null), []));
+
+  // 연출 도중 다른 화면으로 나가면 가방을 다시 열지 않는다 (나가면 가방은 닫힘으로 초기화된다)
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        if (bagCloseTimer.current) clearTimeout(bagCloseTimer.current);
+        bagCloseTimer.current = null;
+        setIsBagClosing(false);
+        reopenBagRef.current = false;
+      },
+      [],
+    ),
+  );
 
   useEffect(() => {
     if (bag !== 'open') return;
@@ -146,8 +172,23 @@ export default function My() {
 
   /** 해금 카드의 "상점 가기": 연출이 닫힌 뒤 결과 시트는 건너뛰고 상점으로 */
   const goShopFromUnlock = () => {
+    reopenBagRef.current = false;
     closeSheet();
     router.push('/shop');
+  };
+
+  /** 가방이 열려 있으면 닫고, 다 닫힐 때까지(시트 애니메이션 시간) 연출을 미룬다 */
+  const hideBagForEffects = () => {
+    if (!isInventoryOpenRef.current) return;
+    reopenBagRef.current = true;
+    setSelection(null);
+    closeInventory();
+    setIsBagClosing(true);
+    if (bagCloseTimer.current) clearTimeout(bagCloseTimer.current);
+    bagCloseTimer.current = setTimeout(() => {
+      bagCloseTimer.current = null;
+      setIsBagClosing(false);
+    }, layout.room.sheetAnimationMs);
   };
 
   /**
@@ -162,6 +203,7 @@ export default function My() {
     accountLevelBefore: number | null,
     statsBefore: { hunger: number; dirtiness: number } | null,
   ) => {
+    hideBagForEffects();
     if (!reduceMotion) setCareEffect(getCareEffect(target, result, statsBefore));
     setLevelUp(levelBefore === null ? null : getLevelUpEffect(levelBefore, result.characterLevel, flowerBefore));
     setAccountLevelUp(getAccountLevelUp(accountLevelBefore, result));
@@ -200,7 +242,7 @@ export default function My() {
   // 간식주기·씻기기(기본 아이템 id 2, 1)·놀아주기는 확인 없이 바로 요청하고, 실패하면 안내만 띄운다
   const onPressCareAction = (id: CareActionId) => {
     // 연출 중에는 다음 돌봄을 받지 않는다 (연출이 끝나면 결과 시트가 이어서 열린다)
-    if (isRequesting || careEffect) return;
+    if (isRequesting || careEffect || isBagClosing) return;
     const label = careActions.find((action) => action.id === id)?.label ?? '';
     if (id === 'play') {
       requestPlay(label);
@@ -232,6 +274,16 @@ export default function My() {
     play.reset();
   };
 
+  /** 결과 창을 닫을 때, 연출 때문에 닫아 둔 가방이면 다시 연다 (창이 사라지는 동안 같이 올라온다) */
+  const onCloseItemUseSheet = () => {
+    const reopen = sheet?.step === 'complete' && reopenBagRef.current;
+    closeSheet();
+    if (reopen) {
+      reopenBagRef.current = false;
+      openInventory();
+    }
+  };
+
   // 가구는 시트를 닫고 배치 화면으로 (탭바·시트 없이 방 장면만)
   const onPlaceFurniture = (item: BagItem) => {
     closeSheet();
@@ -240,6 +292,8 @@ export default function My() {
 
   // 가방을 열고 닫을 때는 선택을 푼다 (장면이 위로 밀려 버튼 위치가 어긋나지 않게)
   const onToggleInventory = () => {
+    // 연출 중에는 가방을 열지 않는다 (연출이 다시 가려지지 않게. 결과 창을 닫으면 알아서 열린다)
+    if (isBagClosing || careEffect) return;
     setSelection(null);
     toggleInventory();
   };
@@ -285,7 +339,8 @@ export default function My() {
         onPressMove={onPressMove}
         onPressRemove={onPressRemove}
         actionsDisabled={removeFurniture.isPending}
-        careEffect={careEffect}
+        // 가방이 다 닫힌 뒤에 시작한다
+        careEffect={isBagClosing ? null : careEffect}
         onCareEffectDone={endCareEffect}
       />
 
@@ -317,19 +372,19 @@ export default function My() {
       </CareSheet>
 
       {/* "짠!" 연출이 끝난 뒤에 */}
-      <LevelUpOverlay effect={careEffect ? null : levelUp} onClose={closeLevelUp} />
+      <LevelUpOverlay effect={careEffect || isBagClosing ? null : levelUp} onClose={closeLevelUp} />
 
       {/* 성장 연출 다음 → 결과 시트 전 */}
       <AccountLevelUpOverlay
-        effect={levelUp || careEffect ? null : accountLevelUp}
+        effect={levelUp || careEffect || isBagClosing ? null : accountLevelUp}
         anchorRef={levelPillRef}
         onDone={closeAccountLevelUp}
         onPressShop={goShopFromUnlock}
       />
 
       <ItemUseSheet
-        // 성장·계정 레벨업 연출 중에는 숨겨 두었다가 연출이 끝나면 연다
-        target={levelUp || accountLevelUp || careEffect ? null : (sheet?.target ?? null)}
+        // 가방이 닫히는 중·성장·계정 레벨업 연출 중에는 숨겨 두었다가 연출이 끝나면 연다
+        target={levelUp || accountLevelUp || careEffect || isBagClosing ? null : (sheet?.target ?? null)}
         step={sheet?.step ?? 'confirm'}
         result={sheet?.result ?? null}
         character={character}
@@ -339,7 +394,7 @@ export default function My() {
             ? getInteractionErrorMessage(itemUse.error, ITEM_USE_ERROR_FALLBACK)
             : null
         }
-        onClose={closeSheet}
+        onClose={onCloseItemUseSheet}
         onConfirm={() => sheet?.target.kind === 'item' && requestItemUse(sheet.target.item)}
         onPlaceFurniture={onPlaceFurniture}
       />

@@ -136,7 +136,7 @@ export default function SleepScreen() {
     <ScreenContainer>
       <TitleBar
         title="수면 기록"
-        onPressBack={() => goBack('/home')}
+        onPressBack={() => goBack('/record')}
         rightAction={{ icon: 'add', accessibilityLabel: '수면 기록하기', onPress: openNew }}
       />
       {body}
