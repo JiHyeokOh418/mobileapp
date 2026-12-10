@@ -5,6 +5,7 @@ import type { BagItem } from '@/apis/bag.api';
 import type { Season } from '@/apis/shop.api';
 import { getItemImage } from '@/components/item/itemAssets';
 import NamePlate from '@/components/myroom/NamePlate';
+import { TILE_STYLE } from '@/components/myroom/woodStyles';
 import { cn, toRows } from '@/lib/utils';
 import { colors } from '@/theme';
 
@@ -17,12 +18,6 @@ const SEASON_BADGE: Partial<Record<Season, { label: string; className: string }>
   autumn: { label: '가을', className: 'bg-season-autumn' },
   winter: { label: '겨울', className: 'bg-season-winter' },
 };
-
-/** 아이템 칸 크림색 바탕과 아래 두께감 (className 으로 줄 수 없어 style 로 전달) */
-const SLOT_STYLE = {
-  backgroundImage: `linear-gradient(180deg, ${colors['room-tile-top']} 0%, ${colors['room-tile-bottom']} 100%)`,
-  boxShadow: `inset 0px -4px 0px ${colors['room-tile-shade']}`,
-} as const;
 
 interface InventoryPanelProps {
   /** 표시할 가방 아이템 (기본 아이템은 화면에서 미리 걸러서 넘긴다) */
@@ -81,7 +76,7 @@ export default function InventoryPanel({ items, onClose, onPressItem }: Inventor
                     accessibilityLabel={`${badge ? `${badge.label} 아이템 ` : ''}${item.name} ${item.quantity}개`}
                     onPress={() => onPressItem(item.itemId)}
                     className="aspect-square flex-1 items-center justify-center rounded-2xl border-2 border-room-slot-line active:opacity-80"
-                    style={SLOT_STYLE}
+                    style={TILE_STYLE.slot}
                   >
                     {image ? (
                       <Image source={image} resizeMode="contain" className="h-[46px] w-[46px]" />

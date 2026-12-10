@@ -15,36 +15,10 @@ import {
 import { getFurnitureKey, getItemImage, isBasicItem } from '@/components/item/itemAssets';
 import NamePlate from '@/components/myroom/NamePlate';
 import RoomIcon from '@/components/myroom/RoomIcon';
+import { BURST_STYLE, CREAM_CARD_SHADOW, INFO_BOX_SHADOW, ROOM_BUTTON_STYLE, TILE_STYLE, WOOD_STYLE } from '@/components/myroom/woodStyles';
 import { SEASON_LABEL, withObjectParticle } from '@/components/shop/shopItemView';
 import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
-
-/* 마이룸 나무판 스타일 (className 으로 줄 수 없는 그라데이션·안쪽 그림자는 RN 내장 backgroundImage / boxShadow 로 전달) */
-const WOOD_FRAME_STYLE = {
-  backgroundImage: `linear-gradient(180deg, ${colors['room-wood-top']} 0%, ${colors['room-wood-bottom']} 100%)`,
-  boxShadow: 'inset 0px 3px 0px rgba(255, 255, 255, 0.25), 0px 8px 20px rgba(0, 0, 0, 0.35)',
-} as const;
-const CREAM_CARD_SHADOW = `inset 0px 3px 0px rgba(255, 255, 255, 0.8), inset 0px -3px 0px ${colors['room-tile-shade']}`;
-const INFO_BOX_SHADOW = 'inset 0px 2px 3px rgba(110, 67, 34, 0.18)';
-const ITEM_TILE_STYLE = {
-  backgroundImage: `linear-gradient(180deg, ${colors['room-tile-top']} 0%, ${colors['room-tile-bottom']} 100%)`,
-  boxShadow: `inset 0px -4px 0px ${colors['room-tile-shade']}, 0px 3px 0px ${colors['room-tile-line']}`,
-} as const;
-/** 결과 창 위로 걸쳐 나오는 큰 동그라미 액자 */
-const BURST_STYLE = {
-  backgroundImage: `radial-gradient(circle, ${colors['room-burst-center']} 0%, ${colors['room-burst-edge']} 100%)`,
-  boxShadow: `0px 4px 0px ${colors['room-tile-line']}`,
-} as const;
-const BUTTON_STYLE = {
-  primary: {
-    backgroundImage: `linear-gradient(180deg, ${colors['room-btn-green-top']} 0%, ${colors['room-btn-green-bottom']} 100%)`,
-    boxShadow: `inset 0px 3px 0px rgba(255, 255, 255, 0.45), inset 0px -4px 0px ${colors['room-btn-green-shade']}, 0px 3px 0px ${colors['room-tile-line']}`,
-  },
-  secondary: {
-    backgroundImage: `linear-gradient(180deg, ${colors['room-tile-top']} 0%, ${colors['room-tile-bottom']} 100%)`,
-    boxShadow: `inset 0px 3px 0px rgba(255, 255, 255, 0.45), inset 0px -4px 0px ${colors['room-tile-shade']}, 0px 3px 0px ${colors['room-tile-line']}`,
-  },
-} as const;
 
 export type ItemUseStep = 'confirm' | 'complete';
 
@@ -113,7 +87,7 @@ function SheetBody({ step, target, ...props }: SheetBodyProps) {
       >
         {/* 하단 인셋은 기기마다 달라 className 으로 줄 수 없음 */}
         <View className="px-2.5" style={{ paddingBottom: insets.bottom + 12 }}>
-          <View className="rounded-[26px] border-[3px] border-room-wood-line p-2.5" style={WOOD_FRAME_STYLE}>
+          <View className="rounded-[26px] border-[3px] border-room-wood-line p-2.5" style={WOOD_STYLE.frame}>
             <View className="rounded-[18px] bg-room-drawer px-4 pb-4 pt-[18px]" style={{ boxShadow: CREAM_CARD_SHADOW }}>
               {content}
             </View>
@@ -166,7 +140,7 @@ function SheetButton({
         'h-[48px] flex-1 items-center justify-center rounded-2xl border-[2.5px] border-room-tile-line active:opacity-80',
         disabled && 'opacity-40',
       )}
-      style={BUTTON_STYLE[variant]}
+      style={ROOM_BUTTON_STYLE[variant]}
     >
       {loading ? (
         <ActivityIndicator color={primary ? colors['on-primary'] : colors['room-ink']} />
@@ -341,7 +315,7 @@ function ItemTile({ itemId }: { itemId: number }) {
   return (
     <View
       className="h-[76px] w-[76px] items-center justify-center rounded-[18px] border-[2.5px] border-room-tile-line"
-      style={ITEM_TILE_STYLE}
+      style={TILE_STYLE.item}
     >
       <ItemImage itemId={itemId} size={48} />
     </View>

@@ -6,6 +6,7 @@ import RoundIconButton from '@/components/layout/RoundIconButton';
 import HudPill from '@/components/myroom/HudPill';
 import MascotInfoCard from '@/components/myroom/MascotInfoCard';
 import RoomIcon, { type RoomIconName } from '@/components/myroom/RoomIcon';
+import { EDGE_TAB_SHADOW } from '@/components/myroom/woodStyles';
 import { colors, layout } from '@/theme';
 
 /** 방 위에 바로 올라가는 흰 숫자: RN 은 글자 테두리가 없어서 짙은 갈색 그림자로 테두리처럼 보이게 한다 */
@@ -38,9 +39,6 @@ function RoomStat({ icon, label, value }: { icon: RoomIconName; label: string; v
     </View>
   );
 }
-
-/** 반투명 탭 테두리·그림자 (바깥 옅은 회색 선 + 아래 그림자, className 으로 줄 수 없어 boxShadow 로 전달) */
-const EDGE_TAB_SHADOW = '0px 0px 0px 1px rgba(120, 110, 100, 0.25), -2px 3px 8px rgba(60, 30, 10, 0.18)';
 
 /** 오른쪽 메뉴 버튼: 화면 오른쪽 끝에 붙은 반투명 반원 탭 (안에 아이콘 + 이름) */
 function RoomMenuButton({ label, icon, onPress }: { label: string; icon: RoomIconName; onPress?: () => void }) {

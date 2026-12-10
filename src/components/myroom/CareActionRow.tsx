@@ -3,23 +3,11 @@ import { Pressable, Text, View } from 'react-native';
 import NamePlate from '@/components/myroom/NamePlate';
 import RoomIcon, { type RoomIconName } from '@/components/myroom/RoomIcon';
 import type { CareAction, CareActionId } from '@/constants/myroom';
-import { colors } from '@/theme';
+import { TILE_STYLE } from '@/components/myroom/woodStyles';
 
 /** 타일 크기와 그 위로 튀어나오는 아이콘 크기 (레퍼런스: 아이콘이 감싸는 칸보다 크다) */
 const TILE_SIZE = 56;
 const TILE_ICON_SIZE = 62;
-
-/** 크림색(기본) / 노란색(가방 열림) 타일 바탕과 두께감 (className 으로 줄 수 없어 style 로 전달) */
-const TILE_STYLE = {
-  normal: {
-    backgroundImage: `linear-gradient(180deg, ${colors['room-tile-top']} 0%, ${colors['room-tile-bottom']} 100%)`,
-    boxShadow: `inset 0px 3px 0px rgba(255, 255, 255, 0.7), inset 0px -5px 0px ${colors['room-tile-shade']}, 0px 2px 0px ${colors['room-tile-line']}`,
-  },
-  highlighted: {
-    backgroundImage: `linear-gradient(180deg, ${colors['room-tile-on-top']} 0%, ${colors['room-tile-on-bottom']} 100%)`,
-    boxShadow: `inset 0px 3px 0px rgba(255, 255, 255, 0.7), inset 0px -5px 0px ${colors['room-tile-on-shade']}, 0px 2px 0px ${colors['room-tile-line']}`,
-  },
-} as const;
 
 interface ActionTileProps {
   label: string;
@@ -44,7 +32,7 @@ function ActionTile({ label, icon, highlighted, costLabel, accessibilityLabel, a
     >
       <View
         className="-mt-[18px] items-center rounded-[17px] border-[2.5px] border-room-tile-line"
-        style={{ width: TILE_SIZE, height: TILE_SIZE, ...TILE_STYLE[highlighted ? 'highlighted' : 'normal'] }}
+        style={{ width: TILE_SIZE, height: TILE_SIZE, ...TILE_STYLE[highlighted ? 'careOn' : 'care'] }}
       >
         {/* 위쪽 반짝 하이라이트 */}
         <View className="absolute inset-x-2.5 top-[5px] h-2 rounded-[5px] bg-room-tile-gloss" />
