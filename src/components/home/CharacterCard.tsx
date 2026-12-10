@@ -16,9 +16,9 @@ interface CharacterCardProps {
   onPressChat: () => void;
 }
 
-/** 캐릭터 + 대화 CTA 영역. 캐릭터는 표정이 바뀌고, 누르면 반응하고, 포인트가 늘면 한 번 뛴다 */
+/** 캐릭터 + 대화 CTA 영역. 캐릭터는 표정이 바뀌고, 누르면 한 번 뛴다 */
 export default function CharacterCard({ characterName, totalPoints, character, onPressChat }: CharacterCardProps) {
-  const lively = useLivelyExpression(character, { points: totalPoints, celebrateCare: true });
+  const lively = useLivelyExpression(character, { celebrateCare: true });
   const label = characterName ? `${characterName} 캐릭터` : '캐릭터';
 
   return (

@@ -17,15 +17,14 @@ import type { LivelyCharacterParams } from '@/components/character/characterProf
 import useCharacterReactionStore from '@/stores/useCharacterReactionStore';
 
 interface LivelyExpressionOptions {
-  /** 보유 포인트. 넘기면 화면에 돌아왔을 때 늘어 있으면 한 번 뛴다 */
-  points?: number | null;
   /** true 면 돌봄 뒤 이 화면에 처음 보일 때 기뻐한다 (한 화면에서만 켠다) */
   celebrateCare?: boolean;
 }
 
 /**
  * 캐릭터를 살아 있어 보이게 하는 표정 변화 (규칙은 characterExpression.ts).
- * - 상태·밤 표정, 가만히 있을 때 가끔 다른 표정, 돌봄 반응, 터치·포인트 점프
+ * - 상태·밤 표정, 가만히 있을 때 가끔 다른 표정, 돌봄 반응, 터치 점프
+ *   (포인트 획득 점프는 공통 포인트 획득 배너(PointGainBanner)가 보여 준다)
  * - 터치하면 뛰는 그림이 있으면 점프만 한다 (그림 안에 표정 연기가 있어 표정 반응을 겹치면 끝에 표정이 여러 번 바뀐다).
  *   뛰는 그림이 없거나(벚꽃이 아닌 3·4단계) 동작 줄이기 설정이면 표정만 바뀐다
  * - 동작 줄이기 설정이면 가끔 섞기와 점프는 하지 않는다
@@ -33,7 +32,7 @@ interface LivelyExpressionOptions {
  */
 export function useLivelyExpression(
   { level, flowerId, expressionId, hunger, dirtiness }: LivelyCharacterParams,
-  { points, celebrateCare = false }: LivelyExpressionOptions = {},
+  { celebrateCare = false }: LivelyExpressionOptions = {},
 ) {
   const reduceMotion = useReducedMotion();
   const base = getBaseExpression({ moodExpressionId: expressionId, hunger, dirtiness, hour: new Date().getHours() });
@@ -107,17 +106,6 @@ export function useLivelyExpression(
       consumeCared();
       react('cared');
     }, [celebrateCare, caredPending, consumeCared, react]),
-  );
-
-  // 화면에 보일 때 포인트가 지난번보다 늘어 있으면 한 번 뛴다 (처음 불러온 값은 기준으로만 쓴다)
-  const seenPoints = useRef<number | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      if (points === undefined || points === null) return;
-      const before = seenPoints.current;
-      seenPoints.current = points;
-      if (before !== null && points > before) jump();
-    }, [points, jump]),
   );
 
   return { expressionId: reactionId ?? base.expressionId, jumping, touch };

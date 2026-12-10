@@ -82,7 +82,7 @@ const IDLE_SOURCES: Record<number, number[]> = {
 };
 
 /**
- * 한 번 뛰는 캐릭터 (assets/images/character/anim/point_jump). 터치·포인트 획득(홈 캐릭터, 포인트 획득 배너) 공용.
+ * 한 번 뛰는 캐릭터 (assets/images/character/anim/point_jump). 캐릭터 터치·포인트 획득 배너 공용.
  * - 352×534 애니메이션 WebP, 50ms × 44프레임 = 2.2초, 1회 재생
  * - idle 캔버스 위에 70px 를 더한 캔버스 (가로 위치·배율은 idle 과 같다)
  */
@@ -118,7 +118,7 @@ export function getIdleAnimSource({ level, expressionId, flowerId }: CharacterLa
 }
 
 /**
- * 지금 캐릭터에 맞는 점프 애니메이션 (터치·포인트 획득). 3·4단계인데 벚꽃이 아니면 그림이 달라지므로 null
+ * 지금 캐릭터에 맞는 점프 애니메이션 (캐릭터 터치·포인트 획득 배너). 3·4단계인데 벚꽃이 아니면 그림이 달라지므로 null
  * (그때는 정적 캐릭터를 코드로 튀게 하거나 표정만 바꾼다)
  */
 export function getPointJumpSource(level: number, flowerId: number | null | undefined): number | null {
