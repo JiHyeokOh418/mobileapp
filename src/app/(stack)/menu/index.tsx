@@ -40,20 +40,23 @@ export default function MenuWidget() {
         <Text className="mb-4 mt-1 font-noto-bold text-20 text-ink" accessibilityRole="header">
           바로가기
         </Text>
-        <View className="flex-row flex-wrap gap-x-[2.75%] gap-y-3" style={{ paddingBottom: insets.bottom + 24 }}>
+        {/* 3칸 격자: 칸 너비는 정확히 1/3, 칸 사이 간격은 칸 안쪽 여백(px-1.5)으로 만든다.
+            비율 간격(gap-x-[%])은 기기에 따라 0으로 처리돼 칸이 왼쪽으로 몰려서 쓰지 않는다 */}
+        <View className="-mx-1.5 flex-row flex-wrap" style={{ paddingBottom: insets.bottom + 12 }}>
           {WIDGETS.map((w) => (
-            <Pressable
-              key={w.label}
-              accessibilityRole="button"
-              accessibilityLabel={w.label}
-              onPress={() => open(w.href())}
-              className="h-[100px] w-[31.5%] items-center justify-center gap-2.5 rounded-card border border-line bg-surface active:opacity-70"
-            >
-              <View className="h-11 w-11 items-center justify-center">
-                <Emoji name={w.icon} size={34} />
-              </View>
-              <Text className="font-noto-medium text-14 text-ink">{w.label}</Text>
-            </Pressable>
+            <View key={w.label} className="w-1/3 px-1.5 pb-3">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={w.label}
+                onPress={() => open(w.href())}
+                className="h-[100px] items-center justify-center gap-2.5 rounded-card border border-line bg-surface active:opacity-70"
+              >
+                <View className="h-11 w-11 items-center justify-center">
+                  <Emoji name={w.icon} size={34} />
+                </View>
+                <Text className="font-noto-medium text-14 text-ink">{w.label}</Text>
+              </Pressable>
+            </View>
           ))}
         </View>
       </Animated.View>

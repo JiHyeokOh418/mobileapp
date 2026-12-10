@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Alert, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import type { BagItem } from '@/apis/bag.api';
 import type { InteractionResponse } from '@/apis/interaction.api';
@@ -9,6 +10,7 @@ import { getLevelUpEffect, type LevelUpEffect } from '@/components/character/cha
 import { DEFAULT_CHARACTER_LAYERS, DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
 import { BASIC_ITEM_IDS, getFurnitureKey, isBasicItem } from '@/components/item/itemAssets';
 import FullBleedContainer from '@/components/layout/FullBleedContainer';
+import { getCareEffect, type CareEffect } from '@/components/myroom/CareBurst';
 import CareActionRow from '@/components/myroom/CareActionRow';
 import CareSheet from '@/components/myroom/CareSheet';
 import InventoryPanel from '@/components/myroom/InventoryPanel';
@@ -80,8 +82,12 @@ export default function My() {
   const [accountLevelUp, setAccountLevelUp] = useState<AccountLevelUp | null>(null);
   const closeAccountLevelUp = useCallback(() => setAccountLevelUp(null), []);
   const levelPillRef = useRef<ComponentRef<typeof View>>(null);
+  // 돌봄 "짠!" 연출 (성공 직후, 성장 연출·결과 시트보다 먼저). 동작 줄이기 설정이면 건너뛴다
+  const [careEffect, setCareEffect] = useState<CareEffect | null>(null);
+  const endCareEffect = useCallback(() => setCareEffect(null), []);
+  const reduceMotion = useReducedMotion();
   // 결과 시트·연출(Modal)이 떠 있는 동안은 포인트 획득 배너를 기다리게 한다 (Modal 아래에 가려지므로)
-  usePointGainHold(sheet !== null || levelUp !== null || accountLevelUp !== null);
+  usePointGainHold(sheet !== null || levelUp !== null || accountLevelUp !== null || careEffect !== null);
   // 연출이 끝나는 타이머가 다시 그려질 때마다 초기화되지 않게 함수를 고정한다
   const closeLevelUp = useCallback(() => setLevelUp(null), []);
   // 방에서 터치로 고른 가구·마음이 (그 아래에 옮기기·배치 해제 버튼)
@@ -144,14 +150,19 @@ export default function My() {
     router.push('/shop');
   };
 
-  /** 요청 성공 → 결과 시트를 연다. 단계가 올랐으면 성장 연출을 먼저 띄운다 (before = 요청 전 레벨·꽃) */
+  /**
+   * 요청 성공 → 결과 시트를 연다. "짠!" 연출 → 성장 연출 → 계정 레벨업 연출 → 결과 시트 순서
+   * (before = 요청 전 레벨·꽃, statsBefore = 요청 전 배고픔·꼬질함: 연출에서 오른 만큼을 보여 준다)
+   */
   const showResult = (
     target: InteractionTarget,
     result: InteractionResponse,
     levelBefore: number | null,
     flowerBefore: number | null,
     accountLevelBefore: number | null,
+    statsBefore: { hunger: number; dirtiness: number } | null,
   ) => {
+    if (!reduceMotion) setCareEffect(getCareEffect(target, result, statsBefore));
     setLevelUp(levelBefore === null ? null : getLevelUpEffect(levelBefore, result.characterLevel, flowerBefore));
     setAccountLevelUp(getAccountLevelUp(accountLevelBefore, result));
     setSheet({ target, step: 'complete', result, levelBefore });
@@ -162,10 +173,12 @@ export default function My() {
     const levelBefore = character?.level ?? null;
     const flowerBefore = character?.flowerId ?? null;
     const accountLevelBefore = accountLevel;
+    const statsBefore = character ? { hunger: character.hunger, dirtiness: character.dirtiness } : null;
     itemUse.mutate(
       { itemId: item.itemId },
       {
-        onSuccess: (result) => showResult({ kind: 'item', item }, result, levelBefore, flowerBefore, accountLevelBefore),
+        onSuccess: (result) =>
+          showResult({ kind: 'item', item }, result, levelBefore, flowerBefore, accountLevelBefore, statsBefore),
         onError: (error) => onError?.(getInteractionErrorMessage(error, ITEM_USE_ERROR_FALLBACK)),
       },
     );
@@ -176,15 +189,18 @@ export default function My() {
     const levelBefore = character?.level ?? null;
     const flowerBefore = character?.flowerId ?? null;
     const accountLevelBefore = accountLevel;
+    const statsBefore = character ? { hunger: character.hunger, dirtiness: character.dirtiness } : null;
     play.mutate(undefined, {
-      onSuccess: (result) => showResult({ kind: 'play' }, result, levelBefore, flowerBefore, accountLevelBefore),
+      onSuccess: (result) =>
+        showResult({ kind: 'play' }, result, levelBefore, flowerBefore, accountLevelBefore, statsBefore),
       onError: (error) => Alert.alert(label, getInteractionErrorMessage(error, PLAY_ERROR_FALLBACK)),
     });
   };
 
   // 간식주기·씻기기(기본 아이템 id 2, 1)·놀아주기는 확인 없이 바로 요청하고, 실패하면 안내만 띄운다
   const onPressCareAction = (id: CareActionId) => {
-    if (isRequesting) return;
+    // 연출 중에는 다음 돌봄을 받지 않는다 (연출이 끝나면 결과 시트가 이어서 열린다)
+    if (isRequesting || careEffect) return;
     const label = careActions.find((action) => action.id === id)?.label ?? '';
     if (id === 'play') {
       requestPlay(label);
@@ -269,6 +285,8 @@ export default function My() {
         onPressMove={onPressMove}
         onPressRemove={onPressRemove}
         actionsDisabled={removeFurniture.isPending}
+        careEffect={careEffect}
+        onCareEffectDone={endCareEffect}
       />
 
       <RoomTopOverlay
@@ -298,11 +316,12 @@ export default function My() {
         </View>
       </CareSheet>
 
-      <LevelUpOverlay effect={levelUp} onClose={closeLevelUp} />
+      {/* "짠!" 연출이 끝난 뒤에 */}
+      <LevelUpOverlay effect={careEffect ? null : levelUp} onClose={closeLevelUp} />
 
       {/* 성장 연출 다음 → 결과 시트 전 */}
       <AccountLevelUpOverlay
-        effect={levelUp ? null : accountLevelUp}
+        effect={levelUp || careEffect ? null : accountLevelUp}
         anchorRef={levelPillRef}
         onDone={closeAccountLevelUp}
         onPressShop={goShopFromUnlock}
@@ -310,7 +329,7 @@ export default function My() {
 
       <ItemUseSheet
         // 성장·계정 레벨업 연출 중에는 숨겨 두었다가 연출이 끝나면 연다
-        target={levelUp || accountLevelUp ? null : (sheet?.target ?? null)}
+        target={levelUp || accountLevelUp || careEffect ? null : (sheet?.target ?? null)}
         step={sheet?.step ?? 'confirm'}
         result={sheet?.result ?? null}
         character={character}

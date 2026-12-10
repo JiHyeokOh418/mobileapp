@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { characterApi } from '@/apis/character.api';
 import { toCharacterProfile } from '@/components/character/characterProfile';
@@ -12,4 +12,13 @@ export const CHARACTER_QUERY_KEY = ['myroom', 'character'] as const;
  */
 export function useCharacter() {
   return useQuery({ queryKey: CHARACTER_QUERY_KEY, queryFn: characterApi.getCharacter, select: toCharacterProfile });
+}
+
+/** 캐릭터 이름 변경 (PUT /myroom/character/name). 응답이 캐릭터 상태라 그대로 캐시에 넣어 모든 화면에 반영한다 */
+export function useRenameCharacter() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: characterApi.renameCharacter,
+    onSuccess: (data) => queryClient.setQueryData(CHARACTER_QUERY_KEY, data),
+  });
 }

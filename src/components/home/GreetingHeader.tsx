@@ -7,8 +7,8 @@ import { getProfileImage } from '@/constants/mypage';
 import { colors } from '@/theme';
 
 interface GreetingHeaderProps {
-  /** 모르면(불러오는 중·미설정) null */
-  nickname: string | null;
+  /** 부를 이름 (닉네임, 없으면 가입할 때 받은 이름). 모르면(불러오는 중) null */
+  name: string | null;
   /** 프로필 그림 key (마이페이지에서 고른 그림, null 이면 기본 그림) */
   profileImage: string | null;
   hasUnreadNotification: boolean;
@@ -60,7 +60,7 @@ function CircleButton({ icon, image, accessibilityLabel, showDot = false, onPres
 
 /** 인사 영역 (높이 48) */
 export default function GreetingHeader({
-  nickname,
+  name,
   profileImage,
   hasUnreadNotification,
   onPressProfile,
@@ -85,7 +85,7 @@ export default function GreetingHeader({
       </Pressable>
       <View className="ml-3 flex-1">
         <Text className="font-noto-bold text-20 text-ink" numberOfLines={1}>
-          {nickname ? `안녕하세요, ${nickname}님!` : '안녕하세요!'}
+          {name ? `${name}님, 안녕하세요!` : '안녕하세요!'}
         </Text>
         <Text className="mt-0.5 font-noto text-12 text-ink-sub">오늘도 와주셨네요 반가워요</Text>
       </View>

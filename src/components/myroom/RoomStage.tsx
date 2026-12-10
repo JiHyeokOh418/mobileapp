@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useState, type ComponentProps } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import {
   Animated,
   Image,
@@ -10,7 +10,9 @@ import {
 } from 'react-native';
 
 import type { CharacterLayerParams } from '@/components/character/characterAssets';
+import { getPointJumpSource, POINT_JUMP_DURATION_MS } from '@/components/character/characterAnim';
 import CharacterFigure from '@/components/character/CharacterFigure';
+import CareBurst, { CARE_JUMP_AT_SECONDS, CareMascotMotion, type CareEffect } from '@/components/myroom/CareBurst';
 import {
   FURNITURE_SPECS,
   getFootprintBox,
@@ -49,6 +51,14 @@ const ACTION_SIZE = 44;
 const ACTION_GAP = 12;
 const ACTION_OFFSET = 10;
 const ACTION_EDGE = 8;
+
+/**
+ * 돌봄 연출 출발점: 아래 돌봄 칸 4개의 가운데 (CareActionRow 의 좌우 여백 14·칸 사이 10 기준).
+ * 칸 가운데 높이는 보이는 바닥 아래 50 (닫힌 시트의 투명 자리 40 + 칸이 위로 튀어나온 만큼)
+ */
+const CARE_ROW_PADDING = 14;
+const CARE_ROW_GAP = 10;
+const CARE_TILE_BELOW_FLOOR = 50;
 
 /** 실내 배경 (design/마이룸_최종/배경/배경_실내.png, 1560×2000) */
 const BACKGROUND_SOURCE = require('@/assets/images/myroom/bg-indoor.jpg');
@@ -119,6 +129,10 @@ interface RoomStageProps {
   onPressRemove?: () => void;
   /** 요청 중에는 버튼을 누를 수 없게 */
   actionsDisabled?: boolean;
+  /** 마이룸: 돌봄 "짠!" 연출 (있으면 마음이 위에서 재생) */
+  careEffect?: CareEffect | null;
+  /** 연출이 끝나거나 화면을 눌러 넘겼을 때 */
+  onCareEffectDone?: () => void;
 }
 
 interface Frame {
@@ -160,8 +174,26 @@ export default function RoomStage({
   onPressMove,
   onPressRemove,
   actionsDisabled = false,
+  careEffect = null,
+  onCareEffectDone,
 }: RoomStageProps) {
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+
+  // 놀아주기·가방 아이템 연출: 공·아이템이 닿을 즈음 마음이가 뛰는 그림을 재생한다 (그림이 없으면 CareMascotMotion 이 코드로 통통)
+  const canJump = getPointJumpSource(character.level, character.flowerId) !== null;
+  const careJumpAt = careEffect ? CARE_JUMP_AT_SECONDS[careEffect.kind] : undefined;
+  const careAnimated = careJumpAt !== undefined && canJump;
+  const [careJumping, setCareJumping] = useState(false);
+  useEffect(() => {
+    if (!careAnimated || careJumpAt === undefined) return;
+    const start = setTimeout(() => setCareJumping(true), careJumpAt * 1000);
+    const stop = setTimeout(() => setCareJumping(false), careJumpAt * 1000 + POINT_JUMP_DURATION_MS);
+    return () => {
+      clearTimeout(start);
+      clearTimeout(stop);
+      setCareJumping(false);
+    };
+  }, [careEffect?.id, careAnimated, careJumpAt]);
   const stageHeight = stageSize.height;
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -229,12 +261,16 @@ export default function RoomStage({
           accessibilityIgnoresInvertColors
         />
       ) : (
-        <CharacterFigure
-          {...character}
-          animated={false}
-          className="h-full w-full"
-          accessibilityLabel={`${mascotName} 캐릭터`}
-        />
+        <CareMascotMotion effect={careEffect} canJump={canJump}>
+          <CharacterFigure
+            {...character}
+            // 평소에는 정적 레이어, 돌봄 연출로 뛰는 동안만 움직이는 그림
+            animated={careAnimated}
+            jumping={careJumping}
+            className="h-full w-full"
+            accessibilityLabel={`${mascotName} 캐릭터`}
+          />
+        </CareMascotMotion>
       );
     const key = entity.kind === 'furniture' ? entity.placement.key : 'mascot';
 
@@ -383,6 +419,15 @@ export default function RoomStage({
             />
           )}
 
+          {careEffect && onCareEffectDone && (
+            <CareBurst
+              effect={careEffect}
+              mascot={mascotEntity.frame}
+              origin={getCareOrigin(stageSize.width, visibleBottom, careEffect.originIndex)}
+              onDone={onCareEffectDone}
+            />
+          )}
+
           {actionsPosition && (
             <View className="absolute flex-row gap-3" style={actionsPosition}>
               {actions.map((action) => (
@@ -394,6 +439,15 @@ export default function RoomStage({
       )}
     </Animated.View>
   );
+}
+
+/** 돌봄 칸 순서(0~3) → 그 칸 가운데 (장면 좌표) */
+function getCareOrigin(stageWidth: number, visibleBottom: number, index: number) {
+  const tileWidth = (stageWidth - CARE_ROW_PADDING * 2 - CARE_ROW_GAP * 3) / 4;
+  return {
+    x: CARE_ROW_PADDING + tileWidth / 2 + index * (tileWidth + CARE_ROW_GAP),
+    y: visibleBottom + CARE_TILE_BELOW_FLOOR,
+  };
 }
 
 interface ActionSpec {
