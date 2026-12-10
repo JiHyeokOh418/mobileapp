@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import CareList from '@/components/home/CareList';
@@ -17,6 +17,7 @@ import { ME_QUERY_KEY, useMe } from '@/hooks/useMe';
 import { MYPAGE_SUMMARY_QUERY_KEY, useMypageSummary } from '@/hooks/useMypage';
 import { NOTIFICATIONS_QUERY_KEY, useNotifications } from '@/hooks/useNotifications';
 import { CALENDAR_QUERY_KEY, useCalendarMonth } from '@/hooks/useSchedule';
+import { checkPointGain } from '@/lib/pointGain';
 import { toDate, toDateKey, toMonthKey, weekDateKeys } from '@/lib/time';
 
 const WEEK_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -56,6 +57,10 @@ export default function Home() {
   const character = useCharacter().data;
   // 서버가 그날 첫 /users/me 호출 때 '일일 접속'을 완료 처리하므로, 그 응답(성공·실패) 뒤에 일일목표를 조회한다
   const careTasks = useTodayCareTasks(me.isFetched).data;
+  // 그날 첫 접속(일일 접속 10P)과, 다른 곳에서 놓친 포인트 획득을 홈에서 배너로 보여 준다
+  useEffect(() => {
+    if (careTasks) void checkPointGain({ data: careTasks });
+  }, [careTasks]);
   const summary = useMypageSummary().data;
   const unreadCount = useNotifications().data?.pages[0]?.unreadCount ?? 0;
   const weekDays = useWeekDays();

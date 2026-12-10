@@ -8,6 +8,7 @@ import {
 } from '@expo-google-fonts/noto-sans-kr';
 import { hasRequiredConsents } from '@/apis/client';
 import ConsentPromptSheet from '@/components/common/ConsentPromptSheet';
+import PointGainBanner from '@/components/common/PointGainBanner';
 import AppSplash, { type BootTask } from '@/components/splash/AppSplash';
 import { tokenStorage } from '@/lib/tokenStorage';
 import ReactQueryProvider from '@/providers/ReactQueryProvider';
@@ -96,6 +97,8 @@ export default function RootLayout() {
         {/* 메뉴 위젯(S12)은 홈 위에 뜨는 바텀시트 */}
         <Stack.Screen name="(stack)/menu/index" options={{ presentation: 'transparentModal', animation: 'fade' }} />
       </Stack>
+      {/* 일일목표를 달성하면 어느 화면에서든 위에서 내려오는 포인트 획득 배너 (src/lib/pointGain.ts 가 띄운다) */}
+      <PointGainBanner />
       {/* 기능별 선택 동의가 없을 때 어느 화면에서든 뜨는 동의 팝업 (client.ts 가 연다) */}
       <ConsentPromptSheet />
       {!isSplashDone && <AppSplash tasks={BOOT_TASKS} onFinish={finishSplash} />}

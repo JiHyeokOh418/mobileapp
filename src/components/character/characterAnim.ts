@@ -19,6 +19,31 @@ const GROW_SOURCES: Record<number, number> = {
 /** grow 애니메이션 한 번 재생 시간 (expo-image 에 재생 끝 이벤트가 없어 타이머로 쓴다) */
 export const GROW_ANIM_DURATION_MS = 2800;
 
+/**
+ * 포인트 획득 때 마음이가 뛰어오르는 애니메이션 (352×534, 50ms × 44프레임 = 2.2초, 1회 재생). 키는 성장 단계.
+ * 3·4단계는 벚꽃 그림뿐이다.
+ */
+const POINT_JUMP_SOURCES: Record<number, number> = {
+  1: require('@/assets/images/character/anim/point_jump/point_jump_1_sprout.webp'),
+  2: require('@/assets/images/character/anim/point_jump/point_jump_2_young.webp'),
+  3: require('@/assets/images/character/anim/point_jump/point_jump_3_bud.webp'),
+  4: require('@/assets/images/character/anim/point_jump/point_jump_4_bloom.webp'),
+};
+
+export const POINT_JUMP_DURATION_MS = 2200;
+
+/** 벚꽃 꽃 id (3·4단계 애니메이션이 있는 유일한 꽃) */
+const ANIMATED_FLOWER_ID = 1;
+
+/**
+ * 지금 캐릭터에 맞는 점프 애니메이션. 3·4단계인데 벚꽃이 아니면 그림이 달라지므로 null
+ * (그때는 정적 캐릭터를 코드로 튀게 한다)
+ */
+export function getPointJumpSource(level: number, flowerId: number | null | undefined): number | null {
+  if (level >= 3 && flowerId !== ANIMATED_FLOWER_ID) return null;
+  return POINT_JUMP_SOURCES[level] ?? null;
+}
+
 /** 단계가 오를 때 보여 줄 문구 (도착 단계 기준) */
 const GROW_MESSAGES: Record<number, string> = {
   2: '싹이 더 자랐어요!',
