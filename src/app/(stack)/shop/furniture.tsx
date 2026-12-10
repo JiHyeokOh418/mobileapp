@@ -29,7 +29,7 @@ import { cn } from '@/lib/utils';
 import { colors, layout } from '@/theme';
 
 /** 위쪽 버튼 줄 높이 */
-const TOP_BAR_HEIGHT = 44;
+const TOP_BAR_HEIGHT = 48;
 /** 아래 관 바꾸기 표지판 높이와 위아래 여백 */
 const HALL_SWITCH_HEIGHT = 44;
 const HALL_SWITCH_MARGIN = 16;

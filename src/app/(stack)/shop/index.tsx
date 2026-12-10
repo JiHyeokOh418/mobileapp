@@ -27,7 +27,7 @@ import { colors, layout } from '@/theme';
 const BACKGROUND = require('@/assets/images/shop/convenience-store.png');
 
 /** 위쪽 버튼 줄(44) 아래와 진열대 사이 */
-const TOP_BAR_HEIGHT = 44;
+const TOP_BAR_HEIGHT = 48;
 const SHELF_GAP = 14;
 /** 오른쪽 아래 "가구점으로" 버튼 (가구점의 "편의점으로" 버튼과 같은 높이·여백) */
 const STORE_LINK_HEIGHT = 44;
