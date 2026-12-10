@@ -60,19 +60,6 @@ export default function Settings() {
   const withdraw = useWithdraw();
   const { requestLogout } = useLogout();
 
-  const confirmWithdraw = () =>
-    Alert.alert('회원 탈퇴', '탈퇴하면 그동안의 기록을 다시 볼 수 없어요. 정말 탈퇴할까요?', [
-      { text: '조금 더 있을게요', style: 'cancel' },
-      {
-        text: '탈퇴하기',
-        style: 'destructive',
-        onPress: () =>
-          withdraw.mutate(undefined, {
-            onError: () => Alert.alert('잠시 처리하지 못했어요', '조금 뒤에 다시 시도해 주세요'),
-          }),
-      },
-    ]);
-
   let body;
   if (settings.isPending) body = <LoadingView />;
   else if (settings.isError) body = <ErrorView onRetry={() => settings.refetch()} />;
@@ -116,7 +103,7 @@ export default function Settings() {
         <View className="mx-4 h-px bg-line" />
         <LinkLine label="로그아웃" onPress={requestLogout} />
         <View className="mx-4 h-px bg-line" />
-        <LinkLine label="회원 탈퇴" onPress={confirmWithdraw} danger disabled={withdraw.isPending} />
+        <LinkLine label="회원 탈퇴" onPress={withdraw.requestWithdraw} danger disabled={withdraw.isPending} />
       </Card>
     </ScreenContainer>
   );

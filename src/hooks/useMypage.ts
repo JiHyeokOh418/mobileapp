@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert } from 'react-native';
 
 import { clearSession, goToEntry } from '@/apis/client';
 import { mypageApi, type MySettings, type MypageSummary } from '@/apis/mypage.api';
@@ -65,13 +66,38 @@ export function useUpdateProfile() {
   });
 }
 
-/** 회원 탈퇴 → 앱 세션 정리 → 진입점(로그인) */
+/**
+ * 회원 탈퇴 (설정·내 정보 공용). 성공하면 앱 세션 정리 → 진입점(로그인).
+ * requestWithdraw() 는 잘못 누른 경우를 막으려고 확인 창을 두 번 띄운 뒤 탈퇴를 실행한다.
+ * 두 창 모두 취소 버튼을 먼저 두고, 실제 탈퇴는 두 번째 창의 빨간 버튼으로만 한다.
+ */
 export function useWithdraw() {
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: mypageApi.withdraw,
     onSuccess: async () => {
       await clearSession();
       goToEntry();
     },
   });
+
+  const runWithdraw = () =>
+    mutation.mutate(undefined, {
+      onError: () => Alert.alert('탈퇴하지 못했어요', '잠시 후 다시 시도해 주세요.'),
+    });
+
+  const confirmAgain = () =>
+    Alert.alert('정말 탈퇴할까요?', '마지막으로 한 번 더 확인할게요.\n탈퇴한 계정은 다시 되살릴 수 없어요.', [
+      { text: '취소', style: 'cancel' },
+      { text: '탈퇴', style: 'destructive', onPress: runWithdraw },
+    ]);
+
+  const requestWithdraw = () => {
+    if (mutation.isPending) return;
+    Alert.alert('회원 탈퇴', '탈퇴하면 기록과 포인트가 모두 사라지고 되돌릴 수 없어요. 그래도 탈퇴할까요?', [
+      { text: '조금 더 있을게요', style: 'cancel' },
+      { text: '계속', style: 'destructive', onPress: confirmAgain },
+    ]);
+  };
+
+  return { requestWithdraw, isPending: mutation.isPending };
 }

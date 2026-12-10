@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import Emoji from '@/components/common/Emoji';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
@@ -64,19 +64,6 @@ export default function Profile() {
   const updateSettings = useUpdateSettings();
   const withdraw = useWithdraw();
   const { requestLogout, isPending } = useLogout();
-
-  const confirmWithdraw = () =>
-    Alert.alert('회원 탈퇴', '탈퇴하면 기록과 포인트가 모두 사라지고 되돌릴 수 없어요. 정말 탈퇴할까요?', [
-      { text: '취소', style: 'cancel' },
-      {
-        text: '탈퇴하기',
-        style: 'destructive',
-        onPress: () =>
-          withdraw.mutate(undefined, {
-            onError: () => Alert.alert('탈퇴하지 못했어요', '잠시 후 다시 시도해 주세요.'),
-          }),
-      },
-    ]);
 
   if (profile.isPending || profile.isError) {
     return (
@@ -182,7 +169,7 @@ export default function Profile() {
         <Pressable accessibilityRole="button" hitSlop={8} onPress={requestLogout} disabled={isPending}>
           <Text className="font-noto text-13 text-ink-sub">로그아웃</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={confirmWithdraw} disabled={withdraw.isPending}>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={withdraw.requestWithdraw} disabled={withdraw.isPending}>
           <Text className="font-noto text-13 text-ink-faint underline">회원 탈퇴</Text>
         </Pressable>
       </View>
