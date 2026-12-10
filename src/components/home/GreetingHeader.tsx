@@ -3,11 +3,14 @@ import type { ComponentProps } from 'react';
 import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { emojiSource } from '@/components/common/Emoji';
+import { getProfileImage } from '@/constants/mypage';
 import { colors } from '@/theme';
 
 interface GreetingHeaderProps {
   /** 모르면(불러오는 중·미설정) null */
   nickname: string | null;
+  /** 프로필 그림 key (마이페이지에서 고른 그림, null 이면 기본 그림) */
+  profileImage: string | null;
   hasUnreadNotification: boolean;
   onPressProfile?: () => void;
   onPressNotification?: () => void;
@@ -57,6 +60,7 @@ function CircleButton({ icon, image, accessibilityLabel, showDot = false, onPres
 /** 인사 영역 (높이 48) */
 export default function GreetingHeader({
   nickname,
+  profileImage,
   hasUnreadNotification,
   onPressProfile,
   onPressNotification,
@@ -68,9 +72,15 @@ export default function GreetingHeader({
         accessibilityRole="button"
         accessibilityLabel="마이페이지로 이동"
         onPress={onPressProfile}
-        className="h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-placeholder active:opacity-70"
+        className="h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-line bg-fill active:opacity-70"
       >
-        <Ionicons name="person" size={40} color={colors.unchecked} style={{ marginTop: 7 }} />
+        <Image
+          source={getProfileImage(profileImage).source}
+          resizeMode="contain"
+          // 웹에서 Image className 크기가 원본 크기 inline style 에 덮여서 style 로 지정
+          style={{ width: 36, height: 37 }}
+          accessibilityIgnoresInvertColors
+        />
       </Pressable>
       <View className="ml-3 flex-1">
         <Text className="font-noto-bold text-20 text-ink" numberOfLines={1}>

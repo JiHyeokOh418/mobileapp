@@ -229,7 +229,12 @@ export default function RoomStage({
           accessibilityIgnoresInvertColors
         />
       ) : (
-        <CharacterFigure {...character} className="h-full w-full" accessibilityLabel={`${mascotName} 캐릭터`} />
+        <CharacterFigure
+          {...character}
+          animated={false}
+          className="h-full w-full"
+          accessibilityLabel={`${mascotName} 캐릭터`}
+        />
       );
     const key = entity.kind === 'furniture' ? entity.placement.key : 'mascot';
 

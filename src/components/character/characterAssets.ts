@@ -34,6 +34,13 @@ export const CHARACTER_EXPRESSIONS = [
   { id: 10, key: 'squint', label: '찡그린 눈', source: require('@/assets/images/character/expression/10_squint.png') },
 ] as const satisfies readonly { id: number; key: string; label: string; source: ImageSourcePropType }[];
 
+export type CharacterExpressionKey = (typeof CHARACTER_EXPRESSIONS)[number]['key'];
+
+/** 표정 key → DB 표정 id */
+export function getExpressionId(key: CharacterExpressionKey): number {
+  return CHARACTER_EXPRESSIONS.find((e) => e.key === key)!.id;
+}
+
 /** 1레벨 새싹 / 2레벨 생장 (꽃 종류 공통) */
 const SPROUT: ImageSourcePropType = require('@/assets/images/character/base/sprout.png');
 const GROWTH: ImageSourcePropType = require('@/assets/images/character/growth/stage2.png');

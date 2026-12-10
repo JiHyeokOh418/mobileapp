@@ -91,6 +91,7 @@ export default function Home() {
     <ScreenContainer>
       <GreetingHeader
         nickname={summary?.profile.nickname ?? null}
+        profileImage={summary?.profile.profileImage ?? null}
         hasUnreadNotification={unreadCount > 0}
         onPressProfile={() => router.push('/mypage')}
         onPressNotification={() => router.push('/alarm')}
