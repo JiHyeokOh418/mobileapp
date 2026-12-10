@@ -65,3 +65,15 @@ export const HOME_SCENES: Record<HomeSceneId, HomeScene> = {
     emoji: 'musical_notes',
   },
 };
+
+/**
+ * 마음 기록 상세 말풍선 (그날 날씨). 비 와요·흐려요는 회의에서 정한 문구
+ * ("오늘 내린 비도 마음이 꽃에 스며들어요"), 나머지는 시안 문구
+ */
+export const RECORD_SCENE_LINES: Record<WeatherId, { lines: readonly [string, string]; emoji: EmojiName }> = {
+  rain: { lines: ['오늘 내린 비도', '마음이 꽃에 스며들어요'], emoji: 'seedling' },
+  cloudy: { lines: ['오늘 내린 비도', '마음이 꽃에 스며들어요'], emoji: 'seedling' },
+  partly: { lines: ['구름 사이로', '햇살이 조금씩 비췄어요'], emoji: 'star' },
+  clear: { lines: ['마음이 맑았던 하루를', '남겨 주셔서 고마워요'], emoji: 'smiling_face_with_smiling_eyes' },
+  sunny: { lines: ['반짝반짝 빛났던', '오늘을 기억할게요'], emoji: 'musical_notes' },
+};
