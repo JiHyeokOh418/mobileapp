@@ -1,5 +1,3 @@
-import { Image as AnimatedImage } from 'expo-image';
-import { cssInterop } from 'nativewind';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Modal, Text, View, type ImageSourcePropType } from 'react-native';
 import Animated, {
@@ -18,11 +16,9 @@ import Animated, {
 import { GROW_ANIM_DURATION_MS, type LevelUpEffect } from '@/components/character/characterAnim';
 import StickerBook, { type BookSticker } from '@/components/collection/StickerBook';
 import { COLLECTION_TABS } from '@/components/collection/collectionView';
+import AnimatedImage from '@/components/common/AnimatedImage';
 import { PrimaryButton } from '@/components/common/Buttons';
 import { useFlowerCollection } from '@/hooks/useCollection';
-
-// expo-image 는 NativeWind 기본 지원 대상이 아니라 className → style 연결을 등록한다
-cssInterop(AnimatedImage, { className: 'style' });
 
 /** 연출 단계: 그림 재생 → 문구 → 버튼 → (replant 만) 꽃이 도감으로 들어감 */
 type Phase = 'playing' | 'message' | 'done' | 'collecting';
