@@ -75,8 +75,6 @@ export default function Counsel() {
         character={character ?? DEFAULT_CHARACTER_LAYERS}
         onPress={handlePressCard}
         onPressBack={handleBack}
-        // 상담은 서버가 하루 일정으로 만든다 (새로 만드는 API 없음) → 오늘의 상담 카드와 같이 들어간다
-        onPressNew={handlePressCard}
       />
       <View className="h-3" />
       <CounselStatsCard
