@@ -3,12 +3,12 @@ import { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import CounselHistoryList from '@/components/counsel/CounselHistoryList';
+import CounselRoomHero from '@/components/counsel/CounselRoomHero';
 import CounselStatsCard from '@/components/counsel/CounselStatsCard';
-import CounselTitleBar from '@/components/counsel/CounselTitleBar';
 import { COUNSEL_CARD_ERROR, COUNSEL_CARD_LOADING, getCounselCardCopy } from '@/components/counsel/counselAccessCopy';
-import OngoingCounselCard from '@/components/counsel/OngoingCounselCard';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
+import { getCounselRoomTime } from '@/constants/counselRoom';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useCounselHistory } from '@/hooks/useCounselHistory';
 import { canEnterCounsel, getCounselAccess, useMainSession } from '@/hooks/useMainSession';
@@ -64,22 +64,21 @@ export default function Counsel() {
 
   return (
     <ScreenContainer>
-      <CounselTitleBar
-        title="AI 상담"
-        onPressBack={handleBack}
-        // 상담은 서버가 하루 일정으로 만든다 (새로 만드는 API 없음) → 오늘의 상담 카드와 같이 들어간다
-        onPressNew={handlePressCard}
-      />
-      <View className="h-3" />
-      <OngoingCounselCard
+      <CounselRoomHero
+        // 방 창밖은 상담 세션 시간대 (세션이 없으면 지금 시각)
+        time={getCounselRoomTime(mainSession.data?.sessionType)}
         copy={copy}
+        showGreeting={access?.state === 'open' || access?.state === 'active'}
         isLive={canEnter}
         // 실패했을 때는 "다시 시도" 버튼으로 누를 수 있게 둔다
         canPress={canEnter || mainSession.isError}
         character={character ?? DEFAULT_CHARACTER_LAYERS}
         onPress={handlePressCard}
+        onPressBack={handleBack}
+        // 상담은 서버가 하루 일정으로 만든다 (새로 만드는 API 없음) → 오늘의 상담 카드와 같이 들어간다
+        onPressNew={handlePressCard}
       />
-      <View className="h-4" />
+      <View className="h-3" />
       <CounselStatsCard
         stats={[
           { key: 'monthly', value: history.isSuccess ? `${stats.monthCount}회` : '-', label: '이번 달 상담' },
