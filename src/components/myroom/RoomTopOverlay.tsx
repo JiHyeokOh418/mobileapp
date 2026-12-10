@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -68,6 +69,8 @@ interface RoomTopOverlayProps {
   onPressBack: () => void;
   onPressShop?: () => void;
   onPressBook?: () => void;
+  /** 레벨 알약 위치를 재는 ref (계정 레벨업 연출이 같은 자리에 알약을 겹쳐 그린다) */
+  levelPillRef?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -83,6 +86,7 @@ export default function RoomTopOverlay({
   onPressBack,
   onPressShop,
   onPressBook,
+  levelPillRef,
 }: RoomTopOverlayProps) {
   const insets = useSafeAreaInsets();
   const pointLabel = points === null ? '-' : `${points.toLocaleString('ko-KR')}P`;
@@ -99,17 +103,20 @@ export default function RoomTopOverlay({
         <View pointerEvents="none" className="flex-1" />
         <View pointerEvents="box-none" className="flex-row items-center gap-2">
           {accountLevel !== null && (
-            <HudPill icon="medal" width={78} accessibilityLabel={`계정 레벨 ${accountLevel}`}>
-              <Text
-                numberOfLines={1}
-                // 레벨·포인트가 길어져도 알약 밖으로 넘치지 않게 글자를 줄인다
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
-                className="flex-1 text-center font-noto-bold text-14 text-room-ink"
-              >
-                Lv.{accountLevel}
-              </Text>
-            </HudPill>
+            // collapsable={false}: Android 에서 감싸는 View 가 최적화로 빠지면 위치를 잴 수 없다
+            <View ref={levelPillRef} collapsable={false}>
+              <HudPill icon="medal" width={78} accessibilityLabel={`계정 레벨 ${accountLevel}`}>
+                <Text
+                  numberOfLines={1}
+                  // 레벨·포인트가 길어져도 알약 밖으로 넘치지 않게 글자를 줄인다
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                  className="flex-1 text-center font-noto-bold text-14 text-room-ink"
+                >
+                  Lv.{accountLevel}
+                </Text>
+              </HudPill>
+            </View>
           )}
           <HudPill icon="coin" width={80} accessibilityLabel={`보유 포인트 ${pointLabel}`}>
             <Text
