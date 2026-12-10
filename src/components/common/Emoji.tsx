@@ -66,6 +66,7 @@ const EMOJI = {
   shield: require('@/assets/images/emoji/shield.png'),
   shopping_bags: require('@/assets/images/emoji/shopping_bags.png'),
   slightly_smiling_face: require('@/assets/images/emoji/slightly_smiling_face.png'),
+  smiling_face_with_smiling_eyes: require('@/assets/images/emoji/smiling_face_with_smiling_eyes.png'),
   snowflake: require('@/assets/images/emoji/snowflake.png'),
   snowman: require('@/assets/images/emoji/snowman.png'),
   soccer_ball: require('@/assets/images/emoji/soccer_ball.png'),

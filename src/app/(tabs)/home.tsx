@@ -4,19 +4,23 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import CareList from '@/components/home/CareList';
-import CharacterCard from '@/components/home/CharacterCard';
 import GreetingHeader from '@/components/home/GreetingHeader';
+import HomeHero from '@/components/home/HomeHero';
 import PointSummary from '@/components/home/PointSummary';
 import WeekCard, { type WeekDay } from '@/components/home/WeekCard';
 import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
+import type { HomeSceneId } from '@/constants/homeScene';
+import { scoreToWeather } from '@/constants/mypage';
 import { usePendingFollowup } from '@/hooks/useCareRequest';
 import { TODAY_CARE_TASK_QUERY_KEY, useTodayCareTasks } from '@/hooks/useCareTask';
 import { useCharacter } from '@/hooks/useCharacter';
 import { ME_QUERY_KEY, useMe } from '@/hooks/useMe';
 import { MYPAGE_SUMMARY_QUERY_KEY, useMypageSummary } from '@/hooks/useMypage';
 import { NOTIFICATIONS_QUERY_KEY, useNotifications } from '@/hooks/useNotifications';
+import { useTodayMood } from '@/hooks/useRecord';
 import { CALENDAR_QUERY_KEY, useCalendarMonth } from '@/hooks/useSchedule';
+import { todayEmotionHref } from '@/lib/navigation';
 import { checkPointGain } from '@/lib/pointGain';
 import { toDate, toDateKey, toMonthKey, weekDateKeys } from '@/lib/time';
 
@@ -64,6 +68,9 @@ export default function Home() {
   const summary = useMypageSummary().data;
   const unreadCount = useNotifications().data?.pages[0]?.unreadCount ?? 0;
   const weekDays = useWeekDays();
+  // 오늘 마음 기록(1~5점) → 홈 위쪽 날씨 장면. 기록이 없으면 새벽 하늘(none)
+  const todayMood = useTodayMood().data;
+  const sceneId: HomeSceneId = todayMood ? scoreToWeather(todayMood.moodScore).id : 'none';
   // 진료가 끝나고 선택(S10)이 남은 예약이 있으면 시트를 띄운다
   usePendingFollowup();
 
@@ -89,22 +96,26 @@ export default function Home() {
 
   return (
     <ScreenContainer>
-      <GreetingHeader
-        // 마이페이지에서 정한 닉네임이 있으면 그것, 없으면 가입할 때 받은 이름
-        name={summary?.profile.nickname ?? me.data?.name ?? null}
-        profileImage={summary?.profile.profileImage ?? null}
-        hasUnreadNotification={unreadCount > 0}
-        onPressProfile={() => router.push('/mypage')}
-        onPressNotification={() => router.push('/alarm')}
-        onPressMenu={() => router.push('/menu')}
-      />
-      <View className="h-6" />
-      <CharacterCard
+      <HomeHero
+        sceneId={sceneId}
+        header={
+          <GreetingHeader
+            tone="glass"
+            // 마이페이지에서 정한 닉네임이 있으면 그것, 없으면 가입할 때 받은 이름
+            name={summary?.profile.nickname ?? me.data?.name ?? null}
+            profileImage={summary?.profile.profileImage ?? null}
+            hasUnreadNotification={unreadCount > 0}
+            onPressProfile={() => router.push('/mypage')}
+            onPressNotification={() => router.push('/alarm')}
+            onPressMenu={() => router.push('/menu')}
+          />
+        }
         characterName={character?.title ?? null}
         totalPoints={me.data?.pointBalance ?? null}
         character={character ?? DEFAULT_CHARACTER_LAYERS}
         // 들어갈 수 없는 시간이면 상담 화면이 안내 문구를 보여 준다
         onPressChat={() => router.push('/counsel/today')}
+        onPressMood={() => router.push(todayEmotionHref())}
       />
       <View className="h-5" />
       {/* 설정의 '숫자·기록 현황 숨기기'를 켜면 함께한 날을 숨긴다 (마이페이지와 같게) */}

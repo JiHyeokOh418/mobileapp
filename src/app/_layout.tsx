@@ -96,6 +96,10 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)/signup/terms/index" options={{ gestureEnabled: false }} />
         {/* 메뉴 위젯(S12)은 홈 위에 뜨는 바텀시트 */}
         <Stack.Screen name="(stack)/menu/index" options={{ presentation: 'transparentModal', animation: 'fade' }} />
+        {/* 편의점은 진열대·버튼이 가장자리에서 튀어나오는 입장 연출이 있어, 화면 전환은 겹치지 않게 페이드만 */}
+        <Stack.Screen name="(stack)/shop/index" options={{ animation: 'fade' }} />
+        {/* 가구점은 검은 화면에서 밝아지며 걸어 들어가는 입장 연출이 있어, 화면 전환은 페이드만 */}
+        <Stack.Screen name="(stack)/shop/furniture" options={{ animation: 'fade' }} />
       </Stack>
       {/* 일일목표를 달성하면 어느 화면에서든 위에서 내려오는 포인트 획득 배너 (src/lib/pointGain.ts 가 띄운다) */}
       <PointGainBanner />
