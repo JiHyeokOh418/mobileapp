@@ -18,7 +18,7 @@ import ItemUseSheet, { type InteractionTarget, type ItemUseStep } from '@/compon
 import AccountLevelUpOverlay, { type AccountLevelUp } from '@/components/myroom/AccountLevelUpOverlay';
 import LevelUpOverlay from '@/components/myroom/LevelUpOverlay';
 import RoomStage, { type RoomSelection } from '@/components/myroom/RoomStage';
-import RoomTabBarHandle, { useRoomBottomInset } from '@/components/myroom/RoomTabBarHandle';
+import RoomBottomStrip, { useRoomBottomInset } from '@/components/myroom/RoomBottomStrip';
 import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
 import { useBagQuery } from '@/hooks/useBag';
 import { CHARACTER_QUERY_KEY, useCharacter } from '@/hooks/useCharacter';
@@ -47,8 +47,8 @@ interface SheetState {
 }
 
 // 화면-14 마이룸
-// 레이어 순서(아래 → 위): 방 장면 → 상단 오버레이 → 하단 시트 → 손잡이 → 연출·결과 시트
-// 탭바는 숨겨 두고(BottomTabBar 의 IMMERSIVE_ROUTES), 맨 아래 손잡이를 누르면 잠깐 꺼낸다
+// 레이어 순서(아래 → 위): 방 장면 → 상단 오버레이 → 하단 시트 → 연출·결과 시트
+// 탭바는 그리지 않는다(BottomTabBar 의 HIDDEN_ROUTES). 나갈 때는 위쪽 뒤로 가기 버튼
 export default function My() {
   const roomBottomInset = useRoomBottomInset();
   const {
@@ -330,7 +330,7 @@ export default function My() {
 
   return (
     <FullBleedContainer>
-      {/* 방·시트는 손잡이 칸 위에서 끝난다 (가방 시트가 열려도 손잡이 칸을 덮지 않게 잘라 둔다) */}
+      {/* 방·시트는 홈 표시줄 자리 위에서 끝난다 */}
       <View className="flex-1 overflow-hidden" style={{ marginBottom: roomBottomInset }}>
         <RoomStage
           mascotName={character?.name ?? DEFAULT_CHARACTER_NAME}
@@ -377,7 +377,7 @@ export default function My() {
         </CareSheet>
       </View>
 
-      <RoomTabBarHandle />
+      <RoomBottomStrip />
 
       {/* "짠!" 연출이 끝난 뒤에 */}
       <LevelUpOverlay effect={careEffect || isBagClosing ? null : levelUp} onClose={closeLevelUp} />

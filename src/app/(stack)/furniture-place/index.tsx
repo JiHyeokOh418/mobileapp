@@ -22,7 +22,7 @@ import {
   type FurniturePlacement,
 } from '@/components/myroom/furnitureAssets';
 import RoomStage, { type EditingTarget } from '@/components/myroom/RoomStage';
-import { useRoomBottomInset } from '@/components/myroom/RoomTabBarHandle';
+import { useRoomBottomInset } from '@/components/myroom/RoomBottomStrip';
 import { useCharacter } from '@/hooks/useCharacter';
 import {
   getPlacementErrorMessage,
@@ -45,7 +45,7 @@ type Subject = { kind: 'furniture'; itemId: number; key: FurnitureKey } | { kind
 // 배치 화면. 방 장면과 나가기·저장 버튼만 둔다.
 // - 가구: `/furniture-place?itemId=` (가방의 [가구 배치하기] 또는 마이룸에서 가구 선택 → 초록 버튼)
 // - 마음이: `/furniture-place?target=mascot` (마이룸에서 마음이 선택 → 초록 버튼)
-// 마이룸은 맨 아래 손잡이 칸 위에서 끝나므로, 그 높이만큼 바닥 아래를 더 비워서 바닥이 마이룸과 같은 자리에 오게 한다.
+// 마이룸은 맨 아래 홈 표시줄 자리 위에서 끝나므로, 그 높이만큼 바닥 아래를 더 비워서 바닥이 마이룸과 같은 자리에 오게 한다.
 export default function FurniturePlace() {
   const { itemId: itemIdParam, target } = useLocalSearchParams<{ itemId?: string; target?: string }>();
   const itemId = Number(itemIdParam);
