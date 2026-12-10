@@ -1,26 +1,28 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import NotebookCard from '@/components/record/NotebookCard';
-import RecordShelfHeader from '@/components/record/RecordShelfHeader';
+import RecordSkyHeader from '@/components/record/RecordSkyHeader';
+import type { HomeSceneId } from '@/constants/homeScene';
+import { scoreToWeather } from '@/constants/mypage';
 import { recordBooks } from '@/constants/record';
-import { useCharacter } from '@/hooks/useCharacter';
+import { useTodayMood } from '@/hooks/useRecord';
 import { useRecordSummary } from '@/hooks/useRecordSummary';
 import { todayEmotionHref } from '@/lib/navigation';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
-// 화면-08 기록 탭: 책등 선반 머리 + 노트 책장 2×2 (마음 날씨 / 수면 / 일기 / 캘린더)
-// 머리 영역만 RecordShelfHeader 로 나눠 두어, 큰 날짜 안(1안)으로 바꿀 때 이 컴포넌트만 바꾸면 된다
+// 화면-08 기록 탭: 오늘 마음 날씨 하늘 띠(홈과 같은 장면) + 노트 책장 2×2 (마음 날씨 / 수면 / 일기 / 캘린더)
+// 예전 책등 선반 머리(RecordShelfHeader)는 노트에 자리를 더 주려고 하늘 띠(RecordSkyHeader)로 바꿨다
 export default function Record() {
   const { status, doneCount, totalCount } = useRecordSummary();
-  const characterName = useCharacter().data?.name ?? DEFAULT_CHARACTER_NAME;
+  // 오늘 마음 기록 → 하늘 띠 날씨 (기록이 없으면 새벽 하늘). 같은 캐시 키라 요약과 함께 다시 불러온다
+  const todayMood = useTodayMood().data;
+  const sceneId: HomeSceneId = todayMood ? scoreToWeather(todayMood.moodScore).id : 'none';
 
   const now = new Date();
   const dateText = `${now.getMonth() + 1}월 ${now.getDate()}일 (${WEEKDAYS[now.getDay()]})`;
-  const nameTag = `${characterName} · ${now.getFullYear()}`;
   const rows = [recordBooks.slice(0, 2), recordBooks.slice(2, 4)];
 
   const handleBack = () => {
@@ -29,20 +31,24 @@ export default function Record() {
   };
 
   return (
-    // 머리 영역 크림색이 상태바 뒤까지 이어지도록 화면 배경을 크림색으로 둔다
-    <ScreenContainer className="bg-record-header" contentClassName="pb-0">
-      <RecordShelfHeader dateText={dateText} doneCount={doneCount} totalCount={totalCount} onPressBack={handleBack} />
+    <ScreenContainer contentClassName="pb-6">
+      <RecordSkyHeader
+        sceneId={sceneId}
+        dateText={dateText}
+        doneCount={doneCount}
+        totalCount={totalCount}
+        onPressBack={handleBack}
+      />
 
-      {/* 노트 책장: 흰 판이 화면 아래 끝까지 */}
-      <View className="-mx-4 flex-1 gap-5 bg-surface px-[22px] pb-6 pt-6">
+      {/* 노트 책장: 크림 배경 위에 노트 네 권 */}
+      <View className="mt-1.5 gap-4 px-1.5">
         {rows.map((row) => (
-          <View key={row[0].id} className="flex-row gap-[22px]">
+          <View key={row[0].id} className="flex-row gap-4">
             {row.map((book) => (
               <NotebookCard
                 key={book.id}
                 book={book}
                 status={status[book.id]}
-                nameTag={nameTag}
                 onPress={() => router.push(book.id === 'mood' ? todayEmotionHref() : book.href)}
               />
             ))}

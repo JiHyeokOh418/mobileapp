@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -12,6 +13,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 
 import Emoji, { type EmojiName } from '@/components/common/Emoji';
+import { colors } from '@/theme';
 
 /**
  * 홈 하늘 장면·AI 상담 방 장면이 같이 쓰는 조각들.
@@ -102,14 +104,29 @@ export function SoftBlob({
 
 const GRAIN = require('@/assets/images/home/grain.png');
 
-/** 손으로 그린 질감 (그레인). 장면 위에 얇게 깐다 */
-export function Grain({ width, height, opacity = 0.22 }: { width: number; height: number; opacity?: number }) {
+/** 손으로 그린 질감 (그레인). 장면 위에 얇게 깐다. 크기를 주지 않으면 부모를 꽉 채운다 (예: 기록 노트 표지) */
+export function Grain({ width, height, opacity = 0.22 }: { width?: number; height?: number; opacity?: number }) {
+  const size = width === undefined || height === undefined ? { right: 0, bottom: 0 } : { width, height };
   return (
     <Image
       source={GRAIN}
       resizeMode="repeat"
-      style={{ position: 'absolute', left: 0, top: 0, width, height, opacity, mixBlendMode: 'overlay' }}
+      style={{ position: 'absolute', left: 0, top: 0, ...size, opacity, mixBlendMode: 'overlay' }}
     />
+  );
+}
+
+/** 하늘 장면 위 뒤로가기 버튼: 반투명 흰 원 + 진한 남색 화살표 */
+export function GlassBackButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="뒤로가기"
+      onPress={onPress}
+      className="h-11 w-11 items-center justify-center rounded-full border border-glass-line bg-chip active:opacity-70"
+    >
+      <Ionicons name="chevron-back" size={22} color={colors['home-sky-ink']} />
+    </Pressable>
   );
 }
 
