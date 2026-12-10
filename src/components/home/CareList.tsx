@@ -48,8 +48,8 @@ export default function CareList({ items, onPressViewAll }: CareListProps) {
               accessibilityLabel={`${item.name}, ${item.rewardPoint}포인트, ${done ? '완료' : '미완료'}`}
               className={cn(
                 'h-[52px] flex-row items-center rounded-item border-[1.5px] bg-surface px-4',
-                // 완료한 줄은 연파랑 배경 + 파란 테두리 (Figma 리디자인)
-                done ? 'border-primary bg-selected' : 'border-line',
+                // 완료한 줄은 연파랑 배경 + 연한 파랑 테두리 (Figma 리디자인)
+                done ? 'border-line-soft-blue bg-selected' : 'border-line',
               )}
             >
               <Emoji name={done ? 'check_mark_button' : 'check_mark_button_off'} size={24} />

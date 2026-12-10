@@ -46,7 +46,8 @@ function CircleButton({ icon, image, accessibilityLabel, showDot = false, onPres
       className="h-11 w-11 items-center justify-center rounded-full border border-line bg-surface active:opacity-70"
     >
       {image ? (
-        <Image source={image} resizeMode="contain" className="h-6 w-6" accessibilityIgnoresInvertColors />
+        // 웹에서 className 크기가 원본 크기 inline style 에 덮여 종이 거대해지므로 style 로 지정
+        <Image source={image} resizeMode="contain" style={{ width: 24, height: 24 }} accessibilityIgnoresInvertColors />
       ) : (
         <Ionicons name={icon} size={22} color={colors.ink} />
       )}

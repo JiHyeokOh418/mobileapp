@@ -45,6 +45,14 @@ const colors = {
   /** 홈 "이번 주 함께한 날" 꽃 도장: 함께한 날(노랑) / 아직 안 온 날(연회색) */
   'week-stamp': '#FFD54F',
   'week-stamp-off': '#EEF0F3',
+  /** 홈 캐릭터 뒤 장식: 안쪽 원 / 새싹 잎 / 반짝이 별 / 연분홍 점 / 발밑 그림자 (큰 원은 soft-blue) */
+  'home-ring-inner': '#F3F6FE',
+  'home-leaf': '#BFE3B0',
+  'home-sparkle': '#FBD15B',
+  'home-dot-pink': '#F7C6D6',
+  'home-figure-shadow': 'rgba(31, 38, 51, 0.08)',
+  /** 연한 파랑 선: 홈 완료한 돌봄 카드 테두리, 캐릭터 장식 연파랑 점 */
+  'line-soft-blue': '#C9D7FA',
 
   chip: 'rgba(255, 255, 255, 0.72)',
   placeholder: '#E9ECF2',
