@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text } from 'react-native';
 
 import type { ConsentStatus } from '@/apis/auth.api';
-import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
 interface TermCheckRowProps {
@@ -11,7 +10,7 @@ interface TermCheckRowProps {
   onToggle: () => void;
 }
 
-/** 동의 항목 한 줄 (높이 48): 체크 + [필수]/[선택] + 제목 */
+/** 동의 항목 한 줄 (높이 48): 체크 + 제목. 필수/선택은 묶음 카드(TermGroupCard)가 보여 주고, 화면 읽기에는 함께 읽어 준다 */
 export default function TermCheckRow({ term, checked, onToggle }: TermCheckRowProps) {
   const tag = term.isRequired ? '필수' : '선택';
 
@@ -29,7 +28,6 @@ export default function TermCheckRow({ term, checked, onToggle }: TermCheckRowPr
         color={checked ? colors.primary : colors.unchecked}
       />
       <Text className="flex-1 font-noto text-15 text-ink" numberOfLines={1}>
-        <Text className={cn('font-noto-medium', term.isRequired ? 'text-primary' : 'text-ink-hint')}>[{tag}] </Text>
         {term.title}
       </Text>
     </Pressable>

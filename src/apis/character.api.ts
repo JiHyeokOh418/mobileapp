@@ -1,5 +1,5 @@
 /**
- * 캐릭터 API (.claude/rule/backend_api.md [myroom] GET /myroom/character).
+ * 캐릭터 API (.claude/rule/backend_api.md [myroom] GET /myroom/character, PUT 위치·이름).
  */
 import { apiRequest } from '@/apis/client';
 
@@ -46,10 +46,13 @@ export interface CharacterApi {
    * 바닥 밖이거나 가구와 겹치면 422 (detail 에 이유)
    */
   moveCharacter: (position: CharacterPosition) => Promise<CharacterPosition>;
+  /** 캐릭터 이름 변경 (PUT /myroom/character/name). 앞뒤 공백을 지우고 1~8자, 아니면 422 */
+  renameCharacter: (name: string) => Promise<CharacterResponse>;
 }
 
 export const characterApi: CharacterApi = {
   getCharacter: () => apiRequest<CharacterResponse>('/myroom/character'),
   moveCharacter: (position) =>
     apiRequest<CharacterPosition>('/myroom/character/position', { method: 'PUT', body: position }),
+  renameCharacter: (name) => apiRequest<CharacterResponse>('/myroom/character/name', { method: 'PUT', body: { name } }),
 };

@@ -8,7 +8,7 @@ import { ApiError, clearSession, goToEntry } from '@/apis/client';
 import AuthPrimaryButton from '@/components/auth/AuthPrimaryButton';
 import AuthScreenContainer from '@/components/auth/AuthScreenContainer';
 import SignupHeader, { SIGNUP_TOTAL_STEPS } from '@/components/auth/SignupHeader';
-import TermCheckRow from '@/components/auth/TermCheckRow';
+import TermGroupCard from '@/components/auth/TermGroupCard';
 import { useMyConsents, useUpdateConsents } from '@/hooks/useConsents';
 import { withLinkedConsents } from '@/lib/consents';
 import { cn } from '@/lib/utils';
@@ -31,7 +31,9 @@ export default function SignupTerms() {
     checkedTypes ?? new Set(items.filter((item) => item.agreed).map((item) => item.consentType));
 
   const isAllAgreed = items.length > 0 && items.every((item) => checked.has(item.consentType));
-  const isRequiredAgreed = items.every((item) => !item.isRequired || checked.has(item.consentType));
+  const requiredItems = items.filter((item) => item.isRequired);
+  const optionalItems = items.filter((item) => !item.isRequired);
+  const isRequiredAgreed = requiredItems.every((item) => checked.has(item.consentType));
 
   const saveMutation = useUpdateConsents();
 
@@ -169,20 +171,12 @@ export default function SignupTerms() {
               </View>
             </Pressable>
 
-            <View className="mt-3 px-4">
-              {items.map((item) => (
-                <TermCheckRow
-                  key={item.consentType}
-                  term={item}
-                  checked={checked.has(item.consentType)}
-                  onToggle={() => toggleTerm(item.consentType)}
-                />
-              ))}
+            <View className="mt-4 gap-3">
+              <TermGroupCard required terms={requiredItems} checked={checked} onToggle={toggleTerm} />
+              {optionalItems.length > 0 && (
+                <TermGroupCard required={false} terms={optionalItems} checked={checked} onToggle={toggleTerm} />
+              )}
             </View>
-
-            <Text className="mt-4 font-noto text-12 text-ink-hint">
-              선택 항목에 동의하지 않아도 서비스를 이용할 수 있어요.
-            </Text>
           </>
         )}
       </ScrollView>
