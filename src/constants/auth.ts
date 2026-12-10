@@ -24,7 +24,7 @@ export const MASCOT_SOURCE: ImageSourcePropType | null = null;
 
 export const onboardingFeatures: OnboardingFeature[] = [
   { id: 'counsel', emoji: '💬', title: 'AI 상담', description: '말을 걸면 그게 곧 상담이에요' },
-  { id: 'record', emoji: '🗒️', title: '감정 기록', description: '기분·일기로 변화를 한눈에' },
+  { id: 'record', emoji: '🗒️', title: '마음 기록', description: '기분·일기로 변화를 한눈에' },
   { id: 'doctor', emoji: '🩺', title: '의사 연결', description: '동의한 기록만 선생님께 전달' },
 ];
 

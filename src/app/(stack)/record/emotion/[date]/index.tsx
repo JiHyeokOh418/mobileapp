@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Alert, Image, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DEFAULT_CHARACTER_LAYERS } from '@/components/character/characterProfile';
 import { PrimaryButton } from '@/components/common/Buttons';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
@@ -11,7 +12,9 @@ import TitleBar from '@/components/layout/TitleBar';
 import EmotionTag from '@/components/mypage/EmotionTag';
 import MoodRecordSheet, { type MoodDraft } from '@/components/mypage/MoodRecordSheet';
 import Toggle from '@/components/mypage/Toggle';
+import WeatherMoodCard from '@/components/mypage/WeatherMoodCard';
 import { MYPAGE_IMAGES, scoreToWeather, weatherToScore } from '@/constants/mypage';
+import { useCharacter } from '@/hooks/useCharacter';
 import { useMoodDay, useSaveMood } from '@/hooks/useRecord';
 import { goBack } from '@/lib/navigation';
 import { formatDate, formatMeridiemTime, toDateKey } from '@/lib/time';
@@ -28,7 +31,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-// 08 기분 기록 상세 (/record/emotion/2026-11-20): 보기·고치기·지우기·선생님께 보여 주기
+// 08 마음 기록 상세 (/record/emotion/2026-11-20): 보기·고치기·지우기·선생님께 보여 주기
 export default function EmotionDetail() {
   const insets = useSafeAreaInsets();
   const { date } = useLocalSearchParams<{ date: string }>();
@@ -36,9 +39,11 @@ export default function EmotionDetail() {
   const detail = useMoodDay(valid ? date : '');
   const { save, remove } = useSaveMood();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // 상세 카드의 마음이는 지금 내 캐릭터 모습(단계·꽃) 그대로, 표정만 그날 날씨에 맞춘다
+  const character = useCharacter().data ?? DEFAULT_CHARACTER_LAYERS;
 
   const close = () => goBack('/record/calendar');
-  const title = valid ? formatDate(date) : '기분 기록';
+  const title = valid ? formatDate(date) : '마음 기록';
   const record = detail.data?.record ?? null;
   const onError = () => Alert.alert('저장하지 못했어요', '잠시 후 다시 시도해 주세요.');
 
@@ -110,15 +115,12 @@ export default function EmotionDetail() {
       <ScreenContainer>
         <TitleBar title={title} onPressBack={close} />
 
-        <View className="mt-4 h-[252px] items-center justify-center rounded-card-lg bg-surface">
-          <Image
-            // 흐린 날 전용 큰 캐릭터만 있어서, 나머지 날씨는 날씨 얼굴 이미지를 쓴다
-            source={weather.id === 'cloudy' ? MYPAGE_IMAGES.mascotCloudy : weather.image}
-            resizeMode="contain"
-            style={{ width: 82, height: 92 }}
-            accessibilityLabel={`${weather.label} 날의 마음이`}
-          />
-          <Text className="mt-3.5 font-noto-bold text-20 text-ink">{weather.label}</Text>
+        <WeatherMoodCard
+          weather={weather}
+          character={{ level: character.level, expressionId: weather.expressionId, flowerId: character.flowerId }}
+          className="mt-4"
+        >
+          <Text className="mt-2 font-noto-bold text-20 text-ink">{weather.label}</Text>
           {record.moodTag && (
             <View className="mt-2">
               <EmotionTag label={record.moodTag} />
@@ -128,7 +130,7 @@ export default function EmotionDetail() {
             <Ionicons name="checkmark" size={14} color={colors['ink-sub']} />
             <Text className="font-noto text-12 text-ink-sub">{formatMeridiemTime(record.updatedAt ?? record.createdAt)}</Text>
           </View>
-        </View>
+        </WeatherMoodCard>
 
         {record.memo ? (
           <Card title="남긴 말">
