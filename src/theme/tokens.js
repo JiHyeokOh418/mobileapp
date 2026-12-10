@@ -7,17 +7,18 @@
 
 const colors = {
   /** 모든 화면 공통 단색 배경 */
-  /** 모든 화면 공통 배경: 연회색 유지 (흰색 #FFFFFF 과 비교 후 결정, 카드는 흰색 + 테두리) */
-  app: '#F7F8FA',
+  /** 모든 화면 공통 배경: 크림 (2026-12 홈 리디자인, 카드는 흰색 + 베이지 테두리) */
+  app: '#FFF9EE',
   /** 흰 카드 안쪽의 연회색 칸 (목표 줄, 말풍선, 입력창 등). 화면 배경이 흰색이 되면서 따로 둔다 */
-  fill: '#F4F6FA',
+  fill: '#F7F2E7',
   surface: '#FFFFFF',
   ink: '#1F2A3D',
   'ink-sub': '#6F7A90',
-  line: '#E2E5EA',
-  divider: '#E5E8EE',
+  line: '#EDE6D6',
+  divider: '#EFE9DC',
 
-  primary: '#3B6EF5',
+  /** 메인 색: 잔디 초록 (흰 글자 대비 4.8:1) */
+  primary: '#43803A',
   'on-primary': '#FFFFFF',
   'accent-blue': '#2F5BD9',
   'accent-green': '#178A66',
@@ -28,18 +29,18 @@ const colors = {
   'noti-dot': '#22C58B',
   'ongoing-dot': '#2FD3A2',
 
-  selected: '#EBF1FE',
+  selected: '#F0F6E8',
   today: '#F1F2F4',
   unchecked: '#B9C0CC',
   chevron: '#8A91A0',
 
-  'tab-active': '#2F5BD9',
+  'tab-active': '#43803A',
   'tab-inactive': '#A3ABB8',
   /** 홈 배지: 레벨(파랑) / 포인트(노랑) */
   'badge-level': '#228FFF',
   'badge-point': '#FFB700',
-  /** 활성 탭 알약, 아이콘 원 배경 */
-  'soft-blue': '#EAF1FF',
+  /** 활성 탭 알약, 아이콘 원 배경 (초록 테마로 바뀌어 지금은 연한 잔디색. 이름은 다음 정리 때 바꿈) */
+  'soft-blue': '#EEF6E6',
   /** AI 상담 카드 마음이 발밑 그림자 (연한 보라빛 파랑 타원). 마이룸의 mascot-shadow(갈색)와 다른 색 */
   'counsel-mascot-shadow': '#C9D0EA',
   /** 홈 "이번 주 함께한 날" 꽃 도장: 함께한 날(노랑) / 아직 안 온 날(연회색) */
@@ -51,8 +52,8 @@ const colors = {
   'home-sparkle': '#FBD15B',
   'home-dot-pink': '#F7C6D6',
   'home-figure-shadow': 'rgba(31, 38, 51, 0.08)',
-  /** 연한 파랑 선: 홈 완료한 돌봄 카드 테두리, 캐릭터 장식 연파랑 점 */
-  'line-soft-blue': '#C9D7FA',
+  /** 연한 선: 홈 완료한 돌봄 카드 테두리, 캐릭터 장식 점 (초록 테마) */
+  'line-soft-blue': '#C9E0B5',
 
   chip: 'rgba(255, 255, 255, 0.72)',
   placeholder: '#E9ECF2',
