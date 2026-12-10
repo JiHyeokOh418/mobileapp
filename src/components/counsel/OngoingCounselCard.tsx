@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
-import type { CharacterLayerParams } from '@/components/character/characterAssets';
+import type { LivelyCharacterParams } from '@/components/character/characterProfile';
 import type { CounselCardCopy } from '@/components/counsel/counselAccessCopy';
 import FloatingMascot from '@/components/counsel/FloatingMascot';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,7 @@ interface OngoingCounselCardProps {
   isLive: boolean;
   /** 버튼을 누를 수 있는지 (진입 불가 상태면 흐리게 비활성) */
   canPress: boolean;
-  character: CharacterLayerParams;
+  character: LivelyCharacterParams;
   onPress?: () => void;
 }
 

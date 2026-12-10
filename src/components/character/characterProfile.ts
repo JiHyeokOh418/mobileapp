@@ -25,6 +25,9 @@ export interface CharacterProfile extends CharacterLayerParams {
   position: CharacterPosition | null;
 }
 
+/** 표정 변화(배고픔·꼬질함 표정)까지 반영해 그릴 때 쓰는 값. 캐릭터를 불러오기 전이면 배고픔·꼬질함이 없다 */
+export type LivelyCharacterParams = CharacterLayerParams & Partial<Pick<CharacterProfile, 'hunger' | 'dirtiness'>>;
+
 /** 앱에 보이는 상태 이름. 서버 값(hunger·dirtiness)은 높을수록 나쁘지만, 화면에서는 뒤집어 높을수록 좋게 보여 준다 */
 export const STAT_LABELS = { fullness: '포만감', cleanliness: '청결도' } as const;
 

@@ -81,11 +81,40 @@ const IDLE_SOURCES: Record<number, number[]> = {
   ],
 };
 
+/**
+ * 포인트를 받았을 때 한 번 뛰는 캐릭터 (assets/images/character/anim/point_jump).
+ * - 352×534 애니메이션 WebP, 50ms × 44프레임 = 2.2초, 1회 재생
+ * - idle 캔버스 위에 70px 를 더한 캔버스 (가로 위치·배율은 idle 과 같다)
+ */
+const POINT_JUMP_SOURCES: Record<number, number> = {
+  1: require('@/assets/images/character/anim/point_jump/point_jump_1_sprout.webp'),
+  2: require('@/assets/images/character/anim/point_jump/point_jump_2_young.webp'),
+  3: require('@/assets/images/character/anim/point_jump/point_jump_3_bud.webp'),
+  4: require('@/assets/images/character/anim/point_jump/point_jump_4_bloom.webp'),
+};
+
+/** point_jump 한 번 재생 시간 */
+export const POINT_JUMP_DURATION_MS = 2200;
+
+/** 움직이는 그림이 있는 단계·꽃인지 (3·4단계는 벚꽃뿐) */
+function hasAnim(level: number, flowerId: number | null | undefined): boolean {
+  return level < 3 || flowerId === CHERRY_FLOWER_ID;
+}
+
+function clampLevel(level: number): number {
+  return Math.min(Math.max(level, 1), CHARACTER_MAX_LEVEL);
+}
+
 /** 움직이는 캐릭터 그림. 없으면(벚꽃이 아닌 3·4단계) null */
 export function getIdleAnimSource({ level, expressionId, flowerId }: CharacterLayerParams): number | null {
-  if (level >= 3 && flowerId !== CHERRY_FLOWER_ID) return null;
-  const sources = IDLE_SOURCES[Math.min(Math.max(level, 1), CHARACTER_MAX_LEVEL)];
+  if (!hasAnim(level, flowerId)) return null;
+  const sources = IDLE_SOURCES[clampLevel(level)];
   return sources[expressionId - 1] ?? sources[0];
+}
+
+/** 포인트 받을 때 뛰는 그림. 없으면(벚꽃이 아닌 3·4단계) null */
+export function getPointJumpSource({ level, flowerId }: Omit<CharacterLayerParams, 'expressionId'>): number | null {
+  return hasAnim(level, flowerId) ? POINT_JUMP_SOURCES[clampLevel(level)] : null;
 }
 
 /** grow 애니메이션 한 번 재생 시간 (expo-image 에 재생 끝 이벤트가 없어 타이머로 쓴다) */

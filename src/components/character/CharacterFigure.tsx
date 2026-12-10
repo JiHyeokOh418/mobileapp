@@ -3,8 +3,11 @@ import { Image, View } from 'react-native';
 import AnimatedImage from '@/components/common/AnimatedImage';
 import { cn } from '@/lib/utils';
 
-import { getIdleAnimSource } from './characterAnim';
+import { getIdleAnimSource, getPointJumpSource } from './characterAnim';
 import { getCharacterLayers, type CharacterLayerParams } from './characterAssets';
+
+/** 그림이 바뀔 때 겹쳐 바꾸는 시간 */
+const FIGURE_TRANSITION_MS = 150;
 
 interface CharacterFigureProps extends CharacterLayerParams {
   /** 캐릭터를 넣을 자리의 크기 클래스. 예) "h-[108px] w-[76px]" */
@@ -12,6 +15,8 @@ interface CharacterFigureProps extends CharacterLayerParams {
   accessibilityLabel?: string;
   /** false 면 움직이는 그림(idle)이 있어도 정적 레이어로 보여 준다 (예: 마이룸) */
   animated?: boolean;
+  /** true 면 포인트 받을 때 뛰는 그림(point_jump)을 재생한다. 그림이 없으면(벚꽃이 아닌 3·4단계) 평소 모습 */
+  jumping?: boolean;
 }
 
 /**
@@ -24,6 +29,8 @@ interface CharacterFigureProps extends CharacterLayerParams {
  * 움직이는 그림(idle)이 있으면 레이어 대신 그것을 재생한다.
  * - idle 352×464 캔버스는 480 캔버스의 (64.5, 7.5) 에서 시작하는 같은 배율 영역
  * - 프레임 기준: 너비 115.03% (= 352 / 306), 높이 103.11% (= 464 / 450), 왼쪽 -7.03% (= -21.5 / 306), 위 -1.67% (= -7.5 / 450)
+ * - point_jump 352×534 캔버스는 idle 캔버스 위로 70 을 더한 것: 높이 118.67% (= 534 / 450), 위 -17.22% (= -77.5 / 450)
+ * - 그림이 바뀔 때(표정 변화·점프) 짧게 겹쳐 바꿔서 툭 끊기지 않게 한다
  */
 export default function CharacterFigure({
   level,
@@ -32,9 +39,11 @@ export default function CharacterFigure({
   className,
   accessibilityLabel = '캐릭터',
   animated = true,
+  jumping = false,
 }: CharacterFigureProps) {
   const layers = getCharacterLayers({ level, expressionId, flowerId });
   const idleSource = animated ? getIdleAnimSource({ level, expressionId, flowerId }) : null;
+  const jumpSource = animated && jumping ? getPointJumpSource({ level, flowerId }) : null;
 
   return (
     <View
@@ -46,10 +55,14 @@ export default function CharacterFigure({
       <View className="aspect-[0.68] h-full">
         {idleSource ? (
           <AnimatedImage
-            source={idleSource}
+            source={jumpSource ?? idleSource}
             autoplay
             contentFit="contain"
-            className="absolute left-[-7.03%] top-[-1.67%] h-[103.11%] w-[115.03%]"
+            transition={FIGURE_TRANSITION_MS}
+            className={cn(
+              'absolute left-[-7.03%] w-[115.03%]',
+              jumpSource ? 'top-[-17.22%] h-[118.67%]' : 'top-[-1.67%] h-[103.11%]',
+            )}
           />
         ) : (
           <View className="absolute left-[-28.1%] top-[-3.33%] aspect-square w-[156.86%]">

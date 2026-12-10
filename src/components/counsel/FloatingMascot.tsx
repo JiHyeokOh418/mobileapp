@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -15,8 +15,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Ellipse } from 'react-native-svg';
 
-import type { CharacterLayerParams } from '@/components/character/characterAssets';
 import CharacterFigure from '@/components/character/CharacterFigure';
+import type { LivelyCharacterParams } from '@/components/character/characterProfile';
+import { useLivelyExpression } from '@/hooks/useLivelyExpression';
 import { colors } from '@/theme';
 
 /** 한 번 떠올랐다 내려오는 데 걸리는 시간의 절반 (왕복 2.4초) */
@@ -37,7 +38,7 @@ const SPARKLES = [
 ] as const;
 
 interface FloatingMascotProps {
-  character: CharacterLayerParams;
+  character: LivelyCharacterParams;
   /** 참여 가능·진행 중이면 반짝이를 더한다 */
   sparkle: boolean;
 }
@@ -89,6 +90,7 @@ function useFloat(reduceMotion: boolean): SharedValue<number> {
 export default function FloatingMascot({ character, sparkle }: FloatingMascotProps) {
   const reduceMotion = useReducedMotion();
   const t = useFloat(reduceMotion);
+  const lively = useLivelyExpression(character);
 
   const floatStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: -FLOAT_DISTANCE * t.value }],
@@ -119,7 +121,15 @@ export default function FloatingMascot({ character, sparkle }: FloatingMascotPro
       </Animated.View>
       <Animated.View style={[{ marginBottom: 6 }, floatStyle]}>
         {sparkle && SPARKLES.map((spec, i) => <Sparkle key={i} spec={spec} reduceMotion={reduceMotion} />)}
-        <CharacterFigure {...character} className="h-[136px] w-[93px]" accessibilityLabel="마음이 캐릭터" />
+        <Pressable accessibilityRole="button" accessibilityLabel="마음이 캐릭터, 누르면 반응해요" onPress={() => lively.react('touch')}>
+          <CharacterFigure
+            level={character.level}
+            flowerId={character.flowerId}
+            expressionId={lively.expressionId}
+            className="h-[136px] w-[93px]"
+            accessibilityLabel="마음이 캐릭터"
+          />
+        </Pressable>
       </Animated.View>
     </View>
   );
