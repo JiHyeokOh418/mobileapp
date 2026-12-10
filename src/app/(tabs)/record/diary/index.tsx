@@ -53,7 +53,7 @@ function DiaryCard({ diary, today, moodScore }: { diary: Diary; today: string; m
   );
 }
 
-// 11 마음 일기 목록 (기록 탭 안, 탭바 유지): 이번 달 일기 (GET /diaries?month=)
+// 11 마음 일기 목록 (기록 탭 안, 2뎁스라 탭바 없음): 이번 달 일기 (GET /diaries?month=)
 export default function DiaryList() {
   const today = toDateKey(new Date());
   const month = toMonthKey(today);
