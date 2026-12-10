@@ -11,8 +11,8 @@ import { colors, layout } from '@/theme';
 const SCENE_HEIGHT = 551;
 /** ScreenContainer 의 좌우 여백 (하늘 띠는 화면 끝까지 꽉 채운다) */
 const SCREEN_PADDING_X = 16;
-/** 상태바 아래 머리 줄 위치 */
-const ROW_TOP = 6;
+/** 상태바 아래 머리 줄 위치: 제목이 하늘 위쪽에 붙어 보이지 않게 넉넉히 내린다 */
+const ROW_TOP = 30;
 
 interface CollectionSkyHeaderProps {
   /** 오늘 마음 날씨 (기록이 없으면 none) */

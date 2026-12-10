@@ -33,8 +33,10 @@ const SIDE_SCALE = 0.6;
 const SIDE_SHIFT = 0.3;
 
 /** 하늘 띠 높이 (상태바 제외). 책 캐러셀이 띠 아래쪽에 겹쳐 올라온다 */
-const SKY_BAND_HEIGHT = 142;
+const SKY_BAND_HEIGHT = 152;
 const CAROUSEL_OVERLAP = 60;
+/** 책 그림자가 캐러셀(가로 스크롤) 아래 끝에서 잘리지 않도록 아래에 더 주는 여백 */
+const CAROUSEL_SHADOW_SPACE = 32;
 /** 가운데 책 발밑 그림자: 정사각형 원형 번짐을 세로로 눌러 타원으로 */
 const BOOK_SHADOW_W = 220;
 const BOOK_SHADOW_H = 26;
@@ -206,7 +208,8 @@ export default function CollectionMain() {
           onScroll={onScroll}
           scrollEventThrottle={16}
           // 가운데 정렬 여백은 화면 너비로 계산되는 런타임 값
-          contentContainerStyle={{ paddingHorizontal: sidePadding }}
+          // 아래 여백은 표지 그림자가 스크롤 영역 끝에서 잘리지 않게 (잘리면 아래가 딱 떨어져 보인다)
+          contentContainerStyle={{ paddingHorizontal: sidePadding, paddingBottom: CAROUSEL_SHADOW_SPACE }}
         >
           {COLLECTION_TABS.map((item, index) => (
             <View key={item.id} style={{ zIndex: index === activeIndex ? 2 : 1 }}>
@@ -234,7 +237,8 @@ export default function CollectionMain() {
       </View>
 
       {/* 책 이름: 가운데 = 지금 책, 양옆 = 이전·다음 책 (흐리게) */}
-      <View className="mt-4 flex-row items-start justify-between px-3">
+      {/* 그림자 여백만큼 위로 당겨 책과 이름 사이 간격은 그대로 */}
+      <View className="flex-row items-start justify-between px-3" style={{ marginTop: 16 - CAROUSEL_SHADOW_SPACE }}>
         <View className="mt-2">{sideLabel(prev)}</View>
         <View className="items-center">
           <Text className="font-noto-bold text-18 text-ink">{active.bookTitle}</Text>

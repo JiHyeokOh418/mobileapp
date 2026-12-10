@@ -1,4 +1,4 @@
-import { Image } from 'react-native';
+import { Image, View } from 'react-native';
 
 const GRAIN = require('@/assets/images/home/grain.png');
 
@@ -16,13 +16,15 @@ export const PAPER_GLOW = 'radial-gradient(circle, rgba(255, 236, 190, 0.7) 0%, 
 export const PAPER_DASH = '#DCCFB8';
 export const PAPER_FAINT_TEXT = '#B8AE9C';
 
-/** 종이 결: 부모를 꽉 채우는 아주 옅은 그레인 (부모에 overflow-hidden 필요) */
+/**
+ * 종이 결: 부모를 꽉 채우는 아주 옅은 그레인 (부모에 overflow-hidden 필요).
+ * 부모에 안쪽 여백(padding)이 있으면 그림의 100% 크기가 여백만큼 작게 잡혀 오른쪽·아래가 끊겨 보여서,
+ * 부모 테두리까지 꽉 차는 빈 상자를 먼저 깔고 그 안에 그림을 채운다
+ */
 export function PaperGrain() {
   return (
-    <Image
-      source={GRAIN}
-      resizeMode="repeat"
-      style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, opacity: 0.06, mixBlendMode: 'multiply' }}
-    />
+    <View pointerEvents="none" className="absolute inset-0">
+      <Image source={GRAIN} resizeMode="repeat" style={{ width: '100%', height: '100%', opacity: 0.06, mixBlendMode: 'multiply' }} />
+    </View>
   );
 }

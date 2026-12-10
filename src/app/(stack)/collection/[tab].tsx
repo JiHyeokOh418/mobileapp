@@ -32,7 +32,7 @@ import { toRows } from '@/lib/utils';
 
 const COLUMNS = 2;
 /** 하늘 띠 높이 (상태바 제외). 탭 줄이 띠 아래쪽에 겹쳐 올라온다 */
-const SKY_BAND_HEIGHT = 96;
+const SKY_BAND_HEIGHT = 116;
 
 /** 지금 탭의 도감 조회 결과를 공용 카드 목록으로 바꾼다 */
 function useCollectionCards(tab: CollectionTab) {
