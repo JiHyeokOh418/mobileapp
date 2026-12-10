@@ -78,7 +78,7 @@ export default function EmotionSkyHero({ weather, character, title, onPressBack,
         </View>
 
         {/* 그날 표정의 마음이: 언덕 위. 자라도 말풍선과 머리 사이가 같다 */}
-        <View className="items-center" style={{ marginTop: mascotTopMargin(character.level) }}>
+        <View className="items-center" style={{ marginTop: mascotTopMargin(character.level, character.flowerId) }}>
           <Pressable accessibilityRole="button" accessibilityLabel={`${weather.label} 날의 마음이, 누르면 반응해요`} onPress={jump}>
             <CharacterFigure
               level={character.level}

@@ -89,7 +89,7 @@ export default function CounselRoomHero({
         </View>
 
         {/* 마음이: 러그 위에 서 있다. 누르면 반응한다. 자라도 말풍선과 머리 사이가 같다 */}
-        <View className="items-center" style={{ marginTop: mascotTopMargin(character.level) }}>
+        <View className="items-center" style={{ marginTop: mascotTopMargin(character.level, character.flowerId) }}>
           <Pressable accessibilityRole="button" accessibilityLabel="마음이 캐릭터, 누르면 반응해요" onPress={lively.touch}>
             <CharacterFigure
               level={character.level}

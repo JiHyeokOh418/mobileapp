@@ -16,6 +16,12 @@ import { colors, layout } from '@/theme';
 /** 마음이 크기 (화면 폭 390 기준, 예전 홈과 같다) */
 const FIGURE_W = 170;
 const FIGURE_H = 185;
+/** 발밑 그림자 타원: 너비·높이, 자리 아래에서 타원 가운데까지 */
+const SHADOW_W = 140;
+const SHADOW_H = 22;
+const SHADOW_CENTER_BOTTOM = 8;
+/** 가운데는 언덕 그림자색(home-hill-shadow)보다 조금 진하게, 가장자리는 투명하게 */
+const SHADOW_FILL = 'radial-gradient(circle, rgba(50, 80, 40, 0.3) 0%, rgba(50, 80, 40, 0.16) 38%, rgba(50, 80, 40, 0) 70%)';
 /** ScreenContainer 의 좌우 여백 (홈 위쪽 장면은 화면 끝까지 꽉 채운다) */
 const SCREEN_PADDING_X = 16;
 /** 오늘 마음 날씨 칩: 날씨 이모지 + 이름 (기록이 없으면 연필 + "마음 날씨 남기기"). 이름은 마음 기록과 같은 weathers 를 쓴다 */
@@ -99,12 +105,20 @@ export default function HomeHero({ sceneId, header, characterName, totalPoints, 
         </View>
 
         {/* 마음이: 언덕 위에 서 있다. 누르면 반응한다. 자라도 말풍선과 머리 사이가 같도록 단계별로 자리를 올리고 내린다 */}
-        <View className="items-center" style={{ marginTop: mascotTopMargin(character.level) }}>
+        <View className="items-center" style={{ marginTop: mascotTopMargin(character.level, character.flowerId) }}>
           <View style={{ width: FIGURE_W, height: FIGURE_H }}>
+            {/* 발밑 그림자: 둥근 사각형 대신 가장자리가 번지는 타원 (정사각형 원형 번짐을 세로로 눌러 만든다) */}
             <View
               pointerEvents="none"
-              className="absolute bottom-0 h-4 rounded-full bg-home-hill-shadow"
-              style={{ left: (FIGURE_W - 126) / 2, width: 126 }}
+              className="absolute"
+              style={{
+                left: (FIGURE_W - SHADOW_W) / 2,
+                bottom: SHADOW_CENTER_BOTTOM - SHADOW_W / 2,
+                width: SHADOW_W,
+                height: SHADOW_W,
+                backgroundImage: SHADOW_FILL,
+                transform: [{ scaleY: SHADOW_H / SHADOW_W }],
+              }}
             />
             <Pressable accessibilityRole="button" accessibilityLabel={`${label}, 누르면 반응해요`} onPress={lively.touch}>
               <CharacterFigure

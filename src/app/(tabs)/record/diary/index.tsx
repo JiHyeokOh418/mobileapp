@@ -3,11 +3,15 @@ import { router } from 'expo-router';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import type { Diary } from '@/apis/record.api';
-import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView';
+import { DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
+import Emoji from '@/components/common/Emoji';
+import { SectionHeader } from '@/components/common/ListRow';
+import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
 import TitleBar from '@/components/layout/TitleBar';
-import { MYPAGE_IMAGES } from '@/constants/mypage';
-import { useMypageSummary } from '@/hooks/useMypage';
+import RecordNoteBand from '@/components/record/RecordNoteBand';
+import { scoreToWeather } from '@/constants/mypage';
+import { useCharacter } from '@/hooks/useCharacter';
 import { useDiaryMonth, useMonthReflection } from '@/hooks/useRecord';
 import { goBack } from '@/lib/navigation';
 import { formatDate, toDateKey, toMonthKey, weekDateKeys } from '@/lib/time';
@@ -16,40 +20,40 @@ import { colors } from '@/theme';
 
 const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
 
-/** 배지 색: 편안한 마음은 민트, 그 밖은 노랑 (디자인의 평온/보통 두 색) */
-const CALM_TAGS = new Set(['평온', '기쁨', '감사', '설렘', '뿌듯함']);
-const tagTone = (tag: string) =>
-  CALM_TAGS.has(tag) ? 'bg-tag-calm-bg text-tag-calm' : 'bg-tag-normal-bg text-tag-normal';
-
 const openDiary = (date: string) => router.push({ pathname: '/record/diary/[date]', params: { date } });
 
-function DiaryCard({ diary, today, tag }: { diary: Diary; today: string; tag: string | null }) {
+/** 일기 카드: 날짜 + 그날 마음 날씨 칩(기분 기록 moodScore) + 본문 1줄 */
+function DiaryCard({ diary, today, moodScore }: { diary: Diary; today: string; moodScore: number | null }) {
   const title = `${formatDate(diary.diaryDate)}${diary.diaryDate === today ? ' · 오늘' : ''}`;
+  const weather = moodScore == null ? null : scoreToWeather(moodScore);
+  // 맑은 쪽(구름 조금~화창)은 크림, 흐린 쪽은 연파랑
+  const warm = moodScore != null && moodScore >= 3;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[title, tag, diary.content].filter(Boolean).join(', ')}
+      accessibilityLabel={[title, weather?.label, diary.content].filter(Boolean).join(', ')}
       onPress={() => openDiary(diary.diaryDate)}
-      className="h-[91px] rounded-card-lg border border-line bg-surface pl-[18px] pr-4 pt-3 active:opacity-80"
+      className="gap-2 rounded-card border border-line bg-surface p-4 active:opacity-80"
     >
-      <View className="flex-row items-center justify-between">
-        <Text className="font-noto-bold text-14 text-ink">{title}</Text>
-        {tag && (
-          <Text className={cn('overflow-hidden rounded-lg px-3 py-0.5 font-noto-bold text-12', tagTone(tag))}>{tag}</Text>
+      <View className="flex-row items-center gap-2">
+        <Text className="flex-1 font-noto-bold text-15 text-ink">{title}</Text>
+        {weather && (
+          <View className={cn('h-6 flex-row items-center gap-1 rounded-full px-2.5', warm ? 'bg-tag-normal-bg' : 'bg-soft-blue')}>
+            <Image source={weather.image} style={{ width: 14, height: 14 }} resizeMode="contain" />
+            <Text className={cn('font-noto-bold text-12', warm ? 'text-tag-normal' : 'text-accent-blue')}>{weather.label}</Text>
+          </View>
         )}
+        <Ionicons name="chevron-forward" size={16} color={colors['ink-faint']} />
       </View>
-      <View className="mt-2 flex-row items-center gap-2">
-        <Text className="flex-1 font-noto text-14 leading-[19px] text-ink-sub" numberOfLines={2}>
-          {diary.content}
-        </Text>
-        <Ionicons name="chevron-forward" size={20} color={colors['ink-sub']} />
-      </View>
+      <Text className="font-noto text-14 leading-[20px] text-ink-sub" numberOfLines={1}>
+        {diary.content}
+      </Text>
     </Pressable>
   );
 }
 
-// 11 마음 일기 목록 (기록 탭 안, 탭바 유지): 이번 달 일기 (GET /diaries?month=)
+// 11 마음 일기 목록 (기록 탭 안, 2뎁스라 탭바 없음): 이번 달 일기 (GET /diaries?month=)
 export default function DiaryList() {
   const today = toDateKey(new Date());
   const month = toMonthKey(today);
@@ -59,108 +63,92 @@ export default function DiaryList() {
   const diaries = useDiaryMonth(month);
   // 이번 주가 지난달에 걸치면 지난달 일기도 본다
   const prevDiaries = useDiaryMonth(weekStartMonth);
-  // 감정 배지: 그날 기분 기록의 moodTag (없으면 배지 없음)
-  const tags = useMonthReflection(month).data;
-  const nickname = useMypageSummary().data?.profile.nickname;
+  // 날씨 칩: 그날 기분 기록의 moodScore (없으면 칩 없음)
+  const reflection = useMonthReflection(month).data;
+  const characterName = useCharacter().data?.name ?? DEFAULT_CHARACTER_NAME;
+  const nameTag = `${characterName} · ${new Date().getFullYear()}`;
 
   const items = diaries.data?.items ?? [];
   const written = new Set([...items, ...(prevDiaries.data?.items ?? [])].map((d) => d.diaryDate));
   const weekWritten = weekKeys.map((d) => written.has(d));
-  const tagByDate = new Map(tags?.days.map((d) => [d.day, d.moodTag]));
+  const scoreByDate = new Map(reflection?.days.map((d) => [d.day, d.moodScore]));
 
   let list;
   if (diaries.isPending) list = <LoadingView />;
   else if (diaries.isError) list = <ErrorView onRetry={() => diaries.refetch()} />;
-  else if (items.length === 0) list = <EmptyView message="이번 달에 쓴 일기가 아직 없어요" />;
+  else if (items.length === 0)
+    list = (
+      <View className="mt-2 items-center gap-2.5 rounded-card border border-line bg-surface py-5">
+        <Emoji name="pencil" size={56} />
+        <Text className="font-noto text-14 text-ink-sub">한 줄만 써도 충분해요</Text>
+      </View>
+    );
   else
     list = (
-      <View className="mt-3 gap-[13px]">
+      <View className="mt-2 gap-2">
         {items.map((d) => (
-          <DiaryCard key={d.diaryId} diary={d} today={today} tag={tagByDate.get(d.diaryDate) ?? null} />
+          <DiaryCard key={d.diaryId} diary={d} today={today} moodScore={scoreByDate.get(d.diaryDate) ?? null} />
         ))}
       </View>
     );
 
   return (
-    <ScreenContainer contentClassName="px-5">
+    <ScreenContainer>
       <TitleBar
         title="마음 일기"
         onPressBack={() => goBack('/record')}
+        right={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={written.has(today) ? '오늘 일기 보기' : '오늘 일기 쓰기'}
+            onPress={() => openDiary(today)}
+            className="h-11 w-11 items-center justify-center rounded-full border border-line bg-surface active:opacity-70"
+          >
+            <Emoji name="pencil" size={24} />
+          </Pressable>
+        }
       />
+      <RecordNoteBand id="diary" tag="마음 일기 노트" sub="한 줄씩 남기는 나의 이야기" nameTag={nameTag} />
 
-      {/* 말풍선 + 오늘 일기 쓰기 */}
-      <View className="mt-4 rounded-sheet border border-line bg-surface px-[17px] pb-[17px] pt-[18px]">
-        <View className="flex-row items-center gap-5">
-          <Image
-            source={MYPAGE_IMAGES.faceAvatarCircle}
-            style={{ width: 56, height: 56, borderRadius: 28 }}
-            accessibilityLabel="마음이"
-          />
-          <View className="flex-1 rounded-card bg-fill px-3.5 py-2.5">
-            {/* 말풍선 꼬리 */}
-            <View className="absolute -left-1.5 top-[22px] h-3 w-3 rotate-45 bg-fill" />
-            <Text className="font-noto-bold text-15 text-ink">
-              {nickname ? `${nickname}님, ` : ''}오늘 마음은 어땠어요?
-            </Text>
-            <Text className="mt-0.5 font-noto text-12 text-ink-sub">한 줄만 써도 충분해요</Text>
-          </View>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => openDiary(today)}
-          className="mt-3.5 h-[46px] flex-row items-center justify-center gap-2 rounded-card bg-primary active:opacity-80"
-        >
-          <Ionicons name="pencil-outline" size={18} color={colors['on-primary']} />
-          <Text className="font-noto-bold text-16 text-on-primary">{written.has(today) ? '오늘 일기 보기' : '오늘 일기 쓰기'}</Text>
-        </Pressable>
+      {/* 이번 주 기록: 쓴 날은 연두 동그라미 + 연필, 오늘은 테두리 */}
+      <View className="mt-4">
+        <SectionHeader
+          title="이번 주 기록"
+          caption="일기를 쓴 날에 표시돼요"
+          right={<Text className="font-noto-bold text-13 text-book-diary-ink">{weekWritten.filter(Boolean).length}일 작성</Text>}
+        />
       </View>
-
-      {/* 이번 주 기록 */}
-      <View className="mt-3 rounded-sheet border border-line bg-surface px-[18px] pb-3 pt-3.5">
-        <View className="flex-row items-center justify-between">
-          <Text className="font-noto-bold text-17 text-ink" accessibilityRole="header">
-            이번 주 기록
-          </Text>
-          <Text className="font-noto-bold text-13 text-primary">{weekWritten.filter(Boolean).length}일 작성</Text>
-        </View>
-        <View className="mt-3.5 flex-row justify-between px-1">
-          {weekKeys.map((date, i) => {
-            const isToday = date === today;
-            const isWritten = weekWritten[i];
-            return (
+      <View className="mt-2 flex-row rounded-card border border-record-shelf bg-record-header px-2.5 py-3.5">
+        {weekKeys.map((date, i) => {
+          const isToday = date === today;
+          const isWritten = weekWritten[i];
+          return (
+            <View
+              key={date}
+              className="flex-1 items-center gap-1.5"
+              accessible
+              accessibilityLabel={`${WEEKDAY_LABELS[i]}요일 ${isWritten ? '작성함' : '작성 안 함'}${isToday ? ', 오늘' : ''}`}
+            >
+              <Text className={cn('text-12', isToday ? 'font-noto-bold text-book-diary-ink' : 'font-noto text-ink-sub')}>
+                {WEEKDAY_LABELS[i]}
+              </Text>
               <View
-                key={date}
-                className="items-center gap-1.5"
-                accessible
-                accessibilityLabel={`${WEEKDAY_LABELS[i]}요일 ${isWritten ? '작성함' : '작성 안 함'}${isToday ? ', 오늘' : ''}`}
+                className={cn(
+                  'h-8 w-8 items-center justify-center rounded-full',
+                  isWritten ? 'bg-book-diary' : isToday ? 'border-2 border-book-diary-spine bg-surface' : 'bg-fill',
+                )}
               >
-                <View
-                  className={cn(
-                    'h-[34px] w-[34px] items-center justify-center overflow-hidden rounded-full',
-                    isWritten ? 'bg-cell-recorded' : 'border border-dashed border-unchecked',
-                    isWritten && (isToday ? 'border-2 border-primary' : 'border border-divider'),
-                  )}
-                >
-                  {isWritten && (
-                    <Image
-                      source={MYPAGE_IMAGES.faceNormal}
-                      style={isToday ? { width: 26, height: 28, marginTop: 4 } : { width: 28, height: 30, marginTop: 4 }}
-                    />
-                  )}
-                </View>
-                <Text className={cn('font-noto text-13', isToday ? 'text-primary' : 'text-ink-sub')}>
-                  {WEEKDAY_LABELS[i]}
-                </Text>
+                {isWritten && <Emoji name="pencil" size={18} />}
               </View>
-            );
-          })}
-        </View>
+            </View>
+          );
+        })}
       </View>
 
-      {/* 이번 달 일기 (지난 달은 캘린더에서 날짜로 본다. "전체보기"는 목록 API 페이지 화면이 없어 뺐다) */}
-      <Text className="mt-6 font-noto-bold text-17 text-ink" accessibilityRole="header">
-        이번 달 일기
-      </Text>
+      {/* 이번 달 일기 (지난 달은 캘린더에서 날짜로 본다) */}
+      <View className="mt-4">
+        <SectionHeader title="이번 달 일기" caption={`${Number(month.slice(5))}월에 쓴 일기 ${items.length}편`} />
+      </View>
       {list}
     </ScreenContainer>
   );

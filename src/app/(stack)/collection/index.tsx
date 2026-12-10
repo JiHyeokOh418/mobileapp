@@ -13,21 +13,36 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { CHARACTER_FLOWERS, getCharacterLayers } from '@/components/character/characterAssets';
 import { DEFAULT_CHARACTER_LAYERS, DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
 import CollectionGoalCard from '@/components/collection/CollectionGoalCard';
+import CollectionSkyHeader from '@/components/collection/CollectionSkyHeader';
 import { getFaceGoal, getFlowerGoal, getSnackGoal } from '@/components/collection/collectionGoal';
 import StickerBook, { BOOK_HEIGHT, BOOK_TONE, BOOK_WIDTH, type BookSticker } from '@/components/collection/StickerBook';
 import { COLLECTION_TABS, type CollectionTab, type CollectionTabInfo } from '@/components/collection/collectionView';
 import { emojiSource } from '@/components/common/Emoji';
 import { getItemImage } from '@/components/item/itemAssets';
-import RoundIconButton from '@/components/layout/RoundIconButton';
 import ScreenContainer from '@/components/layout/ScreenContainer';
+import type { HomeSceneId } from '@/constants/homeScene';
+import { scoreToWeather } from '@/constants/mypage';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useExpressionCollection, useFlowerCollection, useSnackCollection } from '@/hooks/useCollection';
+import { useTodayMood } from '@/hooks/useRecord';
 import { useShopQuery } from '@/hooks/useShop';
 import { cn } from '@/lib/utils';
 
 /** 옆 책: 가운데 책 뒤로 작게 겹쳐 보이도록 줄이고 안쪽으로 당기는 정도 */
 const SIDE_SCALE = 0.6;
 const SIDE_SHIFT = 0.3;
+
+/** 하늘 띠 높이 (상태바 제외). 책 캐러셀이 띠 아래쪽에 겹쳐 올라온다 */
+const SKY_BAND_HEIGHT = 152;
+const CAROUSEL_OVERLAP = 60;
+/** 책 그림자가 캐러셀(가로 스크롤) 아래 끝에서 잘리지 않도록 아래에 더 주는 여백 */
+const CAROUSEL_SHADOW_SPACE = 32;
+/** 가운데 책 발밑 그림자: 정사각형 원형 번짐을 세로로 눌러 타원으로 */
+const BOOK_SHADOW_W = 220;
+const BOOK_SHADOW_H = 26;
+/** 캐러셀 칸 안에서 책 밑동 높이 (칸 높이 = 책 + 40, 책은 가운데) */
+const BOOK_SHADOW_CENTER_Y = BOOK_HEIGHT + 21;
+const BOOK_SHADOW_FILL = 'radial-gradient(circle, rgba(110, 90, 60, 0.22) 0%, rgba(110, 90, 60, 0) 70%)';
 
 /** 먼저 모은 순서 (시각이 없으면 맨 뒤) */
 const byTime = (a?: string | null, b?: string | null) => (a ?? '9999').localeCompare(b ?? '9999');
@@ -55,6 +70,9 @@ export default function CollectionMain() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const character = useCharacter().data;
+  // 오늘 마음 기록 → 하늘 띠 날씨 (기록이 없으면 새벽 하늘). 홈·기록 탭과 같은 장면
+  const todayMood = useTodayMood().data;
+  const sceneId: HomeSceneId = todayMood ? scoreToWeather(todayMood.moodScore).id : 'none';
   const characterName = character?.name ?? DEFAULT_CHARACTER_NAME;
   const flowers = useFlowerCollection().data;
   const expressions = useExpressionCollection().data;
@@ -144,24 +162,41 @@ export default function CollectionMain() {
     );
 
   return (
-    <ScreenContainer className="bg-surface">
-      {/* 머리: 뒤로가기 + 가운데 "MY JOURNAL / —— 마음 도감 ——" */}
-      <View className="h-[60px] justify-center">
-        <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={goBack} />
-        <View className="absolute inset-x-0 items-center" pointerEvents="none">
-          <Text className="font-noto-bold text-12 tracking-[2px] text-tab-inactive">MY JOURNAL</Text>
-          <View className="mt-0.5 flex-row items-center gap-2.5">
-            <View className="h-[1.5px] w-[34px] bg-tab-inactive" />
-            <Text className="font-noto-bold text-18 text-ink" accessibilityRole="header">
-              마음 도감
-            </Text>
-            <View className="h-[1.5px] w-[34px] bg-tab-inactive" />
+    <ScreenContainer>
+      {/* 머리: 하늘 띠 위에 뒤로가기 + 가운데 "MY JOURNAL / —— 마음 도감 ——" */}
+      <CollectionSkyHeader
+        sceneId={sceneId}
+        bandHeight={SKY_BAND_HEIGHT}
+        onPressBack={goBack}
+        center={
+          <View className="items-center">
+            <Text className="font-noto-bold text-11 tracking-[2px] text-home-sky-ink/55">MY JOURNAL</Text>
+            <View className="mt-px flex-row items-center gap-2.5">
+              <View className="h-[1.5px] w-[30px] bg-home-sky-ink/35" />
+              <Text className="font-noto-bold text-18 text-home-sky-ink" accessibilityRole="header">
+                마음 도감
+              </Text>
+              <View className="h-[1.5px] w-[30px] bg-home-sky-ink/35" />
+            </View>
           </View>
-        </View>
-      </View>
+        }
+      />
 
       {/* 스티커 다이어리 캐러셀 (화면 가장자리까지) */}
-      <View className="-mx-4 mt-10">
+      {/* 하늘 띠 아래쪽에 겹쳐 올라온다 (뒤에 오는 형제라 띠 위에 그려진다) */}
+      <View className="-mx-4" style={{ marginTop: -CAROUSEL_OVERLAP }}>
+        {/* 가운데 책 발밑 그림자 (크림 바닥에 놓인 느낌) */}
+        <View
+          pointerEvents="none"
+          className="absolute self-center"
+          style={{
+            top: BOOK_SHADOW_CENTER_Y - BOOK_SHADOW_W / 2,
+            width: BOOK_SHADOW_W,
+            height: BOOK_SHADOW_W,
+            backgroundImage: BOOK_SHADOW_FILL,
+            transform: [{ scaleY: BOOK_SHADOW_H / BOOK_SHADOW_W }],
+          }}
+        />
         {/* 책이 3권뿐이라 FlatList 대신 ScrollView: 가운데 책이 옆 책 위에 오도록 칸마다 zIndex 를 줄 수 있다 */}
         <Animated.ScrollView
           horizontal
@@ -173,7 +208,8 @@ export default function CollectionMain() {
           onScroll={onScroll}
           scrollEventThrottle={16}
           // 가운데 정렬 여백은 화면 너비로 계산되는 런타임 값
-          contentContainerStyle={{ paddingHorizontal: sidePadding }}
+          // 아래 여백은 표지 그림자가 스크롤 영역 끝에서 잘리지 않게 (잘리면 아래가 딱 떨어져 보인다)
+          contentContainerStyle={{ paddingHorizontal: sidePadding, paddingBottom: CAROUSEL_SHADOW_SPACE }}
         >
           {COLLECTION_TABS.map((item, index) => (
             <View key={item.id} style={{ zIndex: index === activeIndex ? 2 : 1 }}>
@@ -183,7 +219,6 @@ export default function CollectionMain() {
                   accessibilityLabel={`${characterName}의 ${item.title}`}
                   accessibilityHint="상세 도감을 열어요"
                   onPress={() => openDetail(item.id)}
-                  className="ios:shadow-card android:elevation-card"
                 >
                   <StickerBook
                     tab={item.id}
@@ -202,7 +237,8 @@ export default function CollectionMain() {
       </View>
 
       {/* 책 이름: 가운데 = 지금 책, 양옆 = 이전·다음 책 (흐리게) */}
-      <View className="mt-4 flex-row items-start justify-between px-3">
+      {/* 그림자 여백만큼 위로 당겨 책과 이름 사이 간격은 그대로 */}
+      <View className="flex-row items-start justify-between px-3" style={{ marginTop: 16 - CAROUSEL_SHADOW_SPACE }}>
         <View className="mt-2">{sideLabel(prev)}</View>
         <View className="items-center">
           <Text className="font-noto-bold text-18 text-ink">{active.bookTitle}</Text>
@@ -226,7 +262,8 @@ export default function CollectionMain() {
       <Pressable
         accessibilityRole="button"
         onPress={() => openDetail(active.id)}
-        className={cn('mb-2 mt-6 h-[52px] flex-row items-center justify-center gap-1 rounded-item active:opacity-85', BOOK_TONE[active.id].button)}
+        className={cn('mb-2 mt-6 h-[52px] flex-row items-center justify-center gap-1 rounded-[18px] active:opacity-85', BOOK_TONE[active.id].button)}
+        style={{ boxShadow: BOOK_TONE[active.id].buttonShadow }}
       >
         <Text className="font-noto-bold text-15 text-on-primary">{active.title} 펼쳐 보기</Text>
         <Text className="font-noto-bold text-16 text-on-primary">›</Text>
