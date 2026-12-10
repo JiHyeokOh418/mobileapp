@@ -90,7 +90,8 @@ export default function Home() {
   return (
     <ScreenContainer>
       <GreetingHeader
-        nickname={summary?.profile.nickname ?? null}
+        // 마이페이지에서 정한 닉네임이 있으면 그것, 없으면 가입할 때 받은 이름
+        name={summary?.profile.nickname ?? me.data?.name ?? null}
         profileImage={summary?.profile.profileImage ?? null}
         hasUnreadNotification={unreadCount > 0}
         onPressProfile={() => router.push('/mypage')}
