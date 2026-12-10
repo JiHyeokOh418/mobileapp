@@ -5,12 +5,12 @@ import type { RecordBook, RecordBookId } from '@/constants/record';
 import type { RecordBookStatus } from '@/hooks/useRecordSummary';
 import { cn } from '@/lib/utils';
 
-/** 노트 색 (표지 / 책등·영문 제목). NativeWind 는 클래스 이름을 조합하면 못 읽어서 통째로 적는다 */
-export const BOOK_TONE: Record<RecordBookId, { cover: string; spine: string; label: string }> = {
-  mood: { cover: 'bg-book-mood', spine: 'bg-book-mood-spine', label: 'text-book-mood-spine' },
-  sleep: { cover: 'bg-book-sleep', spine: 'bg-book-sleep-spine', label: 'text-book-sleep-spine' },
-  diary: { cover: 'bg-book-diary', spine: 'bg-book-diary-spine', label: 'text-book-diary-spine' },
-  calendar: { cover: 'bg-book-calendar', spine: 'bg-book-calendar-spine', label: 'text-book-calendar-spine' },
+/** 노트 색 (표지 / 책등·영문 제목 / 진한 글자). NativeWind 는 클래스 이름을 조합하면 못 읽어서 통째로 적는다 */
+export const BOOK_TONE: Record<RecordBookId, { cover: string; spine: string; label: string; ink: string }> = {
+  mood: { cover: 'bg-book-mood', spine: 'bg-book-mood-spine', label: 'text-book-mood-spine', ink: 'text-book-mood-ink' },
+  sleep: { cover: 'bg-book-sleep', spine: 'bg-book-sleep-spine', label: 'text-book-sleep-spine', ink: 'text-book-sleep-ink' },
+  diary: { cover: 'bg-book-diary', spine: 'bg-book-diary-spine', label: 'text-book-diary-spine', ink: 'text-book-diary-ink' },
+  calendar: { cover: 'bg-book-calendar', spine: 'bg-book-calendar-spine', label: 'text-book-calendar-spine', ink: 'text-book-calendar-ink' },
 };
 
 interface NotebookCardProps {
