@@ -11,6 +11,7 @@ import SignupHeader, { SIGNUP_TOTAL_STEPS } from '@/components/auth/SignupHeader
 import TermGroupCard from '@/components/auth/TermGroupCard';
 import { useMyConsents, useUpdateConsents } from '@/hooks/useConsents';
 import { withLinkedConsents } from '@/lib/consents';
+import { resetTo } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import useAuthStore from '@/stores/useAuthStore';
 import { colors } from '@/theme';
@@ -95,7 +96,7 @@ export default function SignupTerms() {
         onSuccess: (result) => {
           if (!result.requiredCompleted) return;
           useAuthStore.getState().setNeedsConsent(false);
-          if (isReconsent) router.replace('/home');
+          if (isReconsent) resetTo('/home');
           else router.push('/signup/pet-name');
         },
         onError: (error) => console.warn('[SignupTerms] save failed', error),

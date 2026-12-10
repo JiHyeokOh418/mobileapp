@@ -10,6 +10,7 @@ import CharacterFigure from '@/components/character/CharacterFigure';
 import { getExpressionId } from '@/components/character/characterAssets';
 import { PET_NAME_MAX_LENGTH } from '@/constants/auth';
 import { useRenameCharacter } from '@/hooks/useCharacter';
+import { resetTo } from '@/lib/navigation';
 import useSignupStore from '@/stores/useSignupStore';
 import { colors } from '@/theme';
 
@@ -34,7 +35,7 @@ export default function SignupPetName() {
     renameMutation.mutate(trimmed, {
       onSuccess: () => {
         saved.reset();
-        router.replace('/home');
+        resetTo('/home');
       },
       onError: (error) => console.warn('[SignupPetName] save failed', error),
     });
