@@ -81,7 +81,7 @@ export default function Profile() {
   if (profile.isPending || profile.isError) {
     return (
       <ScreenContainer>
-        <TitleBar title="마이페이지" onPressBack={() => goBack('/mypage')} />
+        <TitleBar title="내 정보" onPressBack={() => goBack('/mypage')} />
         {profile.isPending ? <LoadingView /> : <ErrorView onRetry={() => profile.refetch()} />}
       </ScreenContainer>
     );
@@ -100,7 +100,7 @@ export default function Profile() {
   return (
     <ScreenContainer>
       <TitleBar
-        title="마이페이지"
+        title="내 정보"
         onPressBack={() => goBack('/mypage')}
         right={
           <Pressable
