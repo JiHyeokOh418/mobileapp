@@ -5,11 +5,16 @@ import { Pressable, Text, View } from 'react-native';
 import Emoji, { type EmojiName } from '@/components/common/Emoji';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
+import MyPageSkyHeader, { MYPAGE_CARD_OVERLAP } from '@/components/mypage/MyPageSkyHeader';
 import ProfileCard from '@/components/mypage/ProfileCard';
+import ShortcutTile from '@/components/mypage/ShortcutTile';
 import Toggle from '@/components/mypage/Toggle';
+import type { HomeSceneId } from '@/constants/homeScene';
+import { scoreToWeather } from '@/constants/mypage';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useLogout } from '@/hooks/useLogout';
 import { useMypageSummary, useUpdateSettings } from '@/hooks/useMypage';
+import { useTodayMood } from '@/hooks/useRecord';
 import { formatDate } from '@/lib/time';
 import { colors } from '@/theme';
 
@@ -53,14 +58,17 @@ export default function MyPage() {
   const updateSettings = useUpdateSettings();
   const { requestLogout } = useLogout();
   const hideStats = summary.data?.setting.hideStats ?? false;
+  // 오늘 마음 기록 → 하늘 띠 날씨 (기록이 없으면 새벽 하늘). 홈·기록 탭과 같은 장면
+  const todayMood = useTodayMood().data;
+  const sceneId: HomeSceneId = todayMood ? scoreToWeather(todayMood.moodScore).id : 'none';
 
   return (
     <ScreenContainer>
-      <Text className="mt-1 font-noto-bold text-22 text-ink" accessibilityRole="header">
-        마이페이지
-      </Text>
+      {/* 예전 제목(검정 글씨)은 하늘 띠 안으로 옮겼다 */}
+      <MyPageSkyHeader sceneId={sceneId} />
 
-      <View className="mt-4">
+      {/* 프로필 카드는 하늘 띠 아래쪽에 겹쳐 올라온다 (뒤에 오는 형제라 띠 위에 그려진다) */}
+      <View style={{ marginTop: -MYPAGE_CARD_OVERLAP }}>
         {summary.isPending ? (
           <LoadingView />
         ) : summary.isError ? (
@@ -72,24 +80,14 @@ export default function MyPage() {
             dateLabel={formatDate(summary.data.profile.today)}
             stageLabel={stage}
             daysTogether={hideStats ? null : summary.data.profile.daysTogether}
+            tone="glass"
           />
         )}
       </View>
 
       <View className="mt-6 flex-row gap-2">
         {SHORTCUTS.map((item) => (
-          <Pressable
-            key={item.label}
-            accessibilityRole="button"
-            accessibilityLabel={item.label}
-            onPress={() => router.push(item.href)}
-            className="flex-1 items-center gap-2.5 active:opacity-70"
-          >
-            <View className="h-[63px] w-full items-center justify-center rounded-card border border-line bg-surface">
-              <Emoji name={item.icon} size={34} />
-            </View>
-            <Text className="font-noto-medium text-13 text-ink">{item.label}</Text>
-          </Pressable>
+          <ShortcutTile key={item.label} label={item.label} icon={item.icon} onPress={() => router.push(item.href)} />
         ))}
       </View>
 

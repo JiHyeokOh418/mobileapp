@@ -4,18 +4,57 @@ import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react
 import { CHARACTER_FLOWERS, getCharacterLayers } from '@/components/character/characterAssets';
 import type { CollectionTab } from '@/components/collection/collectionView';
 import { emojiSource, type EmojiName } from '@/components/common/Emoji';
+import { Grain } from '@/components/scene/sceneParts';
 import { cn } from '@/lib/utils';
 
 /** 표지 크기 (dp). 스티커 자리 좌표는 이 크기 기준 */
 export const BOOK_WIDTH = 212;
 export const BOOK_HEIGHT = 280;
 
-/** 표지 색 (NativeWind 는 조합한 클래스 이름을 못 읽어서 통째로 적는다) */
-export const BOOK_TONE: Record<CollectionTab, { cover: string; line: string; clasp: string; button: string }> = {
-  flower: { cover: 'bg-book-flower', line: 'bg-book-flower-dark', clasp: 'bg-book-flower-clasp', button: 'bg-book-flower-dark' },
-  expression: { cover: 'bg-book-face', line: 'bg-book-face-dark', clasp: 'bg-book-face-clasp', button: 'bg-book-face-dark' },
-  snack: { cover: 'bg-book-snack', line: 'bg-book-snack-dark', clasp: 'bg-book-snack-clasp', button: 'bg-book-snack-dark' },
+/**
+ * 표지 색 (NativeWind 는 조합한 클래스 이름을 못 읽어서 통째로 적는다).
+ * 도감 메인 버튼·상세 도감 탭·계절 칩도 이 책 색을 따른다 (soft = 연한 바탕, ink = 진한 글자, edge = 테두리)
+ */
+export const BOOK_TONE: Record<
+  CollectionTab,
+  { cover: string; line: string; clasp: string; button: string; soft: string; ink: string; edge: string; buttonShadow: string }
+> = {
+  flower: {
+    cover: 'bg-book-flower',
+    line: 'bg-book-flower-dark',
+    clasp: 'bg-book-flower-clasp',
+    button: 'bg-book-flower-dark',
+    soft: 'bg-book-flower-bg',
+    ink: 'text-book-flower-dark',
+    edge: 'border-book-flower',
+    buttonShadow: '0px 8px 18px rgba(92, 118, 214, 0.28)',
+  },
+  expression: {
+    cover: 'bg-book-face',
+    line: 'bg-book-face-dark',
+    clasp: 'bg-book-face-clasp',
+    button: 'bg-book-face-dark',
+    soft: 'bg-book-face-bg',
+    ink: 'text-book-face-dark',
+    edge: 'border-book-face',
+    buttonShadow: '0px 8px 18px rgba(63, 165, 133, 0.28)',
+  },
+  snack: {
+    cover: 'bg-book-snack',
+    line: 'bg-book-snack-dark',
+    clasp: 'bg-book-snack-clasp',
+    button: 'bg-book-snack-dark',
+    soft: 'bg-book-snack-bg',
+    ink: 'text-book-snack-dark',
+    edge: 'border-book-snack',
+    buttonShadow: '0px 8px 18px rgba(224, 138, 69, 0.28)',
+  },
 };
+
+/** 표지 그림자: 크림 바닥 위에 놓인 느낌 (overflow-hidden 에 잘리지 않게 바깥 상자에 준다) */
+const COVER_SHADOW = '0px 14px 26px rgba(90, 80, 60, 0.18), 0px 3px 6px rgba(90, 80, 60, 0.1)';
+/** 표지 왼쪽 위 은은한 빛 */
+const COVER_SHEEN = 'radial-gradient(circle at 30% 16%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 55%)';
 
 /** 제목 글자 색 (한 글자씩 돌아가며). 간식 책은 주황 표지라 분홍·살구 글자가 묻혀서 하늘·라일락으로 바꾼다 */
 const TITLE_COLORS: Record<CollectionTab, string[]> = {
@@ -166,7 +205,11 @@ export default function StickerBook({ tab, word, tilt, stickers, emblem, index, 
 
   return (
     <View style={{ width: BOOK_WIDTH, height: BOOK_HEIGHT, transform: [{ rotate: `${tilt}deg` }] }}>
+      <View className="absolute inset-0 rounded-l-[6px] rounded-r-[26px]" style={{ boxShadow: COVER_SHADOW }} />
       <View className={cn('absolute inset-0 overflow-hidden rounded-l-[6px] rounded-r-[26px]', tone.cover)}>
+        {/* 종이 표지 질감: 왼쪽 위 빛 + 그레인 */}
+        <View pointerEvents="none" className="absolute inset-0" style={{ backgroundImage: COVER_SHEEN }} />
+        <Grain opacity={0.25} />
         {/* 책등 쪽 세로 줄 */}
         <View className={cn('absolute bottom-0 left-3.5 top-0 w-0.5 opacity-60', tone.line)} />
 

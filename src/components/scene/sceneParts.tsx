@@ -133,14 +133,48 @@ export function GlassBackButton({ onPress }: { onPress: () => void }) {
 /**
  * 단계별 마음이 머리 끝 위치 (캐릭터 자리 위에서부터 px, 자리 높이 185 기준).
  * 자리는 꽃이 핀 모습까지 들어가는 높이라 어린 단계일수록 위가 비어 있다.
- * 봉오리·꽃은 꽃마다 높이가 달라서 가장 높은 꽃(능소화 봉오리·석산 꽃) 기준으로 잡는다
+ * 봉오리·꽃 단계는 꽃마다 높이가 달라서 아래 꽃별 표를 먼저 보고, 꽃을 모를 때만 이 값(가장 높은 꽃 기준)을 쓴다
  */
 const HEAD_TOP_BY_LEVEL: Record<number, number> = { 1: 48, 2: 25, 3: 1, 4: 4 };
+/**
+ * 꽃별 머리(꽃 끝) 위치 [3단계 봉오리, 4단계 만개]. 키는 꽃 id (characterAssets 의 CHARACTER_FLOWERS).
+ * 꽃 그림에서 그려진 부분의 맨 위를 재서 자리 높이 185 기준으로 바꾼 값 (그림이 바뀌면 다시 잰다)
+ */
+const HEAD_TOP_BY_FLOWER: Record<number, readonly [number, number]> = {
+  1: [9, 5],
+  2: [17, 12],
+  3: [16, 12],
+  4: [16, 8],
+  5: [16, 10],
+  6: [16, 10],
+  7: [16, 13],
+  8: [1, 8],
+  9: [18, 13],
+  10: [17, 7],
+  11: [11, 4],
+  12: [19, 12],
+  13: [16, 11],
+  14: [25, 16],
+  15: [18, 10],
+  16: [16, 14],
+  17: [18, 10],
+  18: [12, 7],
+  19: [20, 13],
+};
 /** 말풍선 아래와 마음이 머리 사이 간격. 꼬리 11px 을 포함해 꼬리 끝과 머리 사이는 9px */
 const BUBBLE_GAP = 20;
 
-/** 말풍선 바로 아래 마음이 자리에 줄 위쪽 여백: 자라도 말풍선과 머리 사이가 같도록 단계별로 올리고 내린다 */
-export const mascotTopMargin = (level: number) => BUBBLE_GAP - (HEAD_TOP_BY_LEVEL[level] ?? 0);
+/** 마음이 머리(새싹·꽃 끝) 위치: 봉오리·만개는 꽃마다 다르다 */
+function headTop(level: number, flowerId?: number | null) {
+  const byFlower = flowerId != null && (level === 3 || level === 4) ? HEAD_TOP_BY_FLOWER[flowerId] : undefined;
+  if (byFlower) return byFlower[level === 3 ? 0 : 1];
+  return HEAD_TOP_BY_LEVEL[level] ?? 0;
+}
+
+/**
+ * 말풍선 바로 아래 마음이 자리에 줄 위쪽 여백: 자라도, 꽃이 달라도 말풍선 꼬리와 새싹·꽃 끝 사이가 같도록 올리고 내린다
+ */
+export const mascotTopMargin = (level: number, flowerId?: number | null) => BUBBLE_GAP - headTop(level, flowerId);
 
 /** 말풍선 꼬리: 양옆이 오목하게 휘어 끝이 둥글게 모이는 모양 (26×11) */
 const TAIL_PATH = 'M0 0 H26 C18.5 0 15.2 3.6 13.6 10.2 C13.4 11 12.6 11 12.4 10.2 C10.8 3.6 7.5 0 0 0 Z';
