@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import { usePanGesture } from "react-native-gesture-handler";
 import { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
@@ -32,13 +32,16 @@ export const justSwiped = () => Date.now() - swipedAt < 300
 
 // 화면 이동 대신 한 화면 안에서 넘길 때 (예: 달 바꾸기). 없는 방향은 비워 둔다
 export interface SwipePages {
-    previous?: () => void // 오른쪽으로 밀기
-    next?: () => void     // 왼쪽으로 밀기
+    key: string             // 지금 보는 페이지. 바뀌면 화면을 제자리에 둔다
+    previous?: () => void   // 오른쪽으로 밀기
+    next?: () => void       // 왼쪽으로 밀기
+    previousView?: ReactNode // 밀 때 왼쪽에 함께 따라오는 화면
+    nextView?: ReactNode     // 밀 때 오른쪽에 함께 따라오는 화면
 }
 
 // 좌우로 밀기: 화면이 손가락을 따라온다.
 // 오른쪽으로 밀면 이전 화면, 왼쪽으로 밀면 방금 떠난 화면으로 다시 간다
-// pages를 주면 화면 이동 대신 pages를 넘긴다
+// pages를 주면 화면 이동 대신 pages를 넘긴다 (아이폰처럼 옆 화면이 붙어서 따라온다)
 export default function useSwipeNavigation(pages?: SwipePages) {
 
     const paged = !!pages
@@ -88,21 +91,20 @@ export default function useSwipeNavigation(pages?: SwipePages) {
         canNext.set(hasNextPage)
     }, [paged, hasPreviousPage, hasNextPage, canPrevious, canNext])
 
-    // 내용을 바꾼 뒤 반대쪽에서 미끄러져 들어오게 한다
-    const turnPage = (turn: (() => void) | undefined, from: number) => {
-        turn?.()
-        translateX.set(from)
-        translateX.set(withTiming(0, { duration: DURATION }))
-    }
+    // 옆 화면이 가운데까지 온 뒤에 내용을 바꾸므로, 바뀐 내용을 그리면서 바로 제자리에 둔다
+    const pageKey = pages?.key
+    useLayoutEffect(() => {
+        if (pageKey !== undefined) translateX.set(0)
+    }, [pageKey, translateX])
 
     const goPrevious = () => {
-        if (pages) return turnPage(pages.previous, -width)
+        if (pages) return pages.previous?.()
         enterFrom = -1
         router.back()
     }
 
     const goNext = () => {
-        if (pages) return turnPage(pages.next, width)
+        if (pages) return pages.next?.()
         const key = currentKey()
         const href = key ? forwardHrefs.get(key) : undefined
         if (!key || !href) return
