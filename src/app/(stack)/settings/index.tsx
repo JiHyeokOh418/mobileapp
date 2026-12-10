@@ -4,7 +4,6 @@ import { Fragment } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import type { MySettings } from '@/apis/mypage.api';
-import { TextButton } from '@/components/common/Buttons';
 import { Card, SectionLabel } from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
@@ -13,6 +12,7 @@ import Toggle from '@/components/mypage/Toggle';
 import { useLogout } from '@/hooks/useLogout';
 import { useSettings, useUpdateSettings, useWithdraw } from '@/hooks/useMypage';
 import { goBack } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
 type ToggleKey = keyof MySettings;
@@ -29,10 +29,25 @@ const SECTIONS: { title: string; rows: { key: ToggleKey; label: string; caption?
   { title: '화면', rows: [{ key: 'hideStats', label: '숫자·기록 현황 숨기기' }] },
 ];
 
-function LinkLine({ label, onPress }: { label: string; onPress: () => void }) {
+interface LinkLineProps {
+  label: string;
+  onPress: () => void;
+  /** 되돌릴 수 없는 동작(회원 탈퇴)은 빨간 글자 */
+  danger?: boolean;
+  disabled?: boolean;
+}
+
+function LinkLine({ label, onPress, danger = false, disabled = false }: LinkLineProps) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} className="h-[52px] flex-row items-center px-4 active:opacity-70">
-      <Text className="flex-1 font-noto-medium text-15 text-ink">{label}</Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      onPress={onPress}
+      disabled={disabled}
+      className="h-[52px] flex-row items-center px-4 active:opacity-70"
+    >
+      <Text className={cn('flex-1 font-noto-medium text-15', danger ? 'text-danger' : 'text-ink')}>{label}</Text>
       <Ionicons name="chevron-forward" size={18} color={colors.chevron} />
     </Pressable>
   );
@@ -100,8 +115,9 @@ export default function Settings() {
         <LinkLine label="약관·개인정보 동의 관리" onPress={() => router.push('/settings/consents')} />
         <View className="mx-4 h-px bg-line" />
         <LinkLine label="로그아웃" onPress={requestLogout} />
+        <View className="mx-4 h-px bg-line" />
+        <LinkLine label="회원 탈퇴" onPress={confirmWithdraw} danger disabled={withdraw.isPending} />
       </Card>
-      <TextButton label="회원 탈퇴" onPress={confirmWithdraw} disabled={withdraw.isPending} className="mt-6" />
     </ScreenContainer>
   );
 }

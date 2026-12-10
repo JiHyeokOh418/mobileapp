@@ -57,7 +57,7 @@ export function SecondaryButton({ label, onPress, disabled = false, loading = fa
   );
 }
 
-/** 회색 글자 버튼 (예: "기록 지우기", "회원 탈퇴") */
+/** 회색 글자 버튼 (예: "기록 지우기", "다음에 할게요") */
 export function TextButton({ label, onPress, disabled = false, className }: Omit<ButtonProps, 'loading'>) {
   return (
     <Pressable
