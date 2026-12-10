@@ -98,7 +98,7 @@ export default function Home() {
         onPressNotification={() => router.push('/alarm')}
         onPressMenu={() => router.push('/menu')}
       />
-      <View className="h-4" />
+      <View className="h-6" />
       <CharacterCard
         characterName={character?.title ?? null}
         totalPoints={me.data?.pointBalance ?? null}
@@ -106,7 +106,7 @@ export default function Home() {
         // 들어갈 수 없는 시간이면 상담 화면이 안내 문구를 보여 준다
         onPressChat={() => router.push('/counsel/today')}
       />
-      <View className="h-4" />
+      <View className="h-5" />
       <WeekCard days={weekDays} daysTogether={summary?.profile.daysTogether ?? null} />
       <View className="h-5" />
       <CareList items={careTasks?.missions ?? []} onPressViewAll={() => router.push('/mission')} />
