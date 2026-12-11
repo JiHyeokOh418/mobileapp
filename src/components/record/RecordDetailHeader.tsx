@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +23,13 @@ const SCREEN_PADDING_X = 16;
 const COVER_HEIGHT = 112;
 const COVER_OVERLAP = 40;
 const COVER_SHADOW = '0px 12px 24px rgba(120, 90, 50, 0.14), 0px 2px 4px rgba(120, 90, 50, 0.08)';
+/** 표지 아래 작성 탭 바탕 (노트 색을 아주 연하게) */
+const WRITE_TAB_BG: Record<RecordBookId, string> = {
+  mood: '#FFF4D8',
+  sleep: '#EEF4FC',
+  diary: '#F1F6E4',
+  calendar: '#FEF3E3',
+};
 
 /** 하늘 띠 위 오른쪽 둥근 버튼 (+ · 연필 등): 뒤로가기 유리 버튼과 같은 모양 */
 export function GlassRoundButton({
@@ -59,6 +67,8 @@ interface RecordDetailHeaderProps {
   headline?: string;
   /** 표지 작은 설명 한 줄 */
   detail?: string;
+  /** 표지 아래 작성 탭 ("+ 오늘 수면 기록하기" 등). 오른쪽 위 버튼 대신 쓴다 */
+  action?: { label: string; icon?: 'add' | 'pencil'; onPress: () => void };
 }
 
 /**
@@ -75,6 +85,7 @@ export default function RecordDetailHeader({
   right,
   headline,
   detail,
+  action,
 }: RecordDetailHeaderProps) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -174,6 +185,22 @@ export default function RecordDetailHeader({
             </View>
           </View>
         </View>
+      )}
+
+      {/* 작성 탭: 노트 색 연한 바탕 + 아이콘 + 글씨 (테두리 없이) */}
+      {action && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={action.label}
+          onPress={action.onPress}
+          className="mt-3 h-[50px] flex-row items-center justify-center gap-2 rounded-2xl active:opacity-75"
+          style={{ backgroundColor: WRITE_TAB_BG[bookId] }}
+        >
+          {action.icon === 'pencil' ? <Emoji name="pencil" size={20} /> : <Ionicons name="add" size={20} color={paper.ink} />}
+          <Text className="font-noto-bold text-15" style={{ color: paper.ink }}>
+            {action.label}
+          </Text>
+        </Pressable>
       )}
     </>
   );

@@ -7,7 +7,7 @@ import Emoji from '@/components/common/Emoji';
 import { SectionHeader } from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import RecordDetailHeader, { GlassRoundButton } from '@/components/record/RecordDetailHeader';
+import RecordDetailHeader from '@/components/record/RecordDetailHeader';
 import { PAPER_ROW_SHADOW, PaperCard } from '@/components/scene/paper';
 import { scoreToWeather } from '@/constants/mypage';
 import { useDiaryMonth, useMonthReflection } from '@/hooks/useRecord';
@@ -106,13 +106,9 @@ export default function DiaryList() {
         bookId="diary"
         title="마음 일기"
         onPressBack={() => goBack('/record')}
-        right={
-          <GlassRoundButton accessibilityLabel={written.has(today) ? '오늘 일기 보기' : '오늘 일기 쓰기'} onPress={() => openDiary(today)}>
-            <Emoji name="pencil" size={24} />
-          </GlassRoundButton>
-        }
         headline={`이번 주 ${weekWrittenCount}일`}
         detail={written.has(today) ? '오늘 일기를 남겼어요' : '오늘은 아직 쓰지 않았어요'}
+        action={{ label: written.has(today) ? '오늘 일기 보기' : '오늘 일기 쓰기', icon: 'pencil', onPress: () => openDiary(today) }}
       />
 
       {/* 이번 주 기록: 쓴 날은 연두 동그라미 + 연필, 오늘은 테두리 */}

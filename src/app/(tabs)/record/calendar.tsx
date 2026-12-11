@@ -12,9 +12,9 @@ import Emoji from '@/components/common/Emoji';
 import ListRow from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import RecordDetailHeader, { GlassRoundButton } from '@/components/record/RecordDetailHeader';
+import RecordDetailHeader from '@/components/record/RecordDetailHeader';
 import ScheduleSheet from '@/components/record/ScheduleSheet';
-import { PAPER_ROW_SHADOW, PaperCard } from '@/components/scene/paper';
+import { PAPER_BORDER, PAPER_FILL, PAPER_ROW_SHADOW, PaperCard, PaperGrain } from '@/components/scene/paper';
 import { scoreToWeather } from '@/constants/mypage';
 import { useCalendarDay, useCalendarMonth, useMonthSchedules } from '@/hooks/useSchedule';
 import { useTodaySceneId } from '@/hooks/useTodaySceneId';
@@ -30,6 +30,8 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
  */
 const SUNDAY_TEXT = '#C27A45';
 const SELECTED_BG = '#FCE3C2';
+/** 달력 아래 안내 바탕 (연한 주황) */
+const HINT_BG = '#FEF3E3';
 const HOSPITAL_CHIP = { bg: '#FEF3E3', text: '#7A4A12' };
 /** 노트 표지 아래 머리 높이: 하늘 띠 118 + 표지가 띠 아래로 나온 72 + 간격 */
 const HEADER_HEIGHT = 118 + 72;
@@ -264,8 +266,8 @@ export default function Calendar() {
 
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  /** 달력 위쪽 고정 영역: 하늘 띠 + 노트 표지 + 위 간격(16) + 월 이동 줄(52) + 카드 안 여백·요일 줄(40) */
-  const calendarTop = HEADER_HEIGHT + 16 + 52 + 40;
+  /** 달력 위쪽 고정 영역: 하늘 띠 + 노트 표지 + 위 간격(16) + 월 이동 줄(52) + 위 여백·요일 줄(38) */
+  const calendarTop = HEADER_HEIGHT + 16 + 52 + 38;
   // 칸 크기는 모든 달에 같게: 5주짜리 달이 첫 화면에 꽉 차는 높이로 고정 (6주짜리 달은 조금 스크롤)
   const rowHeight = Math.max(
     88,
@@ -295,11 +297,6 @@ export default function Calendar() {
         bookId="calendar"
         title="캘린더"
         onPressBack={() => goBack('/record')}
-        right={
-          <GlassRoundButton accessibilityLabel="일정 추가" onPress={() => setSheetSchedule(null)}>
-            <Ionicons name="add" size={22} color={colors['home-sky-ink']} />
-          </GlassRoundButton>
-        }
         headline={nextHospital ? `${dDay === 0 ? 'D-DAY' : `D-${dDay}`} ${nextHospital.title}` : `${m}월`}
         detail={nextHospital ? `${formatDate(nextHospital.startAt)} ${formatMeridiemTime(nextHospital.startAt)}` : '마음 날씨와 일정을 한눈에'}
       />
@@ -312,7 +309,12 @@ export default function Calendar() {
         <MonthButton icon="chevron-forward" label="다음 달" onPress={() => setMonthKey((k) => shiftMonth(k, 1))} />
       </View>
 
-      <PaperCard innerClassName="px-2.5 py-3">
+      {/* 달력: 날짜를 누르기 쉽게 화면 가로 끝까지 (좌우 여백·둥근 모서리 없이 위아래 줄만 있는 종이 띠) */}
+      <View
+        className="-mx-4 overflow-hidden border-y px-0.5 pb-3 pt-2.5"
+        style={{ borderColor: PAPER_BORDER, backgroundImage: PAPER_FILL }}
+      >
+        <PaperGrain />
         <View className="h-7 flex-row items-center">
           {WEEKDAYS.map((w, i) => (
             <Text
@@ -356,7 +358,7 @@ export default function Calendar() {
         )}
 
         {/* 범례 */}
-        <View className="mt-2.5 flex-row flex-wrap gap-3 px-1">
+        <View className="mt-2.5 flex-row flex-wrap gap-3 px-3.5">
           <View className="flex-row items-center gap-1">
             <View className="h-3 w-3 rounded-full border-[1.5px] border-book-calendar-spine" />
             <Text className="font-noto text-12 text-ink-sub">병원 가는 날</Text>
@@ -370,7 +372,15 @@ export default function Calendar() {
             <Text className="font-noto text-12 text-ink-sub">오늘</Text>
           </View>
         </View>
-      </PaperCard>
+      </View>
+
+      {/* 일정 추가는 날짜를 눌러 뜨는 그날 창에서: 그걸 알려 주는 안내 */}
+      <View className="mt-3.5 h-8 flex-row items-center justify-center gap-1.5 rounded-full px-3" style={{ backgroundColor: HINT_BG }}>
+        <Ionicons name="hand-left-outline" size={14} color={colors['book-calendar-spine']} />
+        <Text className="font-noto text-12 text-book-calendar-ink">
+          날짜를 누르면 그날 기록을 보고 <Text className="font-noto-bold">일정을 추가</Text>할 수 있어요
+        </Text>
+      </View>
 
       {/* 그날 창: 마음 날씨 · 일정 · 마음 일기 + 일정 추가 */}
       <BottomSheet visible={dayOpen} onClose={() => setDayOpen(false)} title={`${formatDate(selected)}${selected === today ? ' · 오늘' : ''}`}>
