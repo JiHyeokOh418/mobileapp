@@ -4,7 +4,7 @@ import { Animated, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Emoji, { type EmojiName } from '@/components/common/Emoji';
-import { todayEmotionHref } from '@/lib/navigation';
+import { goBack, todayEmotionHref } from '@/lib/navigation';
 import { toDateKey } from '@/lib/time';
 
 const WIDGETS: { label: string; icon: EmojiName; href: () => Href }[] = [
@@ -30,7 +30,7 @@ export default function MenuWidget() {
 
   return (
     <View className="flex-1 justify-end">
-      <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => router.back()} className="absolute inset-0 bg-black/45" />
+      <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => goBack()} className="absolute inset-0 bg-black/45" />
       <Animated.View
         style={{ transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 400] }) }] }}
         className="rounded-t-sheet bg-surface px-4"
