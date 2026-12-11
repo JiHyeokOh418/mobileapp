@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import RoundIconButton from '@/components/layout/RoundIconButton';
+import BackButton from '@/components/layout/BackButton';
 import type { RecordBookId } from '@/constants/record';
 import { colors } from '@/theme';
 
@@ -123,7 +123,7 @@ export default function RecordShelfHeader({ dateText, doneCount, totalCount, onP
   return (
     <View>
       <View className="h-12 flex-row items-center justify-between">
-        <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={onPressBack} />
+        <BackButton onPress={onPressBack} />
         <View className="h-[30px] justify-center rounded-full bg-surface px-3">
           <Text className="font-noto-bold text-12 text-record-ink">{dateText}</Text>
         </View>

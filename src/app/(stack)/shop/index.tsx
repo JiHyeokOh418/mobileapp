@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ShopItem } from '@/apis/shop.api';
 import FullBleedContainer from '@/components/layout/FullBleedContainer';
-import RoundIconButton from '@/components/layout/RoundIconButton';
+import BackButton from '@/components/layout/BackButton';
 import PointDisplay from '@/components/shop/convenience/PointDisplay';
 import ReceiptSheet, { type ReceiptStep } from '@/components/shop/ReceiptSheet';
 import { getShelfLayout } from '@/components/shop/convenience/shelfLayout';
@@ -153,7 +153,7 @@ export default function ConvenienceStore() {
         // 상태바 인셋은 기기마다 달라 className 으로 줄 수 없음 (ScreenContainer 와 같은 계산)
         style={{ top: topBarTop, height: TOP_BAR_HEIGHT }}
       >
-        <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={() => goBack('/my')} />
+        <BackButton onPress={() => goBack('/my')} />
         <View className="flex-1" />
         {/* 계산대 LCD 는 위에서 */}
         <Animated.View key={`lcd-${entryKey}`} entering={lcdEntering}>

@@ -1,7 +1,8 @@
 import { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Text, View } from "react-native";
 import { router } from "expo-router";
+
+import BackButton from "@/components/layout/BackButton";
 
 interface DiaryHeaderProps {
     title: string
@@ -19,10 +20,9 @@ export default function DiaryHeader({ title, backHref, action }: DiaryHeaderProp
     }
 
     return (
-        <View className="flex-row items-center gap-3">
-            <Pressable accessibilityLabel="뒤로 가기" className={ROUND_BUTTON_CLASS} onPress={goBack}>
-                <Ionicons name="chevron-back" size={20} color="#2f66e8" />
-            </Pressable>
+        // 뒤로가기 자리를 다른 화면과 같게 (상태바 아래 14, 왼쪽 16): 화면 안쪽 여백 20 에서 위 8·왼쪽 4 를 당긴 높이 48 줄
+        <View className="-mx-1 -mt-2 h-12 flex-row items-center gap-3">
+            <BackButton onPress={goBack} />
             <Text accessibilityRole="header" className="flex-1 text-2xl font-bold">{title}</Text>
             {action}
         </View>

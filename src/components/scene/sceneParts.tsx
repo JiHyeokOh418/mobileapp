@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -13,7 +12,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 
 import Emoji, { type EmojiName } from '@/components/common/Emoji';
-import { colors } from '@/theme';
+import BackButton from '@/components/layout/BackButton';
 
 /**
  * 홈 하늘 장면·AI 상담 방 장면이 같이 쓰는 조각들.
@@ -116,18 +115,9 @@ export function Grain({ width, height, opacity = 0.22 }: { width?: number; heigh
   );
 }
 
-/** 하늘 장면 위 뒤로가기 버튼: 반투명 흰 원 + 진한 남색 화살표 */
+/** 하늘 장면 위 뒤로가기 버튼: 공통 BackButton 의 유리(반투명) 모양 */
 export function GlassBackButton({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="뒤로가기"
-      onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full border border-glass-line bg-chip active:opacity-70"
-    >
-      <Ionicons name="chevron-back" size={22} color={colors['home-sky-ink']} />
-    </Pressable>
-  );
+  return <BackButton tone="glass" onPress={onPress} />;
 }
 
 /**

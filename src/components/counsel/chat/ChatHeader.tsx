@@ -1,8 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import BackButton from '@/components/layout/BackButton';
 import { cn } from '@/lib/utils';
-import { colors } from '@/theme';
 
 interface ChatHeaderProps {
   title: string;
@@ -11,22 +10,19 @@ interface ChatHeaderProps {
   onPressBack: () => void;
 }
 
-/** 채팅 상단 떠 있는 카드: 뒤로가기 + 제목 + 진행 상태 */
+/**
+ * 채팅 상단 줄 (높이 48): 공통 뒤로가기 + 떠 있는 카드(제목 + 진행 상태).
+ * 뒤로가기는 다른 화면과 같은 자리(왼쪽 16)·모양이 되도록 카드 밖에 둔다
+ */
 export default function ChatHeader({ title, statusText, isActive, onPressBack }: ChatHeaderProps) {
   return (
-    <View className="mx-2 h-[54px] flex-row items-center gap-3 rounded-card-lg bg-chat-cream px-2.5 ios:shadow-card android:elevation-card">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="뒤로가기"
-        onPress={onPressBack}
-        hitSlop={4}
-        className="h-9 w-9 items-center justify-center rounded-full bg-soft-blue active:opacity-70"
-      >
-        <Ionicons name="chevron-back" size={22} color={colors.primary} />
-      </Pressable>
+    <View className="mx-4 h-12 flex-row items-center gap-2">
+      <BackButton onPress={onPressBack} />
 
-      <View className="flex-1">
-        <Text className="font-noto-bold text-17 text-ink">{title}</Text>
+      <View className="h-12 flex-1 justify-center rounded-card-lg bg-chat-cream px-3.5 ios:shadow-card android:elevation-card">
+        <Text className="font-noto-bold text-15 text-ink" numberOfLines={1}>
+          {title}
+        </Text>
         <View className="flex-row items-center gap-1.5">
           <View className={cn('h-2 w-2 rounded-full', isActive ? 'bg-ongoing-dot' : 'bg-unchecked')} />
           <Text className="font-noto text-12 text-ink-sub">{statusText}</Text>

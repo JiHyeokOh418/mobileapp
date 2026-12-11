@@ -10,7 +10,7 @@ interface RoundIconButtonProps {
   onPress?: () => void;
 }
 
-/** 44×44 흰색 원형 버튼 + 파란 아이콘 (뒤로가기 등 화면 상단 공통 버튼) */
+/** 44×44 흰색 원형 버튼 + 남색 아이콘 22 (화면 상단 보조 버튼. 뒤로가기는 BackButton 과 같은 모양·색) */
 export default function RoundIconButton({ icon, accessibilityLabel, onPress }: RoundIconButtonProps) {
   return (
     <Pressable
@@ -19,7 +19,7 @@ export default function RoundIconButton({ icon, accessibilityLabel, onPress }: R
       onPress={onPress}
       className="h-11 w-11 items-center justify-center rounded-full border border-line bg-surface active:opacity-70"
     >
-      <Ionicons name={icon} size={24} color={colors.primary} />
+      <Ionicons name={icon} size={22} color={colors['home-sky-ink']} />
     </Pressable>
   );
 }

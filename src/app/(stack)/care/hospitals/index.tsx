@@ -9,11 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DEFAULT_HOSPITAL_KEYWORD } from '@/apis/map.api';
 import HospitalSheet, { type HospitalSheetState } from '@/components/care/HospitalSheet';
 import KakaoMapView from '@/components/care/KakaoMapView';
+import BackButton from '@/components/layout/BackButton';
 import RoundIconButton from '@/components/layout/RoundIconButton';
 import { NEARBY_HOSPITALS_QUERY_KEY, useNearbyHospitals, type Coordinate } from '@/hooks/useNearbyHospitals';
 import { isConsentRequiredError } from '@/lib/consents';
 import { cn } from '@/lib/utils';
-import { colors } from '@/theme';
+import { colors, layout } from '@/theme';
 
 /** 위치를 모를 때 기본 좌표 (서울시청) */
 const DEFAULT_COORDINATE: Coordinate = { latitude: 37.5666, longitude: 126.9784 };
@@ -151,9 +152,10 @@ export default function NearbyHospitals() {
       />
 
       {/* 지도 위에 떠 있는 헤더 (상태바 인셋은 기기마다 달라 style 로) */}
-      <View className="absolute inset-x-0 top-0" style={{ paddingTop: insets.top + 8 }} pointerEvents="box-none">
-        <View className="flex-row items-center justify-between px-4" pointerEvents="box-none">
-          <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로 가기" onPress={goBack} />
+      {/* 뒤로가기 자리는 다른 화면과 같게: 상태바 + 12 에서 시작하는 높이 48 줄 */}
+      <View className="absolute inset-x-0 top-0" style={{ paddingTop: insets.top + layout.screenPaddingTop }} pointerEvents="box-none">
+        <View className="h-12 flex-row items-center justify-between px-4" pointerEvents="box-none">
+          <BackButton onPress={goBack} />
           <View className="h-11 justify-center rounded-full bg-surface px-5 ios:shadow-card android:elevation-card">
             <Text className="font-noto-bold text-16 text-ink" accessibilityRole="header">
               {TITLE}
