@@ -120,7 +120,7 @@ function DiaryForm({ date, diary }: { date: string; diary: Diary | null }) {
 
       <View className="mt-4 flex-row items-start gap-1.5">
         <Emoji name="information" size={16} style={{ marginTop: 1 }} />
-        <Text className="flex-1 font-noto text-12 leading-[18px] text-ink-sub">선생님께 보여 줄지는 내 정보 › 공유 설정을 따라요</Text>
+        <Text className="flex-1 font-noto text-12 leading-[18px] text-ink-sub">‘의료진 제공’에 동의하면 담당 선생님이 일기를 볼 수 있어요 (설정 › 약관·개인정보 동의 관리)</Text>
       </View>
 
       <View className="min-h-6 flex-1" />

@@ -54,7 +54,7 @@ function ProfileImageGrid({ value, onSaved }: { value: string | null; onSaved: (
             >
               <View
                 className={cn(
-                  'h-[84px] w-[84px] items-center justify-center rounded-card-lg',
+                  'h-[84px] w-[84px] items-center justify-center rounded-full',
                   checked ? 'border-2 border-primary bg-soft-blue' : 'border border-line bg-fill',
                 )}
               >

@@ -118,7 +118,8 @@ export default function Home() {
         onPressMood={() => router.push(todayEmotionHref())}
       />
       <View className="h-5" />
-      <WeekCard days={weekDays} daysTogether={summary?.profile.daysTogether ?? null} />
+      {/* 설정의 '숫자·기록 현황 숨기기'를 켜면 함께한 날을 숨긴다 (마이페이지와 같게) */}
+      <WeekCard days={weekDays} daysTogether={summary?.setting.hideStats ? null : (summary?.profile.daysTogether ?? null)} />
       <View className="h-5" />
       <CareList items={careTasks?.missions ?? []} onPressViewAll={() => router.push('/mission')} />
       <View className="h-2.5" />

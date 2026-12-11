@@ -52,7 +52,7 @@ export default function ProfileCard({
         accessibilityLabel={`프로필 그림 바꾸기, 지금 ${image.label}`}
         onPress={() => setSheetOpen(true)}
         className={cn(
-          'h-[72px] w-[72px] items-center justify-center rounded-card-lg border-2 bg-fill active:opacity-70',
+          'h-[72px] w-[72px] items-center justify-center rounded-full border-2 bg-fill active:opacity-70',
           glass ? 'border-surface' : 'border-line-blue',
         )}
         style={glass ? { boxShadow: PHOTO_SHADOW } : undefined}

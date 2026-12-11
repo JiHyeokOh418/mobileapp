@@ -23,6 +23,9 @@ const TABS: Record<string, TabConfig> = {
   my: { label: '마이룸', icon: { on: 'couch_and_lamp', off: 'couch_and_lamp_off' } },
 };
 
+/** 탭바를 그리지 않는 탭: 마이룸은 방을 화면 끝까지 꽉 채우고, 위쪽 뒤로 가기 버튼으로 나간다 */
+const HIDDEN_ROUTES = new Set(['my']);
+
 /** 지금 있는 탭은 아이콘을 크게 */
 const ICON_SIZE = 24;
 const ICON_SIZE_ACTIVE = 30;
@@ -41,7 +44,7 @@ export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTa
   // (index 화면은 경로에 나오지 않는다)
   const segments: string[] = useSegments();
   const isNestedScreen = segments[0] === '(tabs)' && segments[1] === activeName && segments.length > 2;
-  if (isNestedScreen) return null;
+  if (HIDDEN_ROUTES.has(activeName) || isNestedScreen) return null;
 
   return (
     <View

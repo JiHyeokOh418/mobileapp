@@ -18,6 +18,7 @@ import ItemUseSheet, { type InteractionTarget, type ItemUseStep } from '@/compon
 import AccountLevelUpOverlay, { type AccountLevelUp } from '@/components/myroom/AccountLevelUpOverlay';
 import LevelUpOverlay from '@/components/myroom/LevelUpOverlay';
 import RoomStage, { type RoomSelection } from '@/components/myroom/RoomStage';
+import RoomBottomStrip, { useRoomBottomInset } from '@/components/myroom/RoomBottomStrip';
 import RoomTopOverlay from '@/components/myroom/RoomTopOverlay';
 import { useBagQuery } from '@/hooks/useBag';
 import { CHARACTER_QUERY_KEY, useCharacter } from '@/hooks/useCharacter';
@@ -46,8 +47,10 @@ interface SheetState {
 }
 
 // 화면-14 마이룸
-// 레이어 순서(아래 → 위): 방 장면 → 상단 오버레이 → 하단 시트 → 탭바((tabs)/_layout.tsx)
+// 레이어 순서(아래 → 위): 방 장면 → 상단 오버레이 → 하단 시트 → 연출·결과 시트
+// 탭바는 그리지 않는다(BottomTabBar 의 HIDDEN_ROUTES). 나갈 때는 위쪽 뒤로 가기 버튼
 export default function My() {
+  const roomBottomInset = useRoomBottomInset();
   const {
     isInventoryOpen,
     isSheetMeasured,
@@ -327,49 +330,54 @@ export default function My() {
 
   return (
     <FullBleedContainer>
-      <RoomStage
-        mascotName={character?.name ?? DEFAULT_CHARACTER_NAME}
-        character={character ?? DEFAULT_CHARACTER_LAYERS}
-        mascotPosition={character?.position ?? null}
-        furnitures={furnitures}
-        offsetY={stageOffset}
-        // 가방이 열려 있을 때는 방을 고를 수 없다 (가방 패널을 쓰는 중)
-        selection={isInventoryOpen ? null : selection}
-        onSelect={isInventoryOpen ? undefined : setSelection}
-        onPressMove={onPressMove}
-        onPressRemove={onPressRemove}
-        actionsDisabled={removeFurniture.isPending}
-        // 가방이 다 닫힌 뒤에 시작한다
-        careEffect={isBagClosing ? null : careEffect}
-        onCareEffectDone={endCareEffect}
-      />
-
-      <RoomTopOverlay
-        points={pointBalance}
-        // 계정 레벨업 연출이 끝날 때까지는 이전 레벨 (숫자는 연출 속 알약에서 바뀐다)
-        accountLevel={accountLevelUp ? accountLevelUp.from : accountLevel}
-        levelPillRef={levelPillRef}
-        mascot={character}
-        onPressBack={goBack}
-        onPressShop={() => router.push('/shop')}
-        onPressBook={() => router.push('/collection')}
-      />
-
-      <CareSheet translateY={sheetTranslateY} visible={isSheetMeasured} onContentLayout={onSheetContentLayout}>
-        <CareActionRow
-          actions={careActions}
-          isInventoryOpen={isInventoryOpen}
-          onPressAction={onPressCareAction}
-          onPressBag={onToggleInventory}
+      {/* 방·시트는 홈 표시줄 자리 위에서 끝난다 */}
+      <View className="flex-1 overflow-hidden" style={{ marginBottom: roomBottomInset }}>
+        <RoomStage
+          mascotName={character?.name ?? DEFAULT_CHARACTER_NAME}
+          character={character ?? DEFAULT_CHARACTER_LAYERS}
+          mascotPosition={character?.position ?? null}
+          furnitures={furnitures}
+          offsetY={stageOffset}
+          // 가방이 열려 있을 때는 방을 고를 수 없다 (가방 패널을 쓰는 중)
+          selection={isInventoryOpen ? null : selection}
+          onSelect={isInventoryOpen ? undefined : setSelection}
+          onPressMove={onPressMove}
+          onPressRemove={onPressRemove}
+          actionsDisabled={removeFurniture.isPending}
+          // 가방이 다 닫힌 뒤에 시작한다
+          careEffect={isBagClosing ? null : careEffect}
+          onCareEffectDone={endCareEffect}
         />
-        {/* 가방 패널은 항상 그려 두고(높이 측정·애니메이션용), 닫혀 있을 때는 화면 밖이라 스크린리더에서 숨긴다 */}
-        <View
-          accessibilityElementsHidden={!isInventoryOpen}
-          importantForAccessibility={isInventoryOpen ? 'auto' : 'no-hide-descendants'}
-        >
-          <InventoryPanel items={bagItems} onClose={closeInventory} onPressItem={onPressItem} />
-        </View>
-      </CareSheet>
+
+        <RoomTopOverlay
+          points={pointBalance}
+          // 계정 레벨업 연출이 끝날 때까지는 이전 레벨 (숫자는 연출 속 알약에서 바뀐다)
+          accountLevel={accountLevelUp ? accountLevelUp.from : accountLevel}
+          levelPillRef={levelPillRef}
+          mascot={character}
+          onPressBack={goBack}
+          onPressShop={() => router.push('/shop')}
+          onPressBook={() => router.push('/collection')}
+        />
+
+        <CareSheet translateY={sheetTranslateY} visible={isSheetMeasured} onContentLayout={onSheetContentLayout}>
+          <CareActionRow
+            actions={careActions}
+            isInventoryOpen={isInventoryOpen}
+            onPressAction={onPressCareAction}
+            onPressBag={onToggleInventory}
+          />
+          {/* 가방 패널은 항상 그려 두고(높이 측정·애니메이션용), 닫혀 있을 때는 화면 밖이라 스크린리더에서 숨긴다 */}
+          <View
+            accessibilityElementsHidden={!isInventoryOpen}
+            importantForAccessibility={isInventoryOpen ? 'auto' : 'no-hide-descendants'}
+          >
+            <InventoryPanel items={bagItems} onClose={closeInventory} onPressItem={onPressItem} />
+          </View>
+        </CareSheet>
+      </View>
+
+      <RoomBottomStrip />
 
       {/* "짠!" 연출이 끝난 뒤에 */}
       <LevelUpOverlay effect={careEffect || isBagClosing ? null : levelUp} onClose={closeLevelUp} />
