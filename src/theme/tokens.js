@@ -229,13 +229,14 @@ const colors = {
   'book-sleep-spine': '#4E7BC6',
   'book-diary': '#C6D79B',
   'book-diary-spine': '#7E9648',
-  'book-calendar': '#F4AE96',
-  'book-calendar-spine': '#C9583A',
+  // 캘린더 노트: 건강·마음 앱이라 붉은 계열 대신 주황(호박색) 계열
+  'book-calendar': '#F6C483',
+  'book-calendar-spine': '#E8922E',
   /** 기록 탭 머리 책등 글자·아이콘 (표지색보다 진하게) */
   'book-mood-ink': '#8A5A12',
   'book-sleep-ink': '#2E5AA8',
   'book-diary-ink': '#4F6427',
-  'book-calendar-ink': '#9E3F25',
+  'book-calendar-ink': '#7A4A12',
   /** 기록 탭 머리 책 사이 얇은 띠 책 */
   'record-band-pink': '#F3B7DE',
   'record-band-lime': '#E3F0A6',

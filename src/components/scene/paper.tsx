@@ -1,4 +1,7 @@
+import type { ReactNode } from 'react';
 import { Image, View } from 'react-native';
+
+import { cn } from '@/lib/utils';
 
 const GRAIN = require('@/assets/images/home/grain.png');
 
@@ -25,6 +28,40 @@ export function PaperGrain() {
   return (
     <View pointerEvents="none" className="absolute inset-0">
       <Image source={GRAIN} resizeMode="repeat" style={{ width: '100%', height: '100%', opacity: 0.06, mixBlendMode: 'multiply' }} />
+    </View>
+  );
+}
+
+/** 줄 카드(기록 한 줄)용 옅은 그림자 */
+export const PAPER_ROW_SHADOW = '0px 4px 10px rgba(120, 90, 50, 0.07)';
+
+/**
+ * 크림 종이 카드: 그림자(바깥 칸) + 테두리·종이 바탕·결(안쪽 칸).
+ * 안쪽 칸이 모서리 밖을 잘라 내므로 그림자는 바깥 칸에 준다. 여백·배치는 innerClassName 으로
+ */
+export function PaperCard({
+  children,
+  className,
+  innerClassName,
+  radius = 20,
+  shadow = PAPER_SHADOW,
+}: {
+  children: ReactNode;
+  className?: string;
+  innerClassName?: string;
+  /** 모서리 (카드 20, 줄 카드 16) */
+  radius?: number;
+  shadow?: string;
+}) {
+  return (
+    <View className={className} style={{ borderRadius: radius, boxShadow: shadow }}>
+      <View
+        className={cn('overflow-hidden border', innerClassName)}
+        style={{ borderRadius: radius, borderColor: PAPER_BORDER, backgroundImage: PAPER_FILL }}
+      >
+        <PaperGrain />
+        {children}
+      </View>
     </View>
   );
 }

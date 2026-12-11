@@ -12,11 +12,12 @@ import { cn } from '@/lib/utils';
  * cover: 표지 왼쪽 위 → 오른쪽 아래 / spine: 책등 밝은 쪽 → 진한 쪽 (영문 라벨도 진한 쪽) / ink: 한글 제목.
  * 그림 색이라 토큰 대신 여기 둔다 (시안: 디자인 캔버스 "기록 탭 · 크림 테마")
  */
-const PAPER: Record<RecordBookId, { cover: [string, string]; spine: [string, string]; ink: string }> = {
+export const NOTEBOOK_PAPER: Record<RecordBookId, { cover: [string, string]; spine: [string, string]; ink: string }> = {
   mood: { cover: ['#FAE6A6', '#F0CB6C'], spine: ['#E8B35A', '#C98A2A'], ink: '#6E470C' },
   sleep: { cover: ['#CFE0F5', '#A3BFE6'], spine: ['#8EAEDF', '#4E78BE'], ink: '#1F3F7A' },
   diary: { cover: ['#DDE8BE', '#BED18F'], spine: ['#A6BC72', '#71883F'], ink: '#3F5220' },
-  calendar: { cover: ['#F9CDBB', '#EFA68D'], spine: ['#E39275', '#B9573B'], ink: '#7E2F1A' },
+  // 캘린더는 붉은 계열 대신 주황 (건강·마음 앱이라 빨강은 부정적인 느낌이 커서)
+  calendar: { cover: ['#FDEBCB', '#F6C483'], spine: ['#F2B25E', '#E8922E'], ink: '#7A4A12' },
 };
 
 /** 표지 높이 (시안 232) */
@@ -33,7 +34,7 @@ interface NotebookCardProps {
  * 제목은 표지 색과 곱해지게(multiply) 그려 종이에 인쇄된 것처럼 보이게 한다
  */
 export default function NotebookCard({ book, status, onPress }: NotebookCardProps) {
-  const paper = PAPER[book.id];
+  const paper = NOTEBOOK_PAPER[book.id];
 
   return (
     // 그림자는 바깥 칸에 (안쪽 칸은 모서리 밖을 잘라 내서 그림자까지 잘린다)

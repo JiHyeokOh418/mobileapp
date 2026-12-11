@@ -179,18 +179,18 @@ interface SpeechBubbleProps {
   textColor: string;
 }
 
-/** 마음이가 건네는 말풍선: 테두리 없는 반투명 칸 + 아래로 휘어 내려오는 꼬리 */
+/** 마음이가 건네는 말풍선: 테두리 없는 반투명 칸 + 아래로 휘어 내려오는 꼬리. 글씨 15 (16 은 화면에 비해 커 보여서) */
 export function SpeechBubble({ lines, emoji, color, textColor }: SpeechBubbleProps) {
   return (
     <View className="max-w-[330px] items-center rounded-[18px] px-[18px] py-2.5" style={{ backgroundColor: color }}>
-      <Text className="text-center font-noto-bold text-16 leading-6" style={{ color: textColor }}>
+      <Text className="text-center font-noto-bold text-15 leading-[22px]" style={{ color: textColor }}>
         {lines[0]}
       </Text>
       <View className="flex-row items-center gap-1">
-        <Text className="text-center font-noto-bold text-16 leading-6" style={{ color: textColor }}>
+        <Text className="text-center font-noto-bold text-15 leading-[22px]" style={{ color: textColor }}>
           {lines[1]}
         </Text>
-        <Emoji name={emoji} size={16} />
+        <Emoji name={emoji} size={15} />
       </View>
       {/* 꼬리: 말풍선 바로 아래 가운데에 붙인다 (겹치면 반투명 색이 진해져 줄이 보인다).
           Svg 에 left: '50%' + 음수 margin 을 주면 기기에서 가운데로 오지 않아, 가로로 꽉 찬 줄 안에서 가운데 정렬한다 */}
