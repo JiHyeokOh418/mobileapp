@@ -3,11 +3,10 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import type { SleepRecord } from '@/apis/sleep.api';
-import Emoji from '@/components/common/Emoji';
 import { SectionHeader } from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import RecordDetailHeader, { GlassRoundButton } from '@/components/record/RecordDetailHeader';
+import RecordDetailHeader from '@/components/record/RecordDetailHeader';
 import SleepRecordSheet from '@/components/record/SleepRecordSheet';
 import SleepWeekChart from '@/components/record/SleepWeekChart';
 import { PAPER_ROW_SHADOW, PaperCard } from '@/components/scene/paper';
@@ -64,22 +63,7 @@ export default function SleepScreen() {
   else
     body = (
       <>
-        {/* 어젯밤 수면은 위 노트 표지에 크게 보여 준다. 기록이 없을 때만 기록하기 안내 */}
-        {!lastNight && (
-          <PaperCard className="mt-4" innerClassName="flex-row items-center gap-3 p-4">
-            <Emoji name="crescent_moon" size={32} />
-            <Text className="flex-1 font-noto-bold text-15 text-ink">어젯밤 수면을 기록해 볼까요?</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="기록하기"
-              onPress={openNew}
-              className="h-11 items-center justify-center rounded-button bg-primary px-[18px] active:opacity-85"
-            >
-              <Text className="font-noto-bold text-14 text-on-primary">기록하기</Text>
-            </Pressable>
-          </PaperCard>
-        )}
-
+        {/* 어젯밤 수면은 위 노트 표지에 크게, 기록하기는 표지 아래 작성 탭으로 */}
         <View className="mt-5">
           <SectionHeader
             title="이번 주 수면"
@@ -132,17 +116,13 @@ export default function SleepScreen() {
         bookId="sleep"
         title="수면 기록"
         onPressBack={() => goBack('/record')}
-        right={
-          <GlassRoundButton accessibilityLabel="수면 기록하기" onPress={openNew}>
-            <Ionicons name="add" size={22} color={colors['home-sky-ink']} />
-          </GlassRoundButton>
-        }
         headline={lastNight ? formatDuration(lastNight.sleepMinutes) : '어젯밤 수면'}
         detail={
           lastNight
             ? `어젯밤 ${formatClock(lastNight.sleepAt)} 잠들고 ${formatClock(lastNight.wakeAt)} 일어났어요`
             : '아직 기록이 없어요'
         }
+        action={{ label: lastNight ? '오늘 수면 고치기' : '오늘 수면 기록하기', onPress: openNew }}
       />
       {body}
       <SleepRecordSheet visible={sheet !== null} record={sheet?.record ?? null} onClose={() => setSheet(null)} />
