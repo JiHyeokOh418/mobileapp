@@ -55,6 +55,8 @@ const colors = {
   /** 홈 위쪽 날씨 장면: 하늘 위 진한 글자 / 보조 글자 */
   'home-sky-ink': '#16304F',
   'home-sky-ink-sub': '#2E4A6B',
+  /** 마이룸에서 나갈 때 화면을 바래게 하는 흰 막 (구름은 이미지: assets/images/transition/cloud-wall.png) */
+  cloud: '#FFFFFF',
   /** 하늘 위 반투명 칸(bg-chip)의 흰 테두리 */
   'glass-line': 'rgba(255, 255, 255, 0.9)',
   /** 홈 배지: 레벨(연하늘 + 진파랑 글자) / 포인트(연노랑 + 진갈색 글자) */
