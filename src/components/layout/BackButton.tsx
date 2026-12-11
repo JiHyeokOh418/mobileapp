@@ -11,6 +11,8 @@ interface BackButtonProps {
    * glass: 하늘 장면 위 (반투명 흰 원)
    */
   tone?: 'default' | 'glass';
+  /** close: 쓰다가 닫는 화면 (마음 일기 쓰기 등). 모양·자리는 같고 아이콘만 X */
+  icon?: 'back' | 'close';
   accessibilityLabel?: string;
 }
 
@@ -19,7 +21,7 @@ interface BackButtonProps {
  * 자리도 모든 화면에서 같게 둔다: 상태바 아래 14, 왼쪽 16
  * (상태바 인셋 + 12 에서 시작하는 높이 48 줄의 가운데 = ScreenContainer + TitleBar 와 같은 자리)
  */
-export default function BackButton({ onPress, tone = 'default', accessibilityLabel = '뒤로가기' }: BackButtonProps) {
+export default function BackButton({ onPress, tone = 'default', icon = 'back', accessibilityLabel = icon === 'close' ? '닫기' : '뒤로가기' }: BackButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -30,7 +32,7 @@ export default function BackButton({ onPress, tone = 'default', accessibilityLab
         tone === 'glass' ? 'border-glass-line bg-chip' : 'border-line bg-surface',
       )}
     >
-      <Ionicons name="chevron-back" size={22} color={colors['home-sky-ink']} />
+      <Ionicons name={icon === 'close' ? 'close' : 'chevron-back'} size={22} color={colors['home-sky-ink']} />
     </Pressable>
   );
 }
