@@ -4,7 +4,6 @@ import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Diary } from '@/apis/record.api';
-import { TextButton } from '@/components/common/Buttons';
 import Emoji from '@/components/common/Emoji';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import CenterTitleBar from '@/components/layout/CenterTitleBar';
@@ -50,13 +49,13 @@ export default function DiaryWriteScreen() {
 
 function DiaryForm({ date, diary }: { date: string; diary: Diary | null }) {
   const insets = useSafeAreaInsets();
-  const { create, update, remove } = useSaveDiary();
+  const { create, update } = useSaveDiary();
   const [content, setContent] = useState(diary?.content ?? '');
 
   const isToday = date === toDateKey(new Date());
   const trimmed = content.trim();
   const dirty = trimmed !== (diary?.content ?? '').trim();
-  const busy = create.isPending || update.isPending || remove.isPending;
+  const busy = create.isPending || update.isPending;
   const canSave = trimmed.length > 0 && dirty && !busy;
 
   const close = () => goBack('/record/diary');
@@ -74,18 +73,6 @@ function DiaryForm({ date, diary }: { date: string; diary: Diary | null }) {
     if (!canSave) return;
     if (diary) update.mutate({ id: diary.diaryId, content: trimmed }, { onSuccess: close, onError });
     else create.mutate({ date, content: trimmed }, { onSuccess: close, onError });
-  };
-
-  const confirmRemove = () => {
-    if (!diary) return;
-    Alert.alert('일기를 지울까요?', '지운 일기는 되돌릴 수 없어요.', [
-      { text: '취소', style: 'cancel' },
-      {
-        text: '지우기',
-        style: 'destructive',
-        onPress: () => remove.mutate(diary.diaryId, { onSuccess: close, onError }),
-      },
-    ]);
   };
 
   return (
@@ -131,15 +118,10 @@ function DiaryForm({ date, diary }: { date: string; diary: Diary | null }) {
         disabled={!canSave}
         onPress={onSave}
         className={cn('h-[52px] items-center justify-center rounded-card bg-primary active:opacity-80', !canSave && 'opacity-40')}
-        style={diary ? undefined : { marginBottom: insets.bottom }}
+        style={{ marginBottom: insets.bottom }}
       >
         <Text className="font-noto-bold text-16 text-on-primary">저장하기</Text>
       </Pressable>
-      {diary && (
-        <View className="mt-1 items-center" style={{ marginBottom: insets.bottom }}>
-          <TextButton label="일기 지우기" onPress={confirmRemove} disabled={busy} />
-        </View>
-      )}
     </ScreenContainer>
   );
 }
