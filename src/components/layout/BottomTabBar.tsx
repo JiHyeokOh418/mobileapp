@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Emoji, { type EmojiName } from '@/components/common/Emoji';
+import { useTabTransition, type TransitionRequest } from '@/components/layout/transition/TabTransitionProvider';
 import { cn } from '@/lib/utils';
 import { layout } from '@/theme';
 
@@ -30,6 +31,25 @@ const HIDDEN_ROUTES = new Set(['my']);
 const ICON_SIZE = 24;
 const ICON_SIZE_ACTIVE = 30;
 
+/** 마이룸 탭 (들어갈 때 검게 → 걸어 들어가기) */
+const ROOM_ROUTE = 'my';
+
+/**
+ * 탭 이동 연출 종류·방향.
+ * 마이룸으로 가면 toRoom, 마이룸에서 나오면 fromRoom, 나머지는 구름.
+ * 구름은 오른쪽 탭으로 가면 우→좌(카메라가 오른쪽으로 가는 느낌), 왼쪽 탭이면 좌→우
+ */
+function getTabTransition(
+  fromName: string,
+  fromIndex: number,
+  toName: string,
+  toIndex: number,
+): Pick<TransitionRequest, 'kind' | 'direction'> {
+  if (toName === ROOM_ROUTE) return { kind: 'toRoom', direction: 'ltr' };
+  if (fromName === ROOM_ROUTE) return { kind: 'fromRoom', direction: 'ltr' };
+  return { kind: 'cloud', direction: toIndex > fromIndex ? 'rtl' : 'ltr' };
+}
+
 /**
  * 공통 Footer 탭바: 높이 56 + 하단 인셋.
  * 탭 안 2뎁스 화면(기록 탭 캘린더·마음 일기, 마이페이지 캘린더·마음 일기·내 정보)에서는 숨긴다.
@@ -37,6 +57,7 @@ const ICON_SIZE_ACTIVE = 30;
  */
 export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { startTransition } = useTabTransition();
   // 탭바 버튼이 없는 탭(마이페이지)에 있을 때는 어느 탭도 활성으로 보이지 않는다
   const activeName = state.routes[state.index]?.name;
   // 지금 화면 경로 (그룹 포함). 예: ['(tabs)', 'record'] = 기록 메뉴, ['(tabs)', 'record', 'calendar'] = 2뎁스.
@@ -62,7 +83,11 @@ export default function BottomTabBar({ state, emitter, navigateToTab }: BottomTa
         const onPress = () => {
           const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
           if (index !== state.index && !event.defaultPrevented) {
-            navigateToTab(route.key);
+            // 바로 이동하지 않고 연출이 화면을 다 덮은 순간에 이동한다
+            startTransition({
+              ...getTabTransition(activeName ?? '', state.index, route.name, index),
+              navigate: () => navigateToTab(route.key),
+            });
           }
         };
 

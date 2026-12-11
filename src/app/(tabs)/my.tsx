@@ -2,7 +2,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Alert, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import type { BagItem } from '@/apis/bag.api';
 import type { InteractionResponse } from '@/apis/interaction.api';
@@ -10,6 +17,7 @@ import { getLevelUpEffect, type LevelUpEffect } from '@/components/character/cha
 import { DEFAULT_CHARACTER_LAYERS, DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
 import { BASIC_ITEM_IDS, getFurnitureKey, isBasicItem } from '@/components/item/itemAssets';
 import FullBleedContainer from '@/components/layout/FullBleedContainer';
+import { useTabTransition } from '@/components/layout/transition/TabTransitionProvider';
 import { getCareEffect, type CareEffect } from '@/components/myroom/CareBurst';
 import CareActionRow from '@/components/myroom/CareActionRow';
 import CareSheet from '@/components/myroom/CareSheet';
@@ -38,6 +46,16 @@ import { layout } from '@/theme';
 
 const ITEM_USE_ERROR_FALLBACK = '사용하지 못했어요. 잠시 후 다시 시도해 주세요.';
 const PLAY_ERROR_FALLBACK = '놀아주지 못했어요. 잠시 후 다시 시도해 주세요.';
+
+/**
+ * 탭바로 들어올 때 걸어 들어오기 연출 (가구점 입장과 같은 방식, 탭 이동이라 더 짧게).
+ * 걸음마다 위아래로 흔들리며(점점 작게) 방이 살짝 작은 크기에서 원래 크기로 다가온다
+ */
+const WALK_STEP_MS = 340;
+const WALK_STEP_BOBS = [5, 3, 1];
+const WALK_MS = WALK_STEP_MS * WALK_STEP_BOBS.length;
+const WALK_START_SCALE = 0.94;
+const walkBobEasing = Easing.inOut(Easing.quad);
 
 interface SheetState {
   target: InteractionTarget;
@@ -148,10 +166,46 @@ export default function My() {
     router.setParams({ bag: undefined });
   }, [bag, openInventory]);
 
+  const { startTransition, consumeWalkIn } = useTabTransition();
+
+  // 나갈 때: 하얗게 바래고 구름(좌→우)이 덮은 뒤 이동한다
   const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/home');
+    startTransition({
+      kind: 'fromRoom',
+      direction: 'ltr',
+      navigate: () => {
+        if (router.canGoBack()) router.back();
+        else router.replace('/home');
+      },
+    });
   };
+
+  // 탭바로 들어왔을 때만 걸어 들어오기 (상점·미션 등에서 돌아올 때는 없음). 동작 줄이기 설정이면 생략
+  const walkY = useSharedValue(0);
+  const walkScale = useSharedValue(1);
+  useFocusEffect(
+    useCallback(() => {
+      if (consumeWalkIn() && !reduceMotion) {
+        walkScale.set(WALK_START_SCALE);
+        walkScale.set(withTiming(1, { duration: WALK_MS, easing: Easing.out(Easing.quad) }));
+        walkY.set(
+          withSequence(
+            ...WALK_STEP_BOBS.flatMap((bob) => [
+              withTiming(bob, { duration: WALK_STEP_MS / 2, easing: walkBobEasing }),
+              withTiming(0, { duration: WALK_STEP_MS / 2, easing: walkBobEasing }),
+            ]),
+          ),
+        );
+      }
+      return () => {
+        walkScale.set(1);
+        walkY.set(0);
+      };
+    }, [consumeWalkIn, reduceMotion, walkScale, walkY]),
+  );
+  const walkStyle = useAnimatedStyle(() => ({ transform: [{ translateY: walkY.get() }, { scale: walkScale.get() }] }));
+  // 방이 다 다가오기 전까지만 가장자리 뒤를 검게 (검게 어두워졌다 밝아지는 전환과 이어지게)
+  const walkBackdropStyle = useAnimatedStyle(() => ({ opacity: walkScale.get() < 1 ? 1 : 0 }));
 
   /**
    * 계정 레벨이 올랐으면 연출 내용. 간식이 열리는 레벨(5·10·15)이면 지금 계절 간식을 같이 넘긴다
@@ -330,82 +384,86 @@ export default function My() {
 
   return (
     <FullBleedContainer>
-      {/* 방·시트는 홈 표시줄 자리 위에서 끝난다 */}
-      <View className="flex-1 overflow-hidden" style={{ marginBottom: roomBottomInset }}>
-        <RoomStage
-          mascotName={character?.name ?? DEFAULT_CHARACTER_NAME}
-          character={character ?? DEFAULT_CHARACTER_LAYERS}
-          mascotPosition={character?.position ?? null}
-          furnitures={furnitures}
-          offsetY={stageOffset}
-          // 가방이 열려 있을 때는 방을 고를 수 없다 (가방 패널을 쓰는 중)
-          selection={isInventoryOpen ? null : selection}
-          onSelect={isInventoryOpen ? undefined : setSelection}
-          onPressMove={onPressMove}
-          onPressRemove={onPressRemove}
-          actionsDisabled={removeFurniture.isPending}
-          // 가방이 다 닫힌 뒤에 시작한다
-          careEffect={isBagClosing ? null : careEffect}
-          onCareEffectDone={endCareEffect}
-        />
-
-        <RoomTopOverlay
-          points={pointBalance}
-          // 계정 레벨업 연출이 끝날 때까지는 이전 레벨 (숫자는 연출 속 알약에서 바뀐다)
-          accountLevel={accountLevelUp ? accountLevelUp.from : accountLevel}
-          levelPillRef={levelPillRef}
-          mascot={character}
-          onPressBack={goBack}
-          onPressShop={() => router.push('/shop')}
-          onPressBook={() => router.push('/collection')}
-        />
-
-        <CareSheet translateY={sheetTranslateY} visible={isSheetMeasured} onContentLayout={onSheetContentLayout}>
-          <CareActionRow
-            actions={careActions}
-            isInventoryOpen={isInventoryOpen}
-            onPressAction={onPressCareAction}
-            onPressBag={onToggleInventory}
+      <Animated.View pointerEvents="none" className="absolute inset-0 bg-black" style={walkBackdropStyle} />
+      {/* 방 전체: 탭바로 들어올 때 걸음 흔들림·다가가기 (애니메이션 값이라 style) */}
+      <Animated.View className="flex-1" style={walkStyle}>
+        {/* 방·시트는 홈 표시줄 자리 위에서 끝난다 */}
+        <View className="flex-1 overflow-hidden" style={{ marginBottom: roomBottomInset }}>
+          <RoomStage
+            mascotName={character?.name ?? DEFAULT_CHARACTER_NAME}
+            character={character ?? DEFAULT_CHARACTER_LAYERS}
+            mascotPosition={character?.position ?? null}
+            furnitures={furnitures}
+            offsetY={stageOffset}
+            // 가방이 열려 있을 때는 방을 고를 수 없다 (가방 패널을 쓰는 중)
+            selection={isInventoryOpen ? null : selection}
+            onSelect={isInventoryOpen ? undefined : setSelection}
+            onPressMove={onPressMove}
+            onPressRemove={onPressRemove}
+            actionsDisabled={removeFurniture.isPending}
+            // 가방이 다 닫힌 뒤에 시작한다
+            careEffect={isBagClosing ? null : careEffect}
+            onCareEffectDone={endCareEffect}
           />
-          {/* 가방 패널은 항상 그려 두고(높이 측정·애니메이션용), 닫혀 있을 때는 화면 밖이라 스크린리더에서 숨긴다 */}
-          <View
-            accessibilityElementsHidden={!isInventoryOpen}
-            importantForAccessibility={isInventoryOpen ? 'auto' : 'no-hide-descendants'}
-          >
-            <InventoryPanel items={bagItems} onClose={closeInventory} onPressItem={onPressItem} />
-          </View>
-        </CareSheet>
-      </View>
 
-      <RoomBottomStrip />
+          <RoomTopOverlay
+            points={pointBalance}
+            // 계정 레벨업 연출이 끝날 때까지는 이전 레벨 (숫자는 연출 속 알약에서 바뀐다)
+            accountLevel={accountLevelUp ? accountLevelUp.from : accountLevel}
+            levelPillRef={levelPillRef}
+            mascot={character}
+            onPressBack={goBack}
+            onPressShop={() => router.push('/shop')}
+            onPressBook={() => router.push('/collection')}
+          />
 
-      {/* "짠!" 연출이 끝난 뒤에 */}
-      <LevelUpOverlay effect={careEffect || isBagClosing ? null : levelUp} onClose={closeLevelUp} />
+          <CareSheet translateY={sheetTranslateY} visible={isSheetMeasured} onContentLayout={onSheetContentLayout}>
+            <CareActionRow
+              actions={careActions}
+              isInventoryOpen={isInventoryOpen}
+              onPressAction={onPressCareAction}
+              onPressBag={onToggleInventory}
+            />
+            {/* 가방 패널은 항상 그려 두고(높이 측정·애니메이션용), 닫혀 있을 때는 화면 밖이라 스크린리더에서 숨긴다 */}
+            <View
+              accessibilityElementsHidden={!isInventoryOpen}
+              importantForAccessibility={isInventoryOpen ? 'auto' : 'no-hide-descendants'}
+            >
+              <InventoryPanel items={bagItems} onClose={closeInventory} onPressItem={onPressItem} />
+            </View>
+          </CareSheet>
+        </View>
 
-      {/* 성장 연출 다음 → 결과 시트 전 */}
-      <AccountLevelUpOverlay
-        effect={levelUp || careEffect || isBagClosing ? null : accountLevelUp}
-        anchorRef={levelPillRef}
-        onDone={closeAccountLevelUp}
-        onPressShop={goShopFromUnlock}
-      />
+        <RoomBottomStrip />
 
-      <ItemUseSheet
-        // 가방이 닫히는 중·성장·계정 레벨업 연출 중에는 숨겨 두었다가 연출이 끝나면 연다
-        target={levelUp || accountLevelUp || careEffect || isBagClosing ? null : (sheet?.target ?? null)}
-        step={sheet?.step ?? 'confirm'}
-        result={sheet?.result ?? null}
-        character={character}
-        isUsing={isRequesting}
-        errorMessage={
-          sheet?.step === 'confirm' && itemUse.isError
-            ? getInteractionErrorMessage(itemUse.error, ITEM_USE_ERROR_FALLBACK)
-            : null
-        }
-        onClose={onCloseItemUseSheet}
-        onConfirm={() => sheet?.target.kind === 'item' && requestItemUse(sheet.target.item)}
-        onPlaceFurniture={onPlaceFurniture}
-      />
+        {/* "짠!" 연출이 끝난 뒤에 */}
+        <LevelUpOverlay effect={careEffect || isBagClosing ? null : levelUp} onClose={closeLevelUp} />
+
+        {/* 성장 연출 다음 → 결과 시트 전 */}
+        <AccountLevelUpOverlay
+          effect={levelUp || careEffect || isBagClosing ? null : accountLevelUp}
+          anchorRef={levelPillRef}
+          onDone={closeAccountLevelUp}
+          onPressShop={goShopFromUnlock}
+        />
+
+        <ItemUseSheet
+          // 가방이 닫히는 중·성장·계정 레벨업 연출 중에는 숨겨 두었다가 연출이 끝나면 연다
+          target={levelUp || accountLevelUp || careEffect || isBagClosing ? null : (sheet?.target ?? null)}
+          step={sheet?.step ?? 'confirm'}
+          result={sheet?.result ?? null}
+          character={character}
+          isUsing={isRequesting}
+          errorMessage={
+            sheet?.step === 'confirm' && itemUse.isError
+              ? getInteractionErrorMessage(itemUse.error, ITEM_USE_ERROR_FALLBACK)
+              : null
+          }
+          onClose={onCloseItemUseSheet}
+          onConfirm={() => sheet?.target.kind === 'item' && requestItemUse(sheet.target.item)}
+          onPlaceFurniture={onPlaceFurniture}
+        />
+      </Animated.View>
     </FullBleedContainer>
   );
 }
