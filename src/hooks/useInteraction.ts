@@ -25,11 +25,11 @@ function syncAccountLevel(queryClient: QueryClient, result: InteractionResponse)
 }
 
 /**
- * 상호작용 실패 안내 문구: 400 은 서버 detail("아직 배고프지 않아요", 하루 놀아주기 초과 등) 그대로,
+ * 상호작용 실패 안내 문구: 400·409 는 서버 detail("아직 배고프지 않아요", "오늘은 N번 모두 놀아 주었어요." 등) 그대로,
  * 나머지는 공통 문구
  */
 export function getInteractionErrorMessage(error: unknown, fallback = '잠시 후 다시 시도해 주세요.'): string {
-  if (error instanceof ApiError && error.status === 400) return error.detail;
+  if (error instanceof ApiError && (error.status === 400 || error.status === 409)) return error.detail;
   return fallback;
 }
 

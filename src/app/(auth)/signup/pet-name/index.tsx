@@ -11,6 +11,7 @@ import { PET_NAME_MAX_LENGTH } from '@/constants/auth';
 import { getProfileImage } from '@/constants/mypage';
 import { useRenameCharacter } from '@/hooks/useCharacter';
 import { useProfile } from '@/hooks/useMypage';
+import { goBack } from '@/lib/navigation';
 import useSignupStore from '@/stores/useSignupStore';
 import { colors } from '@/theme';
 
@@ -56,7 +57,7 @@ export default function SignupPetName() {
           </>
         }
       >
-        <SignupHeader step={2} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
+        <SignupHeader step={2} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => goBack('/signup/terms')} />
 
         <ScrollView
           className="flex-1"
