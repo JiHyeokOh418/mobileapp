@@ -26,10 +26,10 @@ import { colors } from '@/theme';
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 /**
  * 캘린더 노트 색 (건강·마음 앱이라 붉은 계열 대신 주황).
- * 일요일 숫자도 빨강 대신 차분한 주황갈색, 고른 날은 연한 주황 바탕
+ * 일요일 숫자도 빨강 대신 차분한 주황갈색, 고른 날은 숫자 뒤 연한 주황 동그라미
  */
 const SUNDAY_TEXT = '#C27A45';
-const SELECTED_BG = '#FEF3E3';
+const SELECTED_BG = '#FCE3C2';
 const HOSPITAL_CHIP = { bg: '#FEF3E3', text: '#7A4A12' };
 /** 노트 표지 아래 머리 높이: 하늘 띠 118 + 표지가 띠 아래로 나온 72 + 간격 */
 const HEADER_HEIGHT = 118 + 72;
@@ -85,11 +85,21 @@ function DayCell({ dateKey, weekday, today, summary, selected, height, onPress }
         .join(', ')}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={{ height, backgroundColor: selected ? SELECTED_BG : undefined }}
-      className={cn('flex-1 items-center rounded-[10px] pt-1', isHospital && 'border-[1.5px] border-book-calendar-spine')}
+      style={{ height }}
+      className="flex-1 items-center pt-1"
     >
-      {/* 날짜 숫자: 오늘은 주황 동그라미 */}
-      <View className={cn('h-[22px] w-[22px] items-center justify-center rounded-full', isToday && 'bg-book-calendar-spine')}>
+      {/*
+        날짜 숫자만 꾸민다 (칸 전체를 칠하거나 테두리를 두르면 위에 겹치는 일정 띠지와 부딪혀서):
+        오늘 = 주황 동그라미 / 고른 날 = 연한 주황 동그라미 / 병원 가는 날 = 주황 테두리 동그라미
+      */}
+      <View
+        className={cn(
+          'h-6 w-6 items-center justify-center rounded-full',
+          isToday && 'bg-book-calendar-spine',
+          isHospital && 'border-[1.5px] border-book-calendar-spine',
+        )}
+        style={selected && !isToday ? { backgroundColor: SELECTED_BG } : undefined}
+      >
         <Text
           className={cn('font-noto-bold text-12', textColor)}
           style={!isToday && !isFuture && weekday === 0 ? { color: SUNDAY_TEXT } : undefined}
@@ -97,8 +107,9 @@ function DayCell({ dateKey, weekday, today, summary, selected, height, onPress }
           {day}
         </Text>
       </View>
+      {/* 마음 날씨는 칸 아래쪽에 (일정 띠지가 숫자 바로 아래를 쓰고, 띠지는 이 자리를 비워 둔다) */}
       {weather && (
-        <View className="mt-0.5 items-center">
+        <View className="absolute bottom-1.5 items-center">
           <WeatherIcon id={weather.id} size={20} />
         </View>
       )}
@@ -347,7 +358,7 @@ export default function Calendar() {
         {/* 범례 */}
         <View className="mt-2.5 flex-row flex-wrap gap-3 px-1">
           <View className="flex-row items-center gap-1">
-            <View className="h-3 w-3 rounded-[4px] border-[1.5px] border-book-calendar-spine" />
+            <View className="h-3 w-3 rounded-full border-[1.5px] border-book-calendar-spine" />
             <Text className="font-noto text-12 text-ink-sub">병원 가는 날</Text>
           </View>
           <View className="flex-row items-center gap-1">
