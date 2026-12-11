@@ -32,7 +32,7 @@ import { toRows } from '@/lib/utils';
 
 const COLUMNS = 2;
 /** 하늘 띠 높이 (상태바 제외). 탭 줄이 띠 아래쪽에 겹쳐 올라온다 */
-const SKY_BAND_HEIGHT = 116;
+const SKY_BAND_HEIGHT = 106;
 
 /** 지금 탭의 도감 조회 결과를 공용 카드 목록으로 바꾼다 */
 function useCollectionCards(tab: CollectionTab) {
@@ -91,11 +91,7 @@ export default function CollectionDetail() {
         sceneId={sceneId}
         bandHeight={SKY_BAND_HEIGHT}
         onPressBack={() => goBack('/collection')}
-        center={
-          <Text className="font-noto-bold text-18 text-home-sky-ink" accessibilityRole="header">
-            {info.title}
-          </Text>
-        }
+        title={info.title}
         right={
           <View className="h-[30px] flex-row items-center rounded-full border border-glass-line bg-chip px-3">
             <Text className="font-noto-bold text-12 text-home-sky-ink">

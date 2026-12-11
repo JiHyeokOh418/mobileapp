@@ -1,8 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import BackButton from '@/components/layout/BackButton';
 import { cn } from '@/lib/utils';
-import { colors } from '@/theme';
 
 /** 가입 단계 수: 약관 동의 → 마음이 이름 (임시. 피그마가 정해지면 다시 맞춘다) */
 export const SIGNUP_TOTAL_STEPS = 2;
@@ -14,18 +13,11 @@ interface SignupHeaderProps {
   onPressBack: () => void;
 }
 
-/** 회원가입 상단 줄 (높이 64): 뒤로가기 + 단계 진행 바 + "1/2" */
+/** 회원가입 상단 줄 (위 12 + 높이 48 + 아래 4 = 예전 64 와 같은 높이): 공통 뒤로가기 + 단계 진행 바 + "1/2" */
 export default function SignupHeader({ step, totalSteps, onPressBack }: SignupHeaderProps) {
   return (
-    <View className="h-16 flex-row items-center gap-3">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="뒤로가기"
-        onPress={onPressBack}
-        className="h-9 w-9 items-center justify-center rounded-full bg-soft-blue active:opacity-70"
-      >
-        <Ionicons name="chevron-back" size={20} color={colors.ink} />
-      </Pressable>
+    <View className="mb-1 mt-3 h-12 flex-row items-center gap-3">
+      <BackButton onPress={onPressBack} />
 
       {step !== undefined && totalSteps !== undefined ? (
         <>

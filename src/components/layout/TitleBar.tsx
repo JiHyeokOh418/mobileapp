@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import BackButton from '@/components/layout/BackButton';
 import RoundIconButton from '@/components/layout/RoundIconButton';
 
 interface TitleBarAction {
@@ -22,7 +23,7 @@ interface TitleBarProps {
 export default function TitleBar({ title, onPressBack, rightAction, right }: TitleBarProps) {
   return (
     <View className="h-12 flex-row items-center gap-3">
-      <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={onPressBack} />
+      <BackButton onPress={onPressBack} />
       <Text className="flex-1 font-noto-bold text-20 text-ink" accessibilityRole="header" numberOfLines={1}>
         {title}
       </Text>
