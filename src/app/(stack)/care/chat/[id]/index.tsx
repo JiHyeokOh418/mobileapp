@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '@/apis/client';
 import { CARE_MESSAGE_MAX, type CareMessage, type LatestCareRequest } from '@/apis/careRequest.api';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
+import BackButton from '@/components/layout/BackButton';
 import RoundIconButton from '@/components/layout/RoundIconButton';
 import { useCareMessages, useLatestCareRequest, useSendCareMessage } from '@/hooks/useCareRequest';
 import { goBack } from '@/lib/navigation';
@@ -113,7 +114,7 @@ export default function BookingChat() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-app">
       <View className="h-12 flex-row items-center gap-3 px-4" style={{ marginTop: insets.top + layout.screenPaddingTop }}>
-        <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={() => goBack('/care/waiting')} />
+        <BackButton onPress={() => goBack('/care/waiting')} />
         <View className="flex-1">
           <Text className="font-noto-bold text-17 text-ink" numberOfLines={1} accessibilityRole="header">
             {hospital?.name ?? '예약 채팅'}

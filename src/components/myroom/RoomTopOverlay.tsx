@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { STAT_LABELS, toCleanliness, toFullness, type CharacterProfile } from '@/components/character/characterProfile';
-import RoundIconButton from '@/components/layout/RoundIconButton';
+import BackButton from '@/components/layout/BackButton';
 import HudPill from '@/components/myroom/HudPill';
 import MascotInfoCard from '@/components/myroom/MascotInfoCard';
 import RoomIcon, { type RoomIconName } from '@/components/myroom/RoomIcon';
@@ -99,7 +99,7 @@ export default function RoomTopOverlay({
       style={{ paddingTop: insets.top + layout.screenPaddingTop }}
     >
       <View pointerEvents="box-none" className="h-12 flex-row items-center">
-        <RoundIconButton icon="chevron-back" accessibilityLabel="뒤로가기" onPress={onPressBack} />
+        <BackButton onPress={onPressBack} />
         <View pointerEvents="none" className="flex-1" />
         <View pointerEvents="box-none" className="flex-row items-center gap-2">
           {accountLevel !== null && (

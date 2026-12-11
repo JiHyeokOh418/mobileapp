@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -13,7 +12,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 
 import Emoji, { type EmojiName } from '@/components/common/Emoji';
-import { colors } from '@/theme';
+import BackButton from '@/components/layout/BackButton';
 
 /**
  * 홈 하늘 장면·AI 상담 방 장면이 같이 쓰는 조각들.
@@ -116,18 +115,9 @@ export function Grain({ width, height, opacity = 0.22 }: { width?: number; heigh
   );
 }
 
-/** 하늘 장면 위 뒤로가기 버튼: 반투명 흰 원 + 진한 남색 화살표 */
+/** 하늘 장면 위 뒤로가기 버튼: 공통 BackButton 의 유리(반투명) 모양 */
 export function GlassBackButton({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="뒤로가기"
-      onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full border border-glass-line bg-chip active:opacity-70"
-    >
-      <Ionicons name="chevron-back" size={22} color={colors['home-sky-ink']} />
-    </Pressable>
-  );
+  return <BackButton tone="glass" onPress={onPress} />;
 }
 
 /**
@@ -189,18 +179,18 @@ interface SpeechBubbleProps {
   textColor: string;
 }
 
-/** 마음이가 건네는 말풍선: 테두리 없는 반투명 칸 + 아래로 휘어 내려오는 꼬리 */
+/** 마음이가 건네는 말풍선: 테두리 없는 반투명 칸 + 아래로 휘어 내려오는 꼬리. 글씨 15 (16 은 화면에 비해 커 보여서) */
 export function SpeechBubble({ lines, emoji, color, textColor }: SpeechBubbleProps) {
   return (
     <View className="max-w-[330px] items-center rounded-[18px] px-[18px] py-2.5" style={{ backgroundColor: color }}>
-      <Text className="text-center font-noto-bold text-16 leading-6" style={{ color: textColor }}>
+      <Text className="text-center font-noto-bold text-15 leading-[22px]" style={{ color: textColor }}>
         {lines[0]}
       </Text>
       <View className="flex-row items-center gap-1">
-        <Text className="text-center font-noto-bold text-16 leading-6" style={{ color: textColor }}>
+        <Text className="text-center font-noto-bold text-15 leading-[22px]" style={{ color: textColor }}>
           {lines[1]}
         </Text>
-        <Emoji name={emoji} size={16} />
+        <Emoji name={emoji} size={15} />
       </View>
       {/* 꼬리: 말풍선 바로 아래 가운데에 붙인다 (겹치면 반투명 색이 진해져 줄이 보인다).
           Svg 에 left: '50%' + 음수 margin 을 주면 기기에서 가운데로 오지 않아, 가로로 꽉 찬 줄 안에서 가운데 정렬한다 */}

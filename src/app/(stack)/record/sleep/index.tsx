@@ -3,47 +3,39 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import type { SleepRecord } from '@/apis/sleep.api';
-import { DEFAULT_CHARACTER_NAME } from '@/components/character/characterProfile';
-import Emoji from '@/components/common/Emoji';
-import { Card, SectionHeader } from '@/components/common/ListRow';
+import { SectionHeader } from '@/components/common/ListRow';
 import { ErrorView, LoadingView } from '@/components/common/StateView';
 import ScreenContainer from '@/components/layout/ScreenContainer';
-import TitleBar from '@/components/layout/TitleBar';
-import RecordNoteBand from '@/components/record/RecordNoteBand';
+import RecordDetailHeader from '@/components/record/RecordDetailHeader';
 import SleepRecordSheet from '@/components/record/SleepRecordSheet';
-import { useCharacter } from '@/hooks/useCharacter';
+import SleepWeekChart from '@/components/record/SleepWeekChart';
+import { PAPER_ROW_SHADOW, PaperCard } from '@/components/scene/paper';
 import { useSleepRecords } from '@/hooks/useSleep';
+import { useTodaySceneId } from '@/hooks/useTodaySceneId';
 import { goBack } from '@/lib/navigation';
 import { weekBars } from '@/lib/sleep';
 import { formatClock, formatDate, formatDuration, toDateKey } from '@/lib/time';
-import { cn } from '@/lib/utils';
 import { colors } from '@/theme';
 
 const RECENT_COUNT = 3;
-/** 막대 최대 높이 = 10시간 */
-const BAR_MAX_MINUTES = 600;
+/** 수면 노트 연한 바탕 (평균 칩) */
+const SLEEP_SOFT = '#EEF4FC';
 
-/** 지난 기록 한 줄: 따로 떨어진 카드 (연파랑 타일 + 달 3D 아이콘) */
+/** 지난 기록 한 줄: 크림 종이 줄 카드 (날짜 · 잠든–일어난 시각 · 잔 시간) */
 function SleepRow({ record, onPress }: { record: SleepRecord; onPress: () => void }) {
   const duration = formatDuration(record.sleepMinutes);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${formatDate(record.recordDate)}, ${duration}`}
-      onPress={onPress}
-      className="min-h-[56px] flex-row items-center gap-3 rounded-item border-[1.5px] border-line bg-surface px-3.5 py-2.5 active:opacity-80"
-    >
-      <View className="h-10 w-10 items-center justify-center rounded-button bg-soft-blue">
-        <Emoji name="crescent_moon" size={28} />
-      </View>
-      <View className="flex-1 gap-0.5">
-        <Text className="font-noto-medium text-15 text-ink">{formatDate(record.recordDate)}</Text>
-        <Text className="font-noto text-12 text-ink-sub">
-          {formatClock(record.sleepAt)} – {formatClock(record.wakeAt)}
-        </Text>
-      </View>
-      <Text className="font-noto-bold text-13 text-accent-blue">{duration}</Text>
-      <Ionicons name="chevron-forward" size={16} color={colors['ink-faint']} />
+    <Pressable accessibilityRole="button" accessibilityLabel={`${formatDate(record.recordDate)}, ${duration}`} onPress={onPress} className="active:opacity-80">
+      <PaperCard radius={16} shadow={PAPER_ROW_SHADOW} innerClassName="min-h-[58px] flex-row items-center gap-3 px-3.5 py-2.5">
+        <View className="flex-1 gap-0.5">
+          <Text className="font-noto-medium text-15 text-ink">{formatDate(record.recordDate)}</Text>
+          <Text className="font-noto text-12 text-ink-sub">
+            {formatClock(record.sleepAt)} – {formatClock(record.wakeAt)}
+          </Text>
+        </View>
+        <Text className="font-noto-bold text-13 text-book-sleep-spine">{duration}</Text>
+        <Ionicons name="chevron-forward" size={16} color={colors['ink-faint']} />
+      </PaperCard>
     </Pressable>
   );
 }
@@ -55,8 +47,7 @@ export default function SleepScreen() {
   const [sheet, setSheet] = useState<{ record: SleepRecord | null } | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  const characterName = useCharacter().data?.name ?? DEFAULT_CHARACTER_NAME;
-  const nameTag = `${characterName} · ${new Date().getFullYear()}`;
+  const sceneId = useTodaySceneId();
 
   const todayKey = toDateKey(new Date());
   const lastNight = records.find((r) => r.recordDate === todayKey) ?? null;
@@ -72,70 +63,25 @@ export default function SleepScreen() {
   else
     body = (
       <>
-        {lastNight ? (
-          <View className="mt-4 flex-row items-center gap-4 rounded-card-lg border border-line-soft-blue bg-soft-blue p-5">
-            <View className="flex-1 gap-1.5">
-              <View className="h-7 flex-row items-center gap-1.5 self-start rounded-full border border-line bg-surface px-3">
-                <View className="h-2 w-2 rounded-full bg-ongoing-dot" />
-                <Text className="font-noto-bold text-12 text-ink">어젯밤 수면</Text>
-              </View>
-              <Text className="font-noto-bold text-[26px] leading-[34px] text-book-sleep-ink">{formatDuration(lastNight.sleepMinutes)}</Text>
-              <Text className="font-noto text-12 text-ink-sub">
-                {formatClock(lastNight.sleepAt)} 잠들고 {formatClock(lastNight.wakeAt)} 일어났어요
-              </Text>
-            </View>
-            <Emoji name="crescent_moon" size={72} />
-          </View>
-        ) : (
-          <Card className="mt-4 flex-row items-center gap-3 p-4">
-            <Emoji name="crescent_moon" size={32} />
-            <Text className="flex-1 font-noto-bold text-15 text-ink">어젯밤 수면을 기록해 볼까요?</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="기록하기"
-              onPress={openNew}
-              className="h-11 items-center justify-center rounded-button bg-primary px-[18px] active:opacity-85"
-            >
-              <Text className="font-noto-bold text-14 text-on-primary">기록하기</Text>
-            </Pressable>
-          </Card>
-        )}
-
-        <View className="mt-4">
+        {/* 어젯밤 수면은 위 노트 표지에 크게, 기록하기는 표지 아래 작성 탭으로 */}
+        <View className="mt-5">
           <SectionHeader
             title="이번 주 수면"
-            caption="하루하루 얼마나 잤는지 볼 수 있어요"
-            right={week.avg != null ? <Text className="font-noto text-12 text-ink-sub">평균 {formatDuration(week.avg)}</Text> : null}
+            right={
+              week.avg != null ? (
+                // 수면 노트 연파랑 칩 (soft-blue 토큰은 초록 테마로 바뀌어 직접 준다)
+                <View className="rounded-full px-2.5 py-[3px]" style={{ backgroundColor: SLEEP_SOFT }}>
+                  <Text className="font-noto-bold text-12 text-book-sleep-ink">평균 {formatDuration(week.avg)}</Text>
+                </View>
+              ) : null
+            }
           />
         </View>
-        <Card className="mt-2 px-4 pb-3 pt-4">
-          <View className="h-[120px] flex-row items-end gap-2">
-            {week.bars.map((bar) => (
-              <View
-                key={bar.key}
-                className={cn(
-                  'flex-1 rounded-[6px]',
-                  bar.minutes == null ? 'bg-divider' : bar.isToday ? 'bg-book-sleep-spine' : 'bg-book-sleep',
-                )}
-                style={{ height: bar.minutes == null ? '8%' : `${Math.max(12, Math.min(1, bar.minutes / BAR_MAX_MINUTES) * 100)}%` }}
-                accessible
-                accessibilityLabel={`${bar.label}요일 ${bar.minutes == null ? '기록 없음' : formatDuration(bar.minutes)}`}
-              />
-            ))}
-          </View>
-          <View className="mt-2 flex-row gap-2">
-            {week.bars.map((bar) => (
-              <Text
-                key={bar.key}
-                className={cn('flex-1 text-center text-12', bar.isToday ? 'font-noto-bold text-book-sleep-ink' : 'font-noto text-ink-sub')}
-              >
-                {bar.label}
-              </Text>
-            ))}
-          </View>
-        </Card>
+        <PaperCard className="mt-2.5" innerClassName="px-4 pb-3 pt-4">
+          <SleepWeekChart bars={week.bars} />
+        </PaperCard>
 
-        <View className="mt-4">
+        <View className="mt-5">
           <SectionHeader
             title="지난 기록"
             right={
@@ -148,13 +94,13 @@ export default function SleepScreen() {
           />
         </View>
         {records.length === 0 ? (
-          <Card className="mt-2 items-center px-4 py-5">
+          <PaperCard className="mt-2.5" innerClassName="items-center px-4 py-5">
             <Text className="text-center font-noto text-14 leading-[22px] text-ink-sub">
               {'아직 수면 기록이 없어요.\n천천히 시작해도 괜찮아요'}
             </Text>
-          </Card>
+          </PaperCard>
         ) : (
-          <View className="mt-2 gap-2">
+          <View className="mt-2.5 gap-2">
             {visible.map((r) => (
               <SleepRow key={r.sleepId} record={r} onPress={() => setSheet({ record: r })} />
             ))}
@@ -165,12 +111,19 @@ export default function SleepScreen() {
 
   return (
     <ScreenContainer>
-      <TitleBar
+      <RecordDetailHeader
+        sceneId={sceneId}
+        bookId="sleep"
         title="수면 기록"
         onPressBack={() => goBack('/record')}
-        rightAction={{ icon: 'add', accessibilityLabel: '수면 기록하기', onPress: openNew }}
+        headline={lastNight ? formatDuration(lastNight.sleepMinutes) : '어젯밤 수면'}
+        detail={
+          lastNight
+            ? `어젯밤 ${formatClock(lastNight.sleepAt)} 잠들고 ${formatClock(lastNight.wakeAt)} 일어났어요`
+            : '아직 기록이 없어요'
+        }
+        action={{ label: lastNight ? '오늘 수면 고치기' : '오늘 수면 기록하기', onPress: openNew }}
       />
-      <RecordNoteBand id="sleep" tag="수면 노트" sub="밤마다 쌓이는 나의 잠" nameTag={nameTag} />
       {body}
       <SleepRecordSheet visible={sheet !== null} record={sheet?.record ?? null} onClose={() => setSheet(null)} />
     </ScreenContainer>
