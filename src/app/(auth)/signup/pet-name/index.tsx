@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 
@@ -10,7 +9,7 @@ import CharacterFigure from '@/components/character/CharacterFigure';
 import { getExpressionId } from '@/components/character/characterAssets';
 import { PET_NAME_MAX_LENGTH } from '@/constants/auth';
 import { useRenameCharacter } from '@/hooks/useCharacter';
-import { resetTo } from '@/lib/navigation';
+import { goBack, resetTo } from '@/lib/navigation';
 import useSignupStore from '@/stores/useSignupStore';
 import { colors } from '@/theme';
 
@@ -54,7 +53,7 @@ export default function SignupPetName() {
           </>
         }
       >
-        <SignupHeader step={2} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => router.back()} />
+        <SignupHeader step={2} totalSteps={SIGNUP_TOTAL_STEPS} onPressBack={() => goBack('/signup/terms')} />
 
         <ScrollView
           className="flex-1"
