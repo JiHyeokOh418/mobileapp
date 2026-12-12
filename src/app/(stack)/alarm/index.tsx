@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { Fragment, useMemo } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { EmptyView, ErrorView, LoadingView } from '@/components/common/StateView
 import TitleBar from '@/components/layout/TitleBar';
 import { useNotifications, useReadAllNotifications, useReadNotification } from '@/hooks/useNotifications';
 import { goBack } from '@/lib/navigation';
+import { notificationTarget } from '@/lib/notificationTarget';
 import { isSameDay, formatMeridiemTime } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { colors, layout } from '@/theme';
@@ -22,22 +23,6 @@ const ICONS: Record<NotificationType, IconName> = {
   chat: 'chatbubble-outline',
   system: 'notifications-outline',
 };
-
-/** 누르면 갈 곳 (대상 id 가 없는 진료 알림은 연락 대기 화면으로) */
-function targetOf(n: AppNotification): Href | null {
-  switch (n.notificationType) {
-    case 'appointment':
-      return n.appointmentId ? { pathname: '/care/confirm/[id]', params: { id: n.appointmentId } } : '/care/waiting';
-    case 'chat':
-      return n.requestId ? { pathname: '/care/chat/[id]', params: { id: n.requestId } } : '/care/waiting';
-    case 'request':
-      return '/care/waiting';
-    case 'schedule':
-      return '/record/calendar';
-    default:
-      return null;
-  }
-}
 
 const yesterday = () => {
   const d = new Date();
@@ -114,7 +99,7 @@ export default function Notifications() {
 
   const open = (n: AppNotification) => {
     if (n.readAt == null) read.mutate(n.notificationId);
-    const target = targetOf(n);
+    const target = notificationTarget(n);
     if (target) router.push(target);
   };
 
