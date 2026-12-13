@@ -88,7 +88,6 @@ export const diaryApi = {
   create: (diaryDate: string, content: string) =>
     apiRequest<Diary>('/diaries', { method: 'POST', body: { diaryDate, content } }),
   update: (id: number, content: string) => apiRequest<Diary>(`/diaries/${id}`, { method: 'PATCH', body: { content } }),
-  remove: (id: number) => apiRequest<null>(`/diaries/${id}`, { method: 'DELETE' }),
 };
 
 export const reflectionApi = {

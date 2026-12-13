@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 
 import { logout } from '@/apis/auth.api';
 import { clearSession, goToEntry } from '@/apis/client';
+import { unregisterPushToken } from '@/lib/pushNotifications';
 import useAuthStore from '@/stores/useAuthStore';
 
 /** 로그아웃 확인 팝업 문구 */
@@ -15,7 +16,7 @@ const LOGOUT_CONFIRM = {
 } as const;
 
 /**
- * 로그아웃 실행: 서버 로그아웃(POST /auth/logout) → 앱 세션 정리 → 진입점(→ 로그인 화면)
+ * 로그아웃 실행: 푸시 토큰 삭제 → 서버 로그아웃(POST /auth/logout) → 앱 세션 정리 → 진입점(→ 로그인 화면)
  * - 서버 호출이 실패해도(네트워크 오류, 500, 만료된 토큰) 앱은 반드시 로그아웃된 상태가 된다.
  *   실패는 console.warn 만 남기고 사용자에게 에러 팝업을 띄우지 않는다.
  * - logout 요청이 401 이고 재발급까지 실패하면 client.ts 가 이미 세션을 정리하고 진입점으로 보냈다(isLoggedIn=false).
@@ -23,6 +24,7 @@ const LOGOUT_CONFIRM = {
  */
 async function runLogout() {
   const wasLoggedIn = useAuthStore.getState().isLoggedIn;
+  await unregisterPushToken();
 
   try {
     await logout();

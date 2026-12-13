@@ -86,7 +86,6 @@ export function useSaveDiary() {
       mutationFn: ({ id, content }: { id: number; content: string }) => diaryApi.update(id, content),
       onSuccess,
     }),
-    remove: useMutation({ mutationFn: diaryApi.remove, onSuccess }),
   };
 }
 

@@ -76,14 +76,22 @@ export function useCancelCareRequest() {
   });
 }
 
-/** 예약 채팅 메시지. 실시간 연결이 없어 5초마다 다시 받는다 */
+/** 예약 채팅 메시지. 화면에 있는 동안 실시간 연결을 열어 두고, 새 메시지·읽음 이벤트가 오면 다시 받는다 */
 export function useCareMessages(requestId: number) {
+  const queryClient = useQueryClient();
+  const enabled = Number.isFinite(requestId);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return careRequestApi.subscribeMessages(requestId, () => {
+      void queryClient.invalidateQueries({ queryKey: messagesKey(requestId) });
+    });
+  }, [enabled, queryClient, requestId]);
+
   return useQuery({
     queryKey: messagesKey(requestId),
     queryFn: () => careRequestApi.messages(requestId),
-    enabled: Number.isFinite(requestId),
-    // ponytail: 5초 폴링 + 전체 목록. 대화가 길어지면 afterId 로 새 메시지만 받기
-    refetchInterval: 5_000,
+    enabled,
   });
 }
 
