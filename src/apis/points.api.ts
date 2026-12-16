@@ -16,7 +16,7 @@ export interface PointHistory {
   historyId: number;
   /** cancel = 사용 취소(되돌려 받음) */
   historyType: 'earn' | 'spend' | 'cancel';
-  /** 쓴 포인트도 양수로 온다 */
+  /** 얻음은 +, 씀·취소는 - 부호가 붙어서 온다 */
   amount: number;
   balanceAfter: number;
   reason: string | null;

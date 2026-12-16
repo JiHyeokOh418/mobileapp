@@ -22,8 +22,8 @@ const TYPE_LABEL: Record<PointHistory['historyType'], string> = { earn: '포인�
 
 /** 내역 한 줄: 따로 떨어진 흰 카드 + 연노랑 타일 (적립·취소는 P 동전, 사용은 쇼핑백) */
 function HistoryRow({ item }: { item: PointHistory }) {
-  const minus = item.historyType === 'spend';
-  const amount = `${minus ? '-' : '+'}${item.amount.toLocaleString()}P`;
+  const minus = item.amount < 0;
+  const amount = `${minus ? '' : '+'}${item.amount.toLocaleString()}P`;
   const title = item.reason ?? TYPE_LABEL[item.historyType];
   return (
     <View
@@ -32,7 +32,7 @@ function HistoryRow({ item }: { item: PointHistory }) {
       className="min-h-[56px] flex-row items-center gap-3 rounded-item border-[1.5px] border-line bg-surface px-3.5 py-2.5"
     >
       <View className="h-10 w-10 items-center justify-center rounded-button bg-chat-cream">
-        <Emoji name={minus ? 'shopping_bags' : 'point_coin'} size={28} />
+        <Emoji name={item.historyType === 'spend' ? 'shopping_bags' : 'point_coin'} size={28} />
       </View>
       <View className="flex-1">
         <Text className="font-noto-medium text-15 text-ink" numberOfLines={1}>
